@@ -290,13 +290,13 @@
             <div class="field"><label for="unpaidDues">체납 관리비 <b class="hint" id="unpaidDuesHint"></b></label><div class="inp"><input id="unpaidDues" inputmode="numeric" value="1,500,000"><span>원</span></div></div>
           </div>
           <div class="field"><label for="movingCost">이사비 <b class="hint" id="movingCostHint"></b></label><div class="inp"><input id="movingCost" inputmode="numeric" value="2,000,000"><span>원</span></div></div>
-          <div class="bundle-subhead">목표 수익 기준 적정 입찰가 역산</div>
+          <div class="bundle-subhead">목표 차액 기준 입찰가 역산</div>
           <div class="field"><label for="auction_salePrice">예상 매도가 <b class="hint" id="auction_salePriceHint"></b></label><div class="inp"><input id="auction_salePrice" inputmode="numeric" value="750,000,000"><span>원</span></div></div>
           <div class="row2">
             <div class="field"><label for="auction_sellCost">매도 비용 <b class="hint" id="auction_sellCostHint"></b></label><div class="inp"><input id="auction_sellCost" inputmode="numeric" value="5,000,000"><span>원</span></div></div>
             <div class="field"><label for="auction_otherCost">기타 비용 <b class="hint" id="auction_otherCostHint"></b></label><div class="inp"><input id="auction_otherCost" inputmode="numeric" value="2,000,000"><span>원</span></div></div>
           </div>
-          <div class="field"><label for="targetProfit">목표 수익 <b class="hint" id="targetProfitHint"></b></label><div class="inp"><input id="targetProfit" inputmode="numeric" value="50,000,000"><span>원</span></div></div>
+          <div class="field"><label for="targetProfit">목표 차액 <b class="hint" id="targetProfitHint"></b></label><div class="inp"><input id="targetProfit" inputmode="numeric" value="50,000,000"><span>원</span></div></div>
           <div class="bundle-subhead">입찰 보증금 계산</div>
           <div class="row2">
             <div class="field"><label for="minPrice">최저매각가격 <b class="hint" id="minPriceHint"></b></label><div class="inp"><input id="minPrice" inputmode="numeric" value="500,000,000"><span>원</span></div></div>
@@ -421,7 +421,7 @@
       <li><b>DTI</b>: <code>dti/calc.js</code> — (연간 신규 대출 원리금 + 기존 대출 연간 이자) ÷ 연소득 × 100.</li>
       <li><b>대출 더 보기</b>: <code>_common/re-calc.js</code> — <code>compareRepay</code>(상환방식 비교), <code>prepay</code>(중도상환 이자절감), <code>refinance</code>(대환 손익분기), <code>grace</code>(거치기간 이자), <code>balanceAfter</code>(N년 후 잔액), <code>rateChange</code>(금리 1%p 상승).</li>
       <li><b>전월세 · 투자</b>: <code>_common/re-calc.js</code>, <code>rti/calc.js</code> — <code>gap</code>(전세가율), <code>toWolse</code>/<code>toJeonse</code>(전월세 전환율 역산), <code>rentYield</code>(임대수익률), <code>calcRTI</code>(임대업이자상환비율), <code>raise</code>(인상률), <code>jeonseVsWolse</code>(전세 vs 월세 비교), <code>housingCost</code>(주거비용), <code>mgmtPer</code>(평당 관리비).</li>
-      <li><b>경매</b>: <code>auction-loan/calc.js</code>, <code>auction-cost/calc.js</code>, <code>bid-price/calc.js</code> — <code>calcAuctionLoan</code>(경락잔금대출), <code>calcAuctionCost</code>(경매 총 취득비용), <code>calcBidPrice</code>(목표수익 적정 입찰가), <code>calcDeposit</code>(입찰보증금).</li>
+      <li><b>경매</b>: <code>auction-loan/calc.js</code>, <code>auction-cost/calc.js</code>, <code>bid-price/calc.js</code> — <code>calcAuctionLoan</code>(경락잔금대출), <code>calcAuctionCost</code>(경매 총 취득비용), <code>calcBidPrice</code>(목표 차액 기준 입찰가), <code>calcDeposit</code>(입찰보증금).</li>
       <li><b>단지 · 재건축</b>: <code>rebuild-year/calc.js</code>, <code>land-share/calc.js</code>, <code>_common/re-calc.js</code> — <code>calcRebuild</code>(재건축 연한), <code>calcLandShare</code>(대지지분), <code>perPyeong</code>(평당 가격), <code>exclusiveRatio</code>(전용률), <code>landRatio</code>(건폐율·용적률).</li>
       <li><b>투자 · 상속 · 감정</b>: <code>remodel-profit/calc.js</code>, <code>building-residual/calc.js</code>, <code>inherit-share/calc.js</code>, <code>appraisal-income/calc.js</code>, <code>appraisal-cost/calc.js</code>, <code>appraisal-compare/calc.js</code>, <code>_common/re-calc.js</code> — <code>calcRemodel</code>(리모델링 수익률), <code>calcResidual</code>(정액법 잔존가치), <code>calcInherit</code>(민법 법정상속분), <code>calcDirectCap</code>(수익환원법), <code>calcCostMethod</code>(원가법), <code>calcComparable</code>(비교방식), <code>installments</code>(분양대금 분할), <code>savingMonths</code>(저축 달성기간).</li>
       <li>모든 요율·비율은 지역·상품·정부 정책에 따라 달라 직접 수정할 수 있게 하였습니다. 넣은 값은 어디에도 저장되거나 외부로 전송되지 않습니다.</li>
@@ -683,8 +683,8 @@
         activeBundlesHtml += row('경매 총 취득비용 합계', cTotal);
       }
       if (ac.bid) {
-        var maxB = checkOk(ac.bid, function (o) { return won(o.maxBid) + ' (목표수익 ' + won(v.targetProfit) + ' 달성)'; });
-        activeBundlesHtml += row('적정 입찰가 역산 (매도가 ' + won(v.salePrice) + ')', maxB);
+        var maxB = checkOk(ac.bid, function (o) { return won(o.maxBid) + ' (목표 차액 ' + won(v.targetProfit) + ' 기준)'; });
+        activeBundlesHtml += row('목표 차액 기준 입찰가 역산 (매도가 ' + won(v.salePrice) + ')', maxB);
       }
       if (ac.deposit) {
         var depB = checkOk(ac.deposit, function (o) { return won(o.deposit) + ' (' + P(v.depositPct, 0) + ')'; });
@@ -835,7 +835,7 @@
       lines.push('', '■ 경매 분석');
       lines.push('- 예상 낙찰가: ' + won(v.bidPrice));
       if (r.auction.cost) lines.push('- 경매 총 취득비용: ' + checkOk(r.auction.cost, function (o) { return won(o.totalWithBid); }));
-      if (r.auction.bid) lines.push('- 적정 입찰가 역산: ' + checkOk(r.auction.bid, function (o) { return won(o.maxBid); }));
+      if (r.auction.bid) lines.push('- 목표 차액 기준 입찰가 역산: ' + checkOk(r.auction.bid, function (o) { return won(o.maxBid); }));
     }
 
     if (v.use.complex && r.complex) {
