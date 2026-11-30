@@ -2101,14 +2101,14 @@
         <button type="button" class="choice-card" id="btn-crossroad-hp" style="width:100%;">
           <div class="choice-card-left">
             <b>💖 휴식</b>
-            <small>체력을 15 회복합니다.</small>
+            <small>체력을 최대치까지, 최대 15 회복합니다.</small>
           </div>
           <span class="choice-card-btn">선택</span>
         </button>
         <button type="button" class="choice-card" id="btn-crossroad-armor" style="width:100%;">
           <div class="choice-card-left">
             <b>🛡️ 정비</b>
-            <small id="crossroad-armor-desc">방패를 5 회복합니다.</small>
+            <small id="crossroad-armor-desc">방패를 최대치까지, 최대 5 회복합니다.</small>
           </div>
           <span class="choice-card-btn">선택</span>
         </button>
@@ -2250,8 +2250,8 @@
           <p>폐허가 된 거대 쇼핑몰을 점령한 <b>고블린 상인단</b>이 가짜 좌표 지도를 팔며 탐험대를 속이고 있어요!</p>
           <p><b>목표</b>: 판 위의 칸들을 한 붓 그리기처럼 선으로 이어 고블린 상인단을 물리치고 점수를 최대한 높이 올리는 <b>퍼즐 생존 게임</b>이에요.</p>
           <p>내 체력(HP)이 0이 되면 게임이 끝나고, 그때까지 세운 최고 점수는 순위표에 올려 다른 사람들과 겨룰 수 있어요.</p>
-          <p><b>구역 알림</b>: 일반 모드에서는 적을 20마리 잡을 때마다 하단 안내창에 구역 진입(2구역, 3구역...) 알림이 떠요.</p>
-          <p><b>갈림길</b>: 일반 모드에서 20마리 적을 잡고 새 구역에 들어설 때마다 체력 회복이나 방패 정비 카드 중 하나를 골라 안전하게 모험을 이어갈 수 있어요.</p>
+          <p><b>구역 알림</b>: 일반 모드에서 적을 잡아 새 구역에 들어가면 하단에 알려 줘요. 한 번에 여러 구역을 넘으면 마지막 구역만 한 번 알리고, 새로고침하면 지난 알림은 다시 뜨지 않아요.</p>
+          <p><b>갈림길</b>: 일반 모드에서 새 구역에 들어서면 갈림길이 열려 체력이나 방패를 회복할 수 있어요. 방패가 가득 찼거나 최대치가 0이면 체력만 고를 수 있어요. 저장에 실패하면 갈림길은 열리지 않아요.</p>
         </details>
 
         <details open><summary>2. 가장 먼저 해 볼 것 (첫 판 따라하기 5단계)</summary>
@@ -2945,10 +2945,10 @@
     const shieldDeficit = shieldCap - curShield;
     if (shieldCap <= 0 || shieldDeficit <= 0) {
       btnCrossroadArmor.disabled = true;
-      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패가 이미 가득 찼습니다.';
+      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패가 가득 찼거나 방패 최대치가 0이라 선택할 수 없어요.';
     } else {
       btnCrossroadArmor.disabled = false;
-      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패를 5 회복합니다.';
+      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패를 최대치까지, 최대 5 회복합니다.';
     }
 
     // 겹칠 수 있는 다른 정보 모달 닫기
@@ -5495,13 +5495,15 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-11-30-ak', date: '2026-11-30', title: '🧭 갈림길·구역 안내 설명을 실제 동작에 맞게 다듬었어요', items: [
+      '갈림길·구역 안내 설명을 실제 동작에 맞게 다듬었어요.'
+    ] },
     { id: '2026-11-30-aj', date: '2026-11-30', title: '🧭 20처치마다 갈림길에서 보상을 골라요', items: [
-      '일반 모드에서 적을 20마리 잡고 새 구역에 들어설 때마다 체력 회복(+15)이나 방패 정비(+5) 중 하나를 고르는 갈림길이 열려요.',
-      '방패가 이미 가득 차 있다면 체력 회복만 고를 수 있게 자동으로 정리돼요.'
+      '체력은 최대 15, 방패는 최대 5까지 각 최대치 안에서 회복하는 갈림길이 열려요.',
+      '방패가 가득 찼거나 최대치가 0이면 체력 회복만 고를 수 있어요.'
     ] },
     { id: '2026-11-30-ai', date: '2026-11-30', title: '🚩 20처치마다 구역 안내가 떠요', items: [
-      '일반 모드에서 적을 20마리 잡을 때마다 하단 안내창에 구역 진입(2구역, 3구역...) 알림이 떠요.',
-      '선택창(레벨업·강화·상점)이 뜬 동안에는 선택을 모두 마친 뒤 깔끔하게 한 번만 알려 줘요.'
+      '일반 모드에서 새 구역에 들어가면 하단에 알려 줘요. 선택창이 열려 있으면 선택을 마친 뒤 알리고, 여러 구역을 한 번에 넘으면 마지막 구역만 한 번 알립니다. 새로고침하면 지난 알림은 다시 뜨지 않아요.'
     ] },
     { id: '2026-11-28-ah', date: '2026-11-28', title: '🔒 특성 첫 칸 고정·두루마리·순위 안내를 고쳤어요', items: [
       '길잡이가 아닌 직업은 특성 첫 칸(슬롯 1)이 직업 고정 특성으로 자동 장착되고 잠겨요. 고정 특성은 다른 슬롯에 중복 장착할 수 없어요.',
