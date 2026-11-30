@@ -2220,6 +2220,7 @@
           <p>폐허가 된 거대 쇼핑몰을 점령한 <b>고블린 상인단</b>이 가짜 좌표 지도를 팔며 탐험대를 속이고 있어요!</p>
           <p><b>목표</b>: 판 위의 칸들을 한 붓 그리기처럼 선으로 이어 고블린 상인단을 물리치고 점수를 최대한 높이 올리는 <b>퍼즐 생존 게임</b>이에요.</p>
           <p>내 체력(HP)이 0이 되면 게임이 끝나고, 그때까지 세운 최고 점수는 순위표에 올려 다른 사람들과 겨룰 수 있어요.</p>
+          <p><b>구역 알림</b>: 일반 모드에서는 적을 20마리 잡을 때마다 하단 안내창에 구역 진입(2구역, 3구역...) 알림이 떠요.</p>
         </details>
 
         <details open><summary>2. 가장 먼저 해 볼 것 (첫 판 따라하기 5단계)</summary>
@@ -2846,10 +2847,26 @@
   let currentClassId = 'adventurer';
   let unlockData = GR.loadUnlockData();
   let gameState = GR.createGameState({ seed: currentSeed, classId: currentClassId, unlockData, difficulty: selectedDifficulty });
+  let announcedZone = Math.floor((gameState.kills || 0) / 20) + 1;
   let currentPath = [];
   let isDragging = false;
   let isAnimating = false;
   let scoreSavedThisRun = false;
+
+  /**
+   * 구역 알림 화면 덧붙이기 도우미
+   */
+  function appendZoneNotice(state) {
+    if (!state || state.pendingChoice) return;
+    const isNormal = Boolean(state._session && state._session.mode === 'normal');
+    const isOver = Boolean(state.isGameOver);
+    const endKills = (state.kills != null) ? state.kills : 0;
+    const res = GR.zoneNotice(endKills, announcedZone, isNormal, isOver);
+    if (res.zone != null) {
+      announcedZone = res.announcedZone;
+      logBox.innerHTML += ` · 🚩 ${res.zone}구역 진입!`;
+    }
+  }
 
   const TILE_CHAIN_COLORS = {
     sword: '#ff4757',
@@ -4042,6 +4059,7 @@
           msg = '💀 체력이 0이 되어 쓰러졌습니다... 게임 오버!';
         }
         logBox.innerHTML = msg;
+        appendZoneNotice(gameState);
 
         // 속도 우선(사용자 요청 2026-11-13): 연출을 기다리지 않고 바로 보드 갱신
         isAnimating = false;
@@ -4148,6 +4166,7 @@
           logBox.innerHTML = left > 0
             ? `🎉 <strong>${opt.name}</strong> 선택! 하나 더 고르세요.`
             : `🎉 <strong>${opt.name}</strong> 습득 완료!`;
+          appendZoneNotice(gameState);
           renderBoard();
         }
       });
@@ -4177,6 +4196,7 @@
           if (pb.maxHp != null && pa.maxHp !== pb.maxHp) changes.push(`체력 ${pb.hp}→${pa.hp} (최대 ${pb.maxHp}→${pa.maxHp})`);
           if (pb.maxArmor != null && pa.maxArmor !== pb.maxArmor) changes.push(`방패 ${pb.armor}→${pa.armor} (최대 ${pb.maxArmor}→${pa.maxArmor})`);
           logBox.innerHTML = `✨ <strong>${opt.name}</strong> 완료!${changes.length ? ' ' + changes.join(' · ') : ''}`;
+          appendZoneNotice(gameState);
           renderBoard();
         }
       });
@@ -4209,6 +4229,7 @@
           } else {
             logBox.innerHTML = `🪙 상점에서 <strong>${opt.name}</strong> 완료! 장비가 좋아졌어요.`;
           }
+          appendZoneNotice(gameState);
           renderBoard();
           renderUI();
           if (!gameState.isGameOver) {
@@ -5140,6 +5161,7 @@
       difficulty: runDifficulty,
       profile: prof
     });
+    announcedZone = Math.floor((gameState.kills || 0) / 20) + 1;
     modalGameover.classList.remove('show');
     const cDef = GR.CLASSES[currentClassId] || GR.CLASSES.adventurer;
     const activeRaceId = (gameState.player && gameState.player.raceId != null) ? gameState.player.raceId : currentRaceId;
@@ -5168,6 +5190,7 @@
         return;
       }
       gameState = saved;
+      announcedZone = Math.floor((saved.kills || 0) / 20) + 1;
       currentSeed = saved.seed || Date.now();
       rng = saved.rng || GR.createRNG(saved.rngState || currentSeed);
       currentClassId = saved.player?.classId || 'adventurer';
@@ -5307,6 +5330,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-11-30-ai', date: '2026-11-30', title: '🚩 20처치마다 구역 안내가 떠요', items: [
+      '일반 모드에서 적을 20마리 잡을 때마다 하단 안내창에 구역 진입(2구역, 3구역...) 알림이 떠요.',
+      '선택창(레벨업·강화·상점)이 뜬 동안에는 선택을 모두 마친 뒤 깔끔하게 한 번만 알려 줘요.'
+    ] },
     { id: '2026-11-28-ah', date: '2026-11-28', title: '🔒 특성 첫 칸 고정·두루마리·순위 안내를 고쳤어요', items: [
       '길잡이가 아닌 직업은 특성 첫 칸(슬롯 1)이 직업 고정 특성으로 자동 장착되고 잠겨요. 고정 특성은 다른 슬롯에 중복 장착할 수 없어요.',
       '두루마리를 쓸 때 쓸 대상이 판에 없으면 두루마리가 소모되지 않고 보관함에 그대로 남아요.',

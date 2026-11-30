@@ -2642,6 +2642,26 @@
     return Boolean(e && e.unlocked);
   }
 
+  /**
+   * 구역 알림 순수 판정 함수 (1단계: 20처치 안내)
+   * @param {number} endKills 정산 후 처치 수
+   * @param {number} announcedZone 화면에 이미 알린 구역 번호
+   * @param {boolean} isNormal 일반 모드 여부
+   * @param {boolean} isOver 게임 오버 여부
+   * @returns {{ zone: number|null, announcedZone: number }}
+   */
+  function zoneNotice(endKills, announcedZone, isNormal, isOver) {
+    if (!isNormal || isOver) {
+      return { zone: null, announcedZone };
+    }
+    const kills = (typeof endKills === 'number' && !isNaN(endKills)) ? endKills : 0;
+    const targetZone = Math.floor(kills / 20) + 1;
+    if (targetZone > announcedZone) {
+      return { zone: targetZone, announcedZone: targetZone };
+    }
+    return { zone: null, announcedZone };
+  }
+
   // ==========================================
   // [O1] 기존 GoblinRaid 공개 인터페이스 전체 반환
   // ==========================================
@@ -2721,6 +2741,8 @@
     saveSelectedDifficulty,
     loadSelectedDifficulty,
     STORAGE_KEY_DIFFICULTY,
+    // 구역 1단계 알림 판정 순수 함수 노출
+    zoneNotice,
     // 보조 함수 및 연결층 헬퍼
     sessionToGameState,
     getRuleCore: getRC,
