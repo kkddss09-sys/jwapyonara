@@ -2096,19 +2096,19 @@
     <!-- 갈림길 모달 (20처치마다 즉시 보상) -->
     <div class="modal-overlay" id="modal-crossroad">
       <div class="modal-title" style="color:#ffe27a;">🧭 갈림길</div>
-      <div class="modal-desc" id="crossroad-desc">새로운 구역에 들어섰습니다. 보상을 선택하세요.</div>
+      <div class="modal-desc" id="crossroad-desc">그냥 지나가거나, 특수 적에게 도전하고 바로 스킬을 골라요.</div>
       <div class="choice-list" id="crossroad-choices">
-        <button type="button" class="choice-card" id="btn-crossroad-hp" style="width:100%;">
+        <button type="button" class="choice-card" id="btn-crossroad-pass" style="width:100%;">
           <div class="choice-card-left">
-            <b>💖 휴식</b>
-            <small>체력을 최대치까지, 최대 15 회복합니다.</small>
+            <b>🚶 그냥 지나가기</b>
+            <small>아무것도 바꾸지 않고 계속해요.</small>
           </div>
           <span class="choice-card-btn">선택</span>
         </button>
-        <button type="button" class="choice-card" id="btn-crossroad-armor" style="width:100%;">
+        <button type="button" class="choice-card" id="btn-crossroad-challenge" style="width:100%;">
           <div class="choice-card-left">
-            <b>🛡️ 정비</b>
-            <small id="crossroad-armor-desc">방패를 최대치까지, 최대 5 회복합니다.</small>
+            <b>👹 도전</b>
+            <small id="crossroad-challenge-desc">일반 적 하나가 특수 적이 돼요. 바로 스킬을 골라요. 그 적은 남아 공격해 와요.</small>
           </div>
           <span class="choice-card-btn">선택</span>
         </button>
@@ -2251,7 +2251,7 @@
           <p><b>목표</b>: 판 위의 칸들을 한 붓 그리기처럼 선으로 이어 고블린 상인단을 물리치고 점수를 최대한 높이 올리는 <b>퍼즐 생존 게임</b>이에요.</p>
           <p>내 체력(HP)이 0이 되면 게임이 끝나고, 그때까지 세운 최고 점수는 순위표에 올려 다른 사람들과 겨룰 수 있어요.</p>
           <p><b>구역 알림</b>: 일반 모드에서 적을 잡아 새 구역에 들어가면 하단에 알려 줘요. 한 번에 여러 구역을 넘으면 마지막 구역만 한 번 알리고, 새로고침하면 지난 알림은 다시 뜨지 않아요.</p>
-          <p><b>갈림길</b>: 일반 모드에서 새 구역에 들어서면 갈림길이 열려 체력이나 방패를 회복할 수 있어요. 방패가 가득 찼거나 최대치가 0이면 체력만 고를 수 있어요. 저장에 실패하면 갈림길은 열리지 않아요.</p>
+          <p><b>갈림길</b>: 일반 모드에서 새 구역에 들어서면 그냥 지나가거나 도전할 수 있어요. 도전하면 일반 적 하나가 특수 적이 되고 바로 스킬 3장 중 1개를 골라요. 특수 적은 판에 남아 공격해 와요. 도전할 적이나 고를 스킬이 부족하면 그냥 지나가세요.</p>
         </details>
 
         <details open><summary>2. 가장 먼저 해 볼 것 (첫 판 따라하기 5단계)</summary>
@@ -2685,6 +2685,7 @@
 })();
 </script>
 <script src="game.js"></script>
+<script src="crossroad-challenge.js"></script>
 <script src="cloud-save.js"></script>
 <script>
 (function () {
@@ -2768,9 +2769,9 @@
   const scoresTbody = document.getElementById('scores-tbody');
   const modalGuide = document.getElementById('modal-guide');
   const modalCrossroad = document.getElementById('modal-crossroad');
-  const btnCrossroadHp = document.getElementById('btn-crossroad-hp');
-  const btnCrossroadArmor = document.getElementById('btn-crossroad-armor');
-  const crossroadArmorDesc = document.getElementById('crossroad-armor-desc');
+  const btnCrossroadPass = document.getElementById('btn-crossroad-pass');
+  const btnCrossroadChallenge = document.getElementById('btn-crossroad-challenge');
+  const crossroadChallengeDesc = document.getElementById('crossroad-challenge-desc');
   const crossroadDesc = document.getElementById('crossroad-desc');
 
   // 버튼들
@@ -2927,29 +2928,21 @@
   let crossroadSelectionPending = false;
 
   function openCrossroadModal(zone) {
-    if (!modalCrossroad || !btnCrossroadHp || !btnCrossroadArmor) return;
+    if (!modalCrossroad || !btnCrossroadPass || !btnCrossroadChallenge || !globalThis.CrossroadChallenge) return;
+    const RC = RuleCore;
     const session = gameState && gameState._session;
-    const hero = session && session.hero;
-    if (!hero) return;
+    if (!session) return;
 
     if (crossroadDesc) {
-      crossroadDesc.textContent = `${zone ? zone + '구역에' : '새로운 구역에'} 들어섰습니다. 보상을 선택하세요.`;
+      crossroadDesc.textContent = `${zone ? zone + '구역에' : '새로운 구역에'} 들어섰어요. 그냥 지나가거나 도전해요.`;
     }
-
-    // 1번 카드 [휴식]: 체력 카드는 항상 선택 가능 (기본값)
-    btnCrossroadHp.disabled = false;
-
-    // 2번 카드 [정비]: 현재 최대 방패(hero.shieldCap)가 0이거나 이미 가득 차서 부족분이 0인 경우 disabled
-    const shieldCap = hero.shieldCap || 0;
-    const curShield = hero.shield || 0;
-    const shieldDeficit = shieldCap - curShield;
-    if (shieldCap <= 0 || shieldDeficit <= 0) {
-      btnCrossroadArmor.disabled = true;
-      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패가 가득 찼거나 방패 최대치가 0이라 선택할 수 없어요.';
-    } else {
-      btnCrossroadArmor.disabled = false;
-      if (crossroadArmorDesc) crossroadArmorDesc.textContent = '방패를 최대치까지, 최대 5 회복합니다.';
-    }
+    btnCrossroadPass.disabled = false;
+    const status = CrossroadChallenge.check(RC, session);
+    btnCrossroadChallenge.disabled = !status.ok;
+    const reasons = { no_enemy: '도전할 일반 적이 없어요.', no_skill: '고를 수 있는 스킬 3장이 없어요.', busy: '다른 선택을 먼저 끝내 주세요.', not_normal: '일반 모드에서만 도전할 수 있어요.' };
+    if (crossroadChallengeDesc) crossroadChallengeDesc.textContent = status.ok
+      ? '일반 적 하나가 특수 적이 돼요. 바로 스킬을 골라요. 그 적은 남아 공격해 와요.'
+      : (reasons[status.reason] || '지금은 도전할 수 없어요.');
 
     // 겹칠 수 있는 다른 정보 모달 닫기
     const modalBoss = document.getElementById('modal-boss');
@@ -2968,61 +2961,38 @@
     }
   }
 
-  function handleCrossroadChoice(choiceType) {
-    // 1) 선택 함수 첫머리에서 갈림길 창이 열려 있고 아직 선택 전인지 확인 (중복 진입 원천 차단)
+  function handleCrossroadSelection(choiceType) {
     if (!isCrossroadModalOpen() || !crossroadSelectionPending) return;
-    if (btnCrossroadHp && btnCrossroadHp.disabled && btnCrossroadArmor && btnCrossroadArmor.disabled) return;
-    if (choiceType === 'armor' && btnCrossroadArmor && btnCrossroadArmor.disabled) return;
-
-    // 2) 그 상태를 즉시 종료 처리한 뒤 (단추 잠금 및 모달 닫기)
+    if (choiceType === 'challenge' && btnCrossroadChallenge.disabled) return;
     crossroadSelectionPending = false;
-    if (btnCrossroadHp) btnCrossroadHp.disabled = true;
-    if (btnCrossroadArmor) btnCrossroadArmor.disabled = true;
-    closeCrossroadModal();
-
+    btnCrossroadPass.disabled = true;
+    btnCrossroadChallenge.disabled = true;
+    if (choiceType === 'pass') { closeCrossroadModal(); return; }
+    const RC = RuleCore;
     const session = gameState && gameState._session;
-    const hero = session && session.hero;
-    if (!hero) {
+    if (!session) { closeCrossroadModal(); return; }
+    const backup = RC.packSession(session);
+    const result = CrossroadChallenge.apply(RC, session);
+    if (!result.ok) {
+      openCrossroadModal(null);
       return;
     }
-
-    // 3) 보상 적용: 효과 1회
-    if (choiceType === 'hp') {
-      const cap = hero.lifeCap || 50;
-      hero.life = Math.min(cap, (hero.life || 0) + 15);
-    } else if (choiceType === 'armor') {
-      const cap = hero.shieldCap || 0;
-      hero.shield = Math.min(cap, (hero.shield || 0) + 5);
-    }
-
-    // 화면용 gameState.player 값 동기화
-    if (gameState.player) {
-      gameState.player.hp = hero.life;
-      gameState.player.armor = hero.shield;
-    }
-
-    // 4) 저장 1회 시도
+    gameState = GR.sessionToGameState(session);
     let saved = false;
-    try {
-      saved = GR.saveRunState(gameState, null, currentSeed);
-    } catch (_) {
-      saved = false;
-    }
-
-    // HUD 갱신
-    updateHUD();
-
-    // 5) 저장이 false면 알림창에 "저장하지 못했어요" 한 줄만 표시
+    try { saved = GR.saveRunState(gameState, null, currentSeed); } catch (_) { saved = false; }
     if (!saved) {
-      logBox.innerHTML = '저장하지 못했어요';
+      gameState = GR.sessionToGameState(RC.unpackSession(backup));
+      logBox.textContent = '저장하지 못했어요';
     }
+    closeCrossroadModal();
+    renderBoard();
   }
 
-  if (btnCrossroadHp) {
-    btnCrossroadHp.addEventListener('click', () => handleCrossroadChoice('hp'));
+  if (btnCrossroadPass) {
+    btnCrossroadPass.addEventListener('click', () => handleCrossroadSelection('pass'));
   }
-  if (btnCrossroadArmor) {
-    btnCrossroadArmor.addEventListener('click', () => handleCrossroadChoice('armor'));
+  if (btnCrossroadChallenge) {
+    btnCrossroadChallenge.addEventListener('click', () => handleCrossroadSelection('challenge'));
   }
 
   const TILE_CHAIN_COLORS = {
@@ -4295,14 +4265,18 @@
 
   function renderLevelupChoices(options) {
     levelupChoices.innerHTML = '';
-    let picked = [], need = 2;
+    let picked = [], need = 2, source = null;
     try {
       const wc = gameState && gameState._session && gameState._session.waitingChoices;
       const lc = wc && wc.find(c => c && c.type === 'levelup');
-      if (lc) { picked = Array.isArray(lc.picks) ? lc.picks : []; need = lc.picksNeeded || 2; }
+      if (lc) { picked = Array.isArray(lc.picks) ? lc.picks : []; need = lc.picksNeeded || 2; source = lc.source; }
     } catch (_) {}
     const descEl = modalLevelup.querySelector('.modal-desc');
-    if (descEl) descEl.textContent = `특성이나 스킬을 ${need}개 고르세요. (${picked.length}/${need} 선택함)`;
+    const titleEl = modalLevelup.querySelector('.modal-title');
+    if (titleEl) titleEl.textContent = source === 'challenge' ? '👹 도전 보상' : '🎉 레벨업 달성!';
+    if (descEl) descEl.textContent = source === 'challenge'
+      ? '스킬 1개를 고르세요. 특수 적은 판에 남아 공격해 와요.'
+      : `특성이나 스킬을 ${need}개 고르세요. (${picked.length}/${need} 선택함)`;
     options.forEach(opt => {
       const card = document.createElement('div');
       card.className = 'choice-card';
@@ -4322,8 +4296,15 @@
         const res = GR.chooseLevelupReward(gameState, opt.id);
         if (res.applied) {
           gameState = res.gameState;
+          let challengeSaveFailed = false;
+          if (source === 'challenge') {
+            let saved = false;
+            try { saved = GR.saveRunState(gameState, null, currentSeed); } catch (_) { saved = false; }
+            challengeSaveFailed = saved === false;
+            if (saved === false) logBox.innerHTML = '⚠️ 도전 보상을 저장하지 못했어요. 다시 확인해 주세요.';
+          }
           const left = Math.max(0, need - picked.length - 1);
-          logBox.innerHTML = left > 0
+          if (!challengeSaveFailed) logBox.innerHTML = left > 0
             ? `🎉 <strong>${opt.name}</strong> 선택! 하나 더 고르세요.`
             : `🎉 <strong>${opt.name}</strong> 습득 완료!`;
           appendZoneNotice(gameState);
@@ -5495,6 +5476,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-01-al', date: '2026-12-01', title: '👹 갈림길에서 도전할 수 있어요', items: [
+      '그냥 지나가거나 도전할 수 있어요. 도전하면 일반 적 하나가 특수 적이 되고 바로 스킬 3장 중 1개를 골라요.',
+      '특수 적은 판에 남아 공격해 와요. 도전할 적이나 고를 스킬이 부족하면 지나갈 수 있어요.'
+    ] },
     { id: '2026-11-30-ak', date: '2026-11-30', title: '🧭 갈림길·구역 안내 설명을 실제 동작에 맞게 다듬었어요', items: [
       '갈림길·구역 안내 설명을 실제 동작에 맞게 다듬었어요.'
     ] },
