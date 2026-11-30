@@ -905,6 +905,8 @@
     text-align: center;
   }
   .modal-overlay.show { display: flex; }
+  #modal-crossroad, #modal-levelup { overflow-y: auto; box-sizing: border-box; }
+  #modal-crossroad .choice-list, #modal-levelup .choice-list { flex: 0 0 auto; }
   #modal-class, #modal-race, #modal-perk-flaw {
     overflow: hidden;
     height: 100%;
@@ -2107,7 +2109,7 @@
         </button>
         <button type="button" class="choice-card" id="btn-crossroad-challenge" style="width:100%;">
           <div class="choice-card-left">
-            <b>👹 도전</b>
+            <b id="crossroad-challenge-title">👹 도전</b>
             <small id="crossroad-challenge-desc">일반 적 하나가 특수 적이 돼요. 바로 스킬을 골라요. 그 적은 남아 공격해 와요.</small>
           </div>
           <span class="choice-card-btn">선택</span>
@@ -2251,7 +2253,7 @@
           <p><b>목표</b>: 판 위의 칸들을 한 붓 그리기처럼 선으로 이어 고블린 상인단을 물리치고 점수를 최대한 높이 올리는 <b>퍼즐 생존 게임</b>이에요.</p>
           <p>내 체력(HP)이 0이 되면 게임이 끝나고, 그때까지 세운 최고 점수는 순위표에 올려 다른 사람들과 겨룰 수 있어요.</p>
           <p><b>구역 알림</b>: 일반 모드에서 적을 잡아 새 구역에 들어가면 하단에 알려 줘요. 한 번에 여러 구역을 넘으면 마지막 구역만 한 번 알리고, 새로고침하면 지난 알림은 다시 뜨지 않아요.</p>
-          <p><b>갈림길</b>: 일반 모드에서 새 구역에 들어서면 그냥 지나가거나 도전할 수 있어요. 도전하면 일반 적 하나가 특수 적이 되고 바로 스킬 3장 중 1개를 골라요. 특수 적은 판에 남아 공격해 와요. 도전할 적이나 고를 스킬이 부족하면 그냥 지나가세요.</p>
+          <p><b>갈림길</b>: 일반 모드에서 새 구역에 들어서면 그냥 지나가거나 도전할 수 있어요. 보통 도전은 스킬 3장 중 1개를 골라요. 3구역마다 우두머리에게 도전하면 체력 2배·공격 1.5배인 특수 적이 나오고 바로 스킬 2개를 골라요.</p>
         </details>
 
         <details open><summary>2. 가장 먼저 해 볼 것 (첫 판 따라하기 5단계)</summary>
@@ -2772,6 +2774,7 @@
   const btnCrossroadPass = document.getElementById('btn-crossroad-pass');
   const btnCrossroadChallenge = document.getElementById('btn-crossroad-challenge');
   const crossroadChallengeDesc = document.getElementById('crossroad-challenge-desc');
+  const crossroadChallengeTitle = document.getElementById('crossroad-challenge-title');
   const crossroadDesc = document.getElementById('crossroad-desc');
 
   // 버튼들
@@ -2926,22 +2929,26 @@
   }
 
   let crossroadSelectionPending = false;
+  let crossroadZone = null;
 
   function openCrossroadModal(zone) {
     if (!modalCrossroad || !btnCrossroadPass || !btnCrossroadChallenge || !globalThis.CrossroadChallenge) return;
     const RC = RuleCore;
     const session = gameState && gameState._session;
     if (!session) return;
+    crossroadZone = zone;
+    const boss = CrossroadChallenge.bossFor(zone);
+    if (crossroadChallengeTitle) crossroadChallengeTitle.textContent = boss ? '👑 우두머리 도전' : '👹 도전';
 
     if (crossroadDesc) {
       crossroadDesc.textContent = `${zone ? zone + '구역에' : '새로운 구역에'} 들어섰어요. 그냥 지나가거나 도전해요.`;
     }
     btnCrossroadPass.disabled = false;
-    const status = CrossroadChallenge.check(RC, session);
+    const status = CrossroadChallenge.check(RC, session, { boss: !!boss, zone });
     btnCrossroadChallenge.disabled = !status.ok;
     const reasons = { no_enemy: '도전할 일반 적이 없어요.', no_skill: '고를 수 있는 스킬 3장이 없어요.', busy: '다른 선택을 먼저 끝내 주세요.', not_normal: '일반 모드에서만 도전할 수 있어요.' };
     if (crossroadChallengeDesc) crossroadChallengeDesc.textContent = status.ok
-      ? '일반 적 하나가 특수 적이 돼요. 바로 스킬을 골라요. 그 적은 남아 공격해 와요.'
+      ? (boss ? `${boss.name}: “${boss.line}” 체력 2배, 공격 1.5배. 스킬 2개를 골라요.` : '일반 적 하나가 특수 적이 돼요. 바로 스킬을 골라요. 그 적은 남아 공격해 와요.')
       : (reasons[status.reason] || '지금은 도전할 수 없어요.');
 
     // 겹칠 수 있는 다른 정보 모달 닫기
@@ -2972,9 +2979,10 @@
     const session = gameState && gameState._session;
     if (!session) { closeCrossroadModal(); return; }
     const backup = RC.packSession(session);
-    const result = CrossroadChallenge.apply(RC, session);
+    const boss = CrossroadChallenge.bossFor(crossroadZone);
+    const result = CrossroadChallenge.apply(RC, session, { boss: !!boss, zone: crossroadZone });
     if (!result.ok) {
-      openCrossroadModal(null);
+      openCrossroadModal(crossroadZone);
       return;
     }
     gameState = GR.sessionToGameState(session);
@@ -4265,16 +4273,17 @@
 
   function renderLevelupChoices(options) {
     levelupChoices.innerHTML = '';
-    let picked = [], need = 2, source = null;
+    let picked = [], need = 2, source = null, bossName = '', bossLine = '';
     try {
       const wc = gameState && gameState._session && gameState._session.waitingChoices;
       const lc = wc && wc.find(c => c && c.type === 'levelup');
-      if (lc) { picked = Array.isArray(lc.picks) ? lc.picks : []; need = lc.picksNeeded || 2; source = lc.source; }
+      if (lc) { picked = Array.isArray(lc.picks) ? lc.picks : []; need = lc.picksNeeded || 2; source = lc.source; bossName = lc.bossName || ''; bossLine = lc.bossLine || ''; }
     } catch (_) {}
     const descEl = modalLevelup.querySelector('.modal-desc');
     const titleEl = modalLevelup.querySelector('.modal-title');
-    if (titleEl) titleEl.textContent = source === 'challenge' ? '👹 도전 보상' : '🎉 레벨업 달성!';
-    if (descEl) descEl.textContent = source === 'challenge'
+    if (titleEl) titleEl.textContent = source === 'boss' ? `👑 ${bossName}` : source === 'challenge' ? '👹 도전 보상' : '🎉 레벨업 달성!';
+    if (descEl) descEl.textContent = source === 'boss' ? `${bossLine} 스킬 2개를 고르세요 (${picked.length}/2).`
+      : source === 'challenge'
       ? '스킬 1개를 고르세요. 특수 적은 판에 남아 공격해 와요.'
       : `특성이나 스킬을 ${need}개 고르세요. (${picked.length}/${need} 선택함)`;
     options.forEach(opt => {
@@ -4297,7 +4306,7 @@
         if (res.applied) {
           gameState = res.gameState;
           let challengeSaveFailed = false;
-          if (source === 'challenge') {
+          if (source === 'challenge' || source === 'boss') {
             let saved = false;
             try { saved = GR.saveRunState(gameState, null, currentSeed); } catch (_) { saved = false; }
             challengeSaveFailed = saved === false;
@@ -5476,6 +5485,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-01-am', date: '2026-12-01', title: '👑 구역 우두머리가 나타나요', items: [
+      '3구역마다 우두머리에 도전할 수 있어요. 체력은 2배, 공격은 1.5배예요.',
+      '도전하면 바로 스킬 3장 중 2개를 골라요. 우두머리는 판에 남아요.'
+    ] },
     { id: '2026-12-01-al', date: '2026-12-01', title: '👹 갈림길에서 도전할 수 있어요', items: [
       '그냥 지나가거나 도전할 수 있어요. 도전하면 일반 적 하나가 특수 적이 되고 바로 스킬 3장 중 1개를 골라요.',
       '특수 적은 판에 남아 공격해 와요. 도전할 적이나 고를 스킬이 부족하면 지나갈 수 있어요.'
