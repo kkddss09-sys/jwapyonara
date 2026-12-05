@@ -495,7 +495,7 @@
     {
       id: 6,
       key: 'rogue',
-      name: '도적',
+      name: '잠입꾼',
       defaultRace: 3,
       fixedPerk: 7,
       fixedFlaw: 7,
@@ -555,8 +555,8 @@
     { id: 5, key: 'orc', name: '덩치 탐험단', mortalEnemyId: 12, defaultClassId: 4 },
     { id: 6, key: 'halfling', name: '꼬마 탐험단', mortalEnemyId: 5, defaultClassId: 2 },
     { id: 7, key: 'werewolf', name: '늑대 탐험단', mortalEnemyId: 20, defaultClassId: 9 },
-    { id: 8, key: 'dragonkin', name: '용혈 탐험단', mortalEnemyId: 8, defaultClassId: 7 },
-    { id: 9, key: 'changeling', name: '변신 탐험단', mortalEnemyId: 19, defaultClassId: 5 }
+    { id: 8, key: 'dragonkin', name: '불꽃 탐험단', mortalEnemyId: 8, defaultClassId: 7 },
+    { id: 9, key: 'changeling', name: '가면 탐험단', mortalEnemyId: 19, defaultClassId: 5 }
   ];
 
   // 퍽 10종 정의 (P00 ~ P09) [M3]
