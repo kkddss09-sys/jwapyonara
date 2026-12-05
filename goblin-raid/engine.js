@@ -1480,6 +1480,22 @@
     } else if (damageType === DAMAGE_TYPE_BLOCKED) {
       // 차단 피해는 공격값 0으로 공통 직접공격을 호출 [D3]
       effectiveAttack = 0;
+      if (Array.isArray(session.events)) {
+        const isFlaw0Blocked = session.tick < 5 && session.hero && Array.isArray(session.hero.flaws) && session.hero.flaws.includes(0);
+        if (!isFlaw0Blocked) {
+          const ek = cell.enemy.enemyKind || 0;
+          const isMortal14 = (session.hero && session.hero.raceKey === 2) || Boolean(cell.enemy.isMortalEnemy);
+          if (ek === 27) {
+            session.events.push({ type: 'special_enemy_effect', enemyKind: 27, effect: 'blocked_up_only' });
+          } else if (ek === 14 && isMortal14) {
+            session.events.push({ type: 'special_enemy_effect', enemyKind: 14, effect: 'mortal_blocked' });
+          } else if (ek !== 30 && Array.isArray(session.cells) && session.cells.some(c =>
+            c && !c.erased && c.enemy && c.enemy.enemyKind === 30 && (c.enemy.hitPoints == null || c.enemy.hitPoints > 0)
+          )) {
+            session.events.push({ type: 'special_enemy_effect', enemyKind: 30, effect: 'protect_others' });
+          }
+        }
+      }
     }
 
     const initialGuard = Math.max(0, cell.enemy.guard || 0);
@@ -1500,6 +1516,9 @@
       cell.enemy.poisonSteps = [0, 0, 0];
       cell.enemy.revivalDelay = true;
       cell.erased = false;
+      if (Array.isArray(session.events)) {
+        session.events.push({ type: 'special_enemy_effect', enemyKind: 32, effect: 'shell_transform' });
+      }
       return {
         success: true,
         damageType,
@@ -1532,6 +1551,9 @@
         // [J3, 교정 18.1] 8번을 처치해도 얼린 칸을 즉시 해동하지 않으며, 10의 주변연쇄만 제거 전 판에서 처리한다
         if (cell.enemy.enemyKind === 10) {
           cell.enemy._exploded10 = true;
+          if (Array.isArray(session.events)) {
+            session.events.push({ type: 'special_enemy_effect', enemyKind: 10, effect: 'explode' });
+          }
           triggerEnemy10Explosion(session, cell, isDefer ? { deferRewards: true, batch: activeBatch } : activeBatch);
         }
       } else {
@@ -4061,6 +4083,18 @@
     const hasEnemy15 = session.cells.some(c =>
       !c.erased && c.enemy && c.enemy.enemyKind === 15 && c.enemy.hitPoints > 0
     );
+    if (hasEnemy15 && Array.isArray(session.actions) && session.actions.some(action => {
+      if (!action || action.oneUse || action.cooldown === -1) return false;
+      const wait = action.effectiveWait != null
+        ? action.effectiveWait
+        : (action.baseWait != null ? action.baseWait : (action.cooldown != null ? action.cooldown : 10));
+      if (wait < 0) return false;
+      return (action.charge || 0) < wait;
+    })) {
+      if (Array.isArray(session.events)) {
+        session.events.push({ type: 'special_enemy_effect', enemyKind: 15, effect: 'block_skill_charge' });
+      }
+    }
     if (!hasEnemy15 && Array.isArray(session.actions)) {
       for (const action of session.actions) {
         if (!action || action.oneUse || action.cooldown === -1) continue;
@@ -5416,6 +5450,8 @@
       );
       if (!mortal9Alive) {
         hero.poison = 0;
+      } else if ((hero.poison || 0) > 0 && Array.isArray(session.events)) {
+        session.events.push({ type: 'special_enemy_effect', enemyKind: 9, effect: 'keep_poison' });
       }
     } else if (potionForm === 'acid') {
       const rawAfterAcid = (hero.life || 0) - potionPower;
@@ -5460,6 +5496,9 @@
       const repairAmount = repairPower * effectiveShieldMult;
       hero.shield = Math.min(hero.shieldCap, hero.shield + repairAmount);
     } else {
+      if (hero.shield < hero.shieldCap && hasEnemy12 && Array.isArray(session.events)) {
+        session.events.push({ type: 'special_enemy_effect', enemyKind: 12, effect: 'block_shield' });
+      }
       applySingleToken(session, 'upgrade', effectiveShieldMult, extraRate);
     }
   }
