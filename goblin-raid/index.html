@@ -1730,7 +1730,7 @@
   .skills-slot-row { gap: 4px; }
   .scroll-row { gap: 4px; }
   .chain-info-bar { min-height: 22px; }
-  .log-box { min-height: 25px; max-height: 27px; padding: 3px 6px; overflow: hidden; font-size: 10px; line-height: 1.15; }
+  .log-box { min-height: 25px; max-height: 27px; padding: 3px 6px; overflow-x: hidden; overflow-y: auto; align-items: safe center; font-size: 10px; line-height: 1.15; }
 
   /* 게임 화면의 남는 세로 공간만 HUD에 사용한다. 700px 이하에서는 기존 크기다. */
   .phone > .turn-hud {
@@ -1784,7 +1784,7 @@
   @media (min-height: 701px) {
     .phone > .log-box {
       min-height: clamp(25px, calc(15dvh - 80px), 40px);
-      max-height: none;
+      max-height: clamp(25px, calc(15dvh - 74px), 46px);
       padding: clamp(3px, calc(5dvh - 32px), 8px) 6px;
       font-size: clamp(10px, calc(2dvh - 4px), 12px);
       line-height: 1.15;
@@ -2771,6 +2771,15 @@
   const chainInfoText = document.getElementById('chain-info-text');
   const chainBadgeWrap = document.getElementById('chain-badge-wrap');
   const logBox = document.getElementById('log-box');
+  (() => {
+    if (!logBox) return;
+    let prev = logBox.textContent;
+    new MutationObserver(() => {
+      const next = logBox.textContent;
+      logBox.scrollTop = prev && next.startsWith(prev) && next.length > prev.length ? logBox.scrollHeight : 0;
+      prev = next;
+    }).observe(logBox, { childList: true, characterData: true, subtree: true });
+  })();
   const vignette = document.getElementById('vignette');
 
   const hdrClassName = document.getElementById('hdr-class-name');
@@ -5798,6 +5807,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-05-aq', date: '2026-12-05', title: '📱 긴 안내 글에도 화면이 밀리지 않아요', items: [
+      '아래 안내 글이 길어지면 화면을 늘리지 않고 안내 칸 안에서 넘겨 볼 수 있어요.',
+      '게임 규칙과 내 기록(해금·레벨·점수)은 그대로예요.'
+    ] },
     { id: '2026-12-05-ap', date: '2026-12-05', title: '⏱ 점수 올리기가 멈춰 있지 않아요', items: [
       '서버가 10초 동안 답이 없으면 "서버 답이 없어요"라고 알려 드려요. 단추를 다시 누를 수 있어요.',
       '게임 규칙과 내 기록(해금·레벨·점수)은 그대로예요.'
