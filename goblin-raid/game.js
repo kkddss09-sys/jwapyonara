@@ -1,5 +1,5 @@
 /**
- * 고블린 레이드 (Goblin Raid) - game.js
+ * 좌표 탐험대 - game.js
  * 기존 화면용 window.GoblinRaid를 유지하는 얇은 연결층 (조각 14)
  * 브라우저 및 Node.js 공용 (UMD)
  * 규칙은 RuleCore(engine.js)에 전적으로 위임하며, 상태 변환과 저장소 연결만을 담당한다.
