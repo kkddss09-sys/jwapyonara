@@ -107,7 +107,7 @@
   }
   .deal-table thead th.col-no { text-align: center; width: 50px; }
   .deal-table thead th.col-price { text-align: right; }
-  .deal-table thead th.col-disc { text-align: center; width: 68px; }
+  .deal-table thead th.col-disc { text-align: center; min-width: 110px; }
   .deal-table thead th.col-time { text-align: right; }
   .deal-row {
     border-bottom: 1px solid #20242e;
@@ -159,9 +159,23 @@
     text-decoration: line-through;
     font-variant-numeric: tabular-nums;
   }
+  .unit-price {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
   .cell-disc {
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
+  }
+  .disc-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
   }
   .disc-badge {
     display: inline-block;
@@ -169,13 +183,108 @@
     border-radius: 6px;
     background: rgba(255, 107, 107, 0.16);
     color: #ff8787;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+    line-height: 1.3;
     font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    word-break: keep-all;
+  }
+  .disc-badge.is-higher {
+    background: rgba(156, 163, 175, 0.16);
+    color: #d1d5db;
   }
   .disc-empty {
     color: #4b5563;
     font-size: 13px;
+  }
+  .stats-box {
+    background: #151820;
+    border: 1px solid #262b36;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .stats-summary {
+    cursor: pointer;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #f3f4f6;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stats-summary::-webkit-details-marker {
+    display: none;
+  }
+  .stats-summary::after {
+    content: '펼치기 ▾';
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+  }
+  .stats-box[open] .stats-summary::after {
+    content: '접기 ▴';
+  }
+  .stats-content {
+    padding: 0 14px 14px;
+    border-top: 1px solid #222733;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .stat-card {
+    background: #1a1e28;
+    border: 1px solid #262b36;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 3px;
+  }
+  .stat-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f3f4f6;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+  .cat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .cat-table th, .cat-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #222733;
+    text-align: left;
+  }
+  .cat-table th {
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cat-table th.num, .cat-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .stats-notice {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #9ca3af;
+    word-break: keep-all;
   }
   .cell-store {
     white-space: nowrap;
@@ -281,7 +390,11 @@
     }
     .cell-disc {
       order: 3;
-      flex: 0 0 auto;
+      flex: 1 1 100%;
+      text-align: left;
+    }
+    .disc-list {
+      align-items: flex-start;
     }
     .cell-disc.is-empty {
       display: none;
@@ -334,6 +447,10 @@
     <div id="basis" class="basis">목록을 불러오는 중입니다...</div>
   </div>
   <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+  <details id="stats-box" class="stats-box" style="display:none;">
+    <summary class="stats-summary">그동안 통계</summary>
+    <div id="stats-content" class="stats-content"></div>
+  </details>
   <div class="controls">
     <select id="sort" class="sort-select" aria-label="정렬">
       <option value="latest">최신순</option>
@@ -372,9 +489,12 @@
   const emptyEl = document.getElementById('empty-msg');
   const basisEl = document.getElementById('basis');
   const bannerEl = document.getElementById('status-banner');
+  const statsBoxEl = document.getElementById('stats-box');
+  const statsContentEl = document.getElementById('stats-content');
 
   let loadedItems = [];
   let loadedUpdatedAt = null;
+  let loadedStats = null;
   let isMaintenance = false;
 
   function safeHttpUrl(raw) {
@@ -413,11 +533,50 @@
     return Number(num).toLocaleString('ko-KR') + '원';
   }
 
-  function formatDiscount(pct) {
-    if (typeof pct !== 'number' || !Number.isFinite(pct) || pct <= 0) return '';
-    const rounded = Math.round(pct);
-    if (Math.abs(pct - rounded) < 0.05) return `${rounded}%`;
-    return `${pct.toFixed(1)}%`;
+  function formatMarketDay(rawDay) {
+    if (typeof rawDay !== 'string' || !rawDay.trim()) return '';
+    const s = rawDay.trim();
+    if (/^\d{8}$/.test(s)) {
+      return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+    }
+    return s;
+  }
+
+  function buildCompareBadges(item) {
+    const badges = [];
+    if (typeof item.record_pct === 'number' && Number.isFinite(item.record_pct)) {
+      const pct = Math.round(item.record_pct);
+      const daysText = typeof item.record_days === 'number' ? ` (${item.record_days}일 기록)` : '';
+      if (pct > 0) {
+        badges.push({ text: `지난 기록보다 ${pct}% 쌈${daysText}`, isHigher: false });
+      } else if (pct < 0) {
+        badges.push({ text: `지난 기록보다 ${Math.abs(pct)}% 비쌈${daysText}`, isHigher: true });
+      } else {
+        badges.push({ text: `지난 기록과 같음${daysText}`, isHigher: true });
+      }
+    }
+    if (typeof item.market_pct === 'number' && Number.isFinite(item.market_pct)) {
+      const pct = Math.round(item.market_pct);
+      if (pct > 0) {
+        badges.push({ text: `마트 평균보다 ${pct}% 쌈`, isHigher: false });
+      } else if (pct < 0) {
+        badges.push({ text: `마트 평균보다 ${Math.abs(pct)}% 비쌈`, isHigher: true });
+      } else {
+        badges.push({ text: '마트 평균과 같음', isHigher: true });
+      }
+    }
+    return badges;
+  }
+
+  function getCompareSortValue(item) {
+    const vals = [];
+    if (typeof item.record_pct === 'number' && Number.isFinite(item.record_pct)) {
+      vals.push(item.record_pct);
+    }
+    if (typeof item.market_pct === 'number' && Number.isFinite(item.market_pct)) {
+      vals.push(item.market_pct);
+    }
+    return vals.length > 0 ? Math.max(...vals) : -1000;
   }
 
   function clearElement(el) {
@@ -474,14 +633,39 @@
       delPrice.textContent = formatPrice(item.list_price);
       tdPrice.appendChild(delPrice);
     }
+    const unitParts = [];
+    if (typeof item.per_piece === 'number' && Number.isFinite(item.per_piece)) {
+      unitParts.push(`개당 ${formatPrice(item.per_piece)}`);
+    }
+    if (typeof item.per_10 === 'number' && Number.isFinite(item.per_10) && (item.per_10_unit === 'ml' || item.per_10_unit === 'g')) {
+      unitParts.push(`10${item.per_10_unit}당 ${formatPrice(item.per_10)}`);
+    }
+    if (unitParts.length > 0) {
+      const unitEl = document.createElement('div');
+      unitEl.className = 'unit-price';
+      unitEl.textContent = unitParts.join(' · ');
+      tdPrice.appendChild(unitEl);
+    }
 
-    const discText = formatDiscount(item.discount_pct);
+    const badges = buildCompareBadges(item);
     const tdDisc = document.createElement('td');
-    tdDisc.className = discText ? 'cell-disc' : 'cell-disc is-empty';
-    const spanDisc = document.createElement('span');
-    spanDisc.className = discText ? 'disc-badge' : 'disc-empty';
-    spanDisc.textContent = discText || '-';
-    tdDisc.appendChild(spanDisc);
+    tdDisc.className = badges.length > 0 ? 'cell-disc' : 'cell-disc is-empty';
+    if (badges.length > 0) {
+      const listEl = document.createElement('div');
+      listEl.className = 'disc-list';
+      for (const b of badges) {
+        const spanDisc = document.createElement('span');
+        spanDisc.className = b.isHigher ? 'disc-badge is-higher' : 'disc-badge';
+        spanDisc.textContent = b.text;
+        listEl.appendChild(spanDisc);
+      }
+      tdDisc.appendChild(listEl);
+    } else {
+      const spanEmpty = document.createElement('span');
+      spanEmpty.className = 'disc-empty';
+      spanEmpty.textContent = '-';
+      tdDisc.appendChild(spanEmpty);
+    }
 
     const tdStore = document.createElement('td');
     tdStore.className = 'cell-store';
@@ -547,8 +731,8 @@
         return b.ts - a.ts;
       }
       if (sortMode === 'discount_desc') {
-        const dA = typeof a.discount_pct === 'number' ? a.discount_pct : -1;
-        const dB = typeof b.discount_pct === 'number' ? b.discount_pct : -1;
+        const dA = getCompareSortValue(a);
+        const dB = getCompareSortValue(b);
         if (dA !== dB) return dB - dA;
         return b.ts - a.ts;
       }
@@ -567,6 +751,93 @@
     } else {
       emptyEl.style.display = 'none';
     }
+  }
+
+  function renderStats() {
+    clearElement(statsContentEl);
+    if (!loadedStats || typeof loadedStats !== 'object') {
+      statsBoxEl.style.display = 'none';
+      return;
+    }
+    statsBoxEl.style.display = '';
+
+    const grid = document.createElement('div');
+    grid.className = 'stats-grid';
+
+    const period = loadedStats.from_date && loadedStats.to_date
+      ? `${loadedStats.from_date} ~ ${loadedStats.to_date}`
+      : '-';
+    const avgPctText = typeof loadedStats.avg_discount_pct === 'number'
+      ? `${loadedStats.avg_discount_pct}%`
+      : '-';
+
+    const cards = [
+      ['수집 기간', period],
+      ['전체 기록', `${Number(loadedStats.total_posts || 0).toLocaleString('ko-KR')}건`],
+      ['현재 목록', `${Number(loadedStats.current_count || 0).toLocaleString('ko-KR')}건`],
+      ['지난 기록 비교', `${Number(loadedStats.record_compared || 0).toLocaleString('ko-KR')}건`],
+      ['마트 평균 비교', `${Number(loadedStats.market_compared || 0).toLocaleString('ko-KR')}건`],
+      ['더 싼 상품', `${Number(loadedStats.cheaper_count || 0).toLocaleString('ko-KR')}건`],
+      ['평균 할인율', avgPctText],
+    ];
+
+    for (const [label, val] of cards) {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      const lEl = document.createElement('div');
+      lEl.className = 'stat-label';
+      lEl.textContent = label;
+      const vEl = document.createElement('div');
+      vEl.className = 'stat-val';
+      vEl.textContent = val;
+      card.appendChild(lEl);
+      card.appendChild(vEl);
+      grid.appendChild(card);
+    }
+    statsContentEl.appendChild(grid);
+
+    const cats = Array.isArray(loadedStats.categories) ? loadedStats.categories : [];
+    if (cats.length > 0) {
+      const tbl = document.createElement('table');
+      tbl.className = 'cat-table';
+      const thead = document.createElement('thead');
+      const hr = document.createElement('tr');
+      for (const [title, cls] of [['품목', ''], ['중간 가격', 'num'], ['표본 수', 'num']]) {
+        const th = document.createElement('th');
+        if (cls) th.className = cls;
+        th.textContent = title;
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const c of cats) {
+        if (!c || typeof c.name !== 'string') continue;
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        tdName.textContent = c.name;
+        const tdMed = document.createElement('td');
+        tdMed.className = 'num';
+        tdMed.textContent = formatPrice(c.median_price);
+        const tdSamp = document.createElement('td');
+        tdSamp.className = 'num';
+        tdSamp.textContent = `${Number(c.samples).toLocaleString('ko-KR')}건`;
+        tr.appendChild(tdName);
+        tr.appendChild(tdMed);
+        tr.appendChild(tdSamp);
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      statsContentEl.appendChild(tbl);
+    }
+
+    const dayStr = formatMarketDay(loadedStats.market_day);
+    const marketRef = dayStr ? `${dayStr} 조사값` : '조사값';
+    const notice = document.createElement('p');
+    notice.className = 'stats-notice';
+    notice.textContent = `지난 기록은 같은 이름의 과거 수집 가격, 마트 평균은 한국소비자원 참가격 ${marketRef}(낱개 기준)입니다. 배송비·조건은 반영하지 않았습니다. 품목별 가격은 용량이 섞여 참고용입니다.`;
+    statsContentEl.appendChild(notice);
   }
 
   function evaluateFreshnessAndRender() {
@@ -592,6 +863,7 @@
       showBanner('');
     }
 
+    renderStats();
     renderView();
   }
 
@@ -605,9 +877,11 @@
       if (!data || typeof data !== 'object' || data.disabled === true) {
         loadedItems = [];
         loadedUpdatedAt = null;
+        loadedStats = null;
         isMaintenance = true;
         basisEl.textContent = '점검 중';
         showBanner('점검 중 — 잠시 목록 제공을 중단했습니다.');
+        renderStats();
         renderView();
         return;
       }
@@ -634,6 +908,12 @@
           price: it.price,
           list_price: typeof it.list_price === 'number' ? it.list_price : null,
           discount_pct: typeof it.discount_pct === 'number' ? it.discount_pct : null,
+          record_pct: typeof it.record_pct === 'number' ? it.record_pct : null,
+          record_days: typeof it.record_days === 'number' ? it.record_days : null,
+          market_pct: typeof it.market_pct === 'number' ? it.market_pct : null,
+          per_piece: typeof it.per_piece === 'number' ? it.per_piece : null,
+          per_10: typeof it.per_10 === 'number' ? it.per_10 : null,
+          per_10_unit: typeof it.per_10_unit === 'string' ? it.per_10_unit : null,
           mall: typeof it.mall === 'string' && it.mall.trim() ? it.mall.trim() : '쇼핑몰',
           safeUrl,
           ts,
@@ -642,13 +922,16 @@
 
       loadedItems = normalized;
       loadedUpdatedAt = typeof data.updated_at === 'string' ? data.updated_at : null;
+      loadedStats = data.stats && typeof data.stats === 'object' ? data.stats : null;
       evaluateFreshnessAndRender();
     } catch {
       loadedItems = [];
       loadedUpdatedAt = null;
+      loadedStats = null;
       isMaintenance = true;
       basisEl.textContent = '점검 중';
       showBanner('점검 중 — 목록을 불러오지 못했습니다.');
+      renderStats();
       renderView();
     }
   }
