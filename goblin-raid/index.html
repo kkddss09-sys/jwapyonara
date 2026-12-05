@@ -5169,6 +5169,7 @@
   let rankView = 'server';
   let rankSubmitCount = 0;
   let isRankSubmitting = false;
+  let activeRankRenderSeq = 0;
   const uploadedRankMap = new Map(); // key: dayKey_modeKey_name_score -> { sentScore, serverScore, rank }
   function getRankTimeStr() {
     const d = new Date();
@@ -5178,7 +5179,66 @@
   }
   // 오늘 순위용: 한국 시간 오후 3시에 하루가 바뀐다(서버 kstDay와 같은 계산). 그날 낸 점수만 따로 기억한다.
   const DAILY_KEY = 'goblin_raid_daily_best_v1';
+  const PENDING_KEY = 'goblin_raid_rank_pending_v1';
+  let serverAcceptsPlayedDay = false;
   function rankDayKey(t) { return new Date(t - 6 * 3600 * 1000).toISOString().slice(0, 10); }
+  function loadPendingRanks() {
+    const today = rankDayKey(Date.now());
+    const yesterday = rankDayKey(Date.now() - 86400 * 1000);
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}') || {}; } catch (_) { o = {}; }
+    let changed = false;
+    Object.keys(o).forEach((k) => {
+      const r = o[k];
+      if (!r || (r.day !== today && r.day !== yesterday)) {
+        delete o[k];
+        changed = true;
+      }
+    });
+    if (changed) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(o)); } catch (_) {} }
+    return o;
+  }
+  function savePendingRank(diff, rec) {
+    try {
+      if (!rec || !rec.day) return;
+      const o = loadPendingRanks();
+      const key = `${rec.day}_${diff}`;
+      const cur = o[key];
+      if (!cur || (Number(rec.score) || 0) > (Number(cur.score) || 0)) {
+        o[key] = rec;
+        localStorage.setItem(PENDING_KEY, JSON.stringify(o));
+      }
+    } catch (_) {}
+  }
+  function clearPendingRank(diff, day, maxScore) {
+    try {
+      const o = loadPendingRanks();
+      const key = `${day}_${diff}`;
+      const cur = o[key];
+      if (cur && (maxScore == null || (Number(cur.score) || 0) <= Number(maxScore))) {
+        delete o[key];
+        localStorage.setItem(PENDING_KEY, JSON.stringify(o));
+      }
+    } catch (_) {}
+  }
+  function getYesterdayPendingRec(diff) {
+    const yesterday = rankDayKey(Date.now() - 86400 * 1000);
+    const o = loadPendingRanks();
+    const r = o[`${yesterday}_${diff}`];
+    return (r && r.day === yesterday) ? r : null;
+  }
+  function postRankWithTimeout(payload) {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 10000);
+    return fetch(RANK_API + '/api/rank', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ac.signal
+    })
+      .then(r => r.json().catch(() => null).then(j => ({ ok: r.ok, status: r.status, j })))
+      .then(res => { clearTimeout(timer); return res; }, err => { clearTimeout(timer); throw err; });
+  }
   function recordDailyBest(diff, score, turn, kills, build) {
     try {
       score = Number(score) || 0; if (score <= 0) return;
@@ -5209,6 +5269,7 @@
   function escHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function renderRankServer(modeKey, period) {
     period = period || 'all';
+    const renderSeq = ++activeRankRenderSeq;
     const tbody = document.getElementById('rank-srv-tbody');
     const msg = document.getElementById('rank-msg');
     const nick = document.getElementById('rank-nick');
@@ -5221,9 +5282,34 @@
     const id = RANK_SERVER_IDS[modeKey];
     if (id == null) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">이 모드는 전체 순위가 아직 없어요.</td></tr>'; sub.disabled = true; return; }
     sub.disabled = isRankSubmitting;
+    let yBtn = document.getElementById('rank-pending-yesterday');
+    if (!yBtn && sub && sub.parentNode) {
+      yBtn = document.createElement('button');
+      yBtn.id = 'rank-pending-yesterday';
+      yBtn.className = 'btn-icon';
+      yBtn.style.cssText = 'display:none; font-size:12px; padding:4px 8px; margin-left:4px; flex:0 0 auto; color:#15131a; background:#a3e635; border-color:#65a30d;';
+      sub.parentNode.appendChild(yBtn);
+    }
+    const updateYesterdayBtn = () => {
+      if (!yBtn) return;
+      const yRec = getYesterdayPendingRec(modeKey);
+      if (yRec && serverAcceptsPlayedDay) {
+        yBtn.textContent = `어제 못 보낸 점수 보내기 (${Number(yRec.score).toLocaleString()}점)`;
+        yBtn.style.display = '';
+        yBtn.disabled = isRankSubmitting;
+      } else {
+        yBtn.style.display = 'none';
+      }
+    };
+    updateYesterdayBtn();
     tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">불러오는 중…</td></tr>';
     fetch(RANK_API + '/api/rank?game=' + id + (period !== 'all' ? '&day=' + period : '')).then(r => r.json()).then(d => {
+      if (renderSeq !== activeRankRenderSeq) return;
       if (!d || !Array.isArray(d.top)) throw new Error('bad');
+      if (period === 'yesterday') {
+        serverAcceptsPlayedDay = Boolean(d.acceptsPlayedDay);
+        updateYesterdayBtn();
+      }
       if (!d.top.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">' + (period === 'today' ? '오늘 올라온 기록이 아직 없어요. 첫 기록을 올려 보세요!' : period === 'yesterday' ? '어제 올라온 기록이 없어요.' : '아직 기록이 없어요. 첫 기록을 올려 보세요!') + '</td></tr>'; return; }
       tbody.innerHTML = d.top.slice(0, 10).map((e, i) => {
         const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
@@ -5231,7 +5317,83 @@
         const kl = (e.kills != null) ? Number(e.kills).toLocaleString() : '-';
         return `<tr><td>${medal}</td><td>${escHtml(e.name)}</td><td>${tn}</td><td>${kl}</td><td style="color:var(--gold); font-weight:800;">${Number(e.score).toLocaleString()}</td></tr>`;
       }).join('');
-    }).catch(() => { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">전체 순위를 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.</td></tr>'; });
+    }).catch(() => {
+      if (renderSeq !== activeRankRenderSeq) return;
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">전체 순위를 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.</td></tr>';
+    });
+    if (period !== 'yesterday' && getYesterdayPendingRec(modeKey) && !serverAcceptsPlayedDay) {
+      fetch(RANK_API + '/api/rank?game=' + id + '&day=yesterday').then(r => r.json()).then(d => {
+        if (renderSeq !== activeRankRenderSeq) return;
+        if (d && d.acceptsPlayedDay) {
+          serverAcceptsPlayedDay = true;
+          updateYesterdayBtn();
+        }
+      }).catch(() => {});
+    }
+    if (yBtn) {
+      yBtn.onclick = () => {
+        if (isRankSubmitting) return;
+        const yRec = getYesterdayPendingRec(modeKey);
+        if (!yRec || !serverAcceptsPlayedDay) { updateYesterdayBtn(); return; }
+        const yName = (yRec.name || nick.value || '').trim();
+        if (!/^[가-힣A-Za-z0-9_]{2,8}$/.test(yName)) {
+          msg.style.color = '#ff4757';
+          msg.textContent = '닉네임은 한글·영문·숫자·밑줄 2~8자로 적어 주세요.';
+          msg.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        isRankSubmitting = true;
+        sub.disabled = true;
+        yBtn.disabled = true;
+        rankSubmitCount++;
+        const countLabel = ` · ${rankSubmitCount}번째 누름 ${getRankTimeStr()}`;
+        msg.style.color = 'var(--sub, #8a8296)';
+        msg.textContent = '어제 점수 올리는 중…';
+        postRankWithTimeout({
+          game: id,
+          name: yName,
+          score: yRec.score,
+          turns: yRec.turn != null ? yRec.turn : undefined,
+          kills: yRec.kills != null ? yRec.kills : undefined,
+          classId: yRec.classId != null ? yRec.classId : undefined,
+          raceId: yRec.raceId != null ? yRec.raceId : undefined,
+          skills: Array.isArray(yRec.skills) && yRec.skills.length ? yRec.skills : undefined,
+          playedDay: yRec.day
+        })
+          .then(({ ok, status, j }) => {
+            if (ok && j && j.ok) {
+              clearPendingRank(modeKey, yRec.day, yRec.score);
+              if (renderSeq === activeRankRenderSeq) {
+                updateYesterdayBtn();
+                msg.style.color = '#2ed573';
+                msg.textContent = `어제 점수를 올렸어요! 전체 ${j.rank}위 (${Number(yRec.score).toLocaleString()}점)` + (j.dayRank ? ` · 어제 ${j.dayRank}위` : '') + countLabel;
+                renderRankServer(modeKey, period);
+              }
+            } else {
+              if (status === 400) { // 429 등 잠시 뒤 되는 거절은 보관 유지
+                clearPendingRank(modeKey, yRec.day, yRec.score);
+                if (renderSeq === activeRankRenderSeq) updateYesterdayBtn();
+              }
+              if (renderSeq === activeRankRenderSeq) {
+                msg.style.color = '#ff4757';
+                msg.textContent = ((j && j.error) ? j.error : '올리지 못했어요.') + countLabel;
+              }
+            }
+          })
+          .catch((err) => {
+            if (renderSeq === activeRankRenderSeq) {
+              msg.style.color = '#ff4757';
+              msg.textContent = (err && err.name === 'AbortError' ? '서버 답이 없어요. 다시 눌러 주세요.' : '올리지 못했어요. 잠시 뒤에 다시 해 보세요.') + countLabel;
+            }
+          })
+          .then(() => {
+            isRankSubmitting = false;
+            sub.disabled = false;
+            if (yBtn) yBtn.disabled = false;
+            if (renderSeq === activeRankRenderSeq) msg.scrollIntoView({ block: 'nearest' });
+          });
+      };
+    }
     sub.onclick = () => {
       if (isRankSubmitting) return;
       const name = (nick.value || '').trim();
@@ -5267,37 +5429,67 @@
 
       isRankSubmitting = true;
       sub.disabled = true;
+      if (yBtn) yBtn.disabled = true;
       rankSubmitCount++;
       const countLabel = ` · ${rankSubmitCount}번째 누름 ${getRankTimeStr()}`;
       msg.style.color = 'var(--sub, #8a8296)';
       msg.textContent = '올리는 중…';
-      fetch(RANK_API + '/api/rank', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: id, name, score, turns: rec && rec.turn != null ? rec.turn : undefined, kills: rec && rec.kills != null ? rec.kills : undefined, classId: rec && rec.classId != null ? rec.classId : undefined, raceId: rec && rec.raceId != null ? rec.raceId : undefined, skills: rec && Array.isArray(rec.skills) && rec.skills.length ? rec.skills : undefined }) })
-        .then(r => r.json().then(j => ({ ok: r.ok, j })))
-        .then(({ ok, j }) => {
+      const pendingPayload = {
+        day: curDayKey,
+        score,
+        turn: rec && rec.turn != null ? rec.turn : undefined,
+        kills: rec && rec.kills != null ? rec.kills : undefined,
+        classId: rec && rec.classId != null ? rec.classId : undefined,
+        raceId: rec && rec.raceId != null ? rec.raceId : undefined,
+        skills: rec && Array.isArray(rec.skills) && rec.skills.length ? rec.skills : undefined,
+        name
+      };
+      postRankWithTimeout({
+        game: id,
+        name,
+        score,
+        turns: pendingPayload.turn,
+        kills: pendingPayload.kills,
+        classId: pendingPayload.classId,
+        raceId: pendingPayload.raceId,
+        skills: pendingPayload.skills,
+        playedDay: curDayKey
+      })
+        .then(({ ok, status, j }) => {
           if (ok && j && j.ok) {
+            clearPendingRank(modeKey, curDayKey, score);
             try { localStorage.setItem('zw_nick', name); } catch (_) {}
             const serverScore = Number(j.score) || score;
             uploadedRankMap.set(rankKey, { sentScore: score, serverScore, rank: j.rank });
-            msg.style.color = '#2ed573';
-            if (serverScore > score) {
-              msg.textContent = `보냈어요! 이 닉네임의 서버 최고 기록 ${Number(serverScore).toLocaleString()}점이 더 높아 그대로예요 — 전체 ${j.rank}위` + (j.dayRank ? ` · 오늘 ${j.dayRank}위` : '') + countLabel;
-            } else {
-              msg.textContent = `올렸어요! 전체 ${j.rank}위 (${Number(serverScore).toLocaleString()}점)` + (j.dayRank ? ` · 오늘 ${j.dayRank}위` : '') + countLabel;
+            if (renderSeq === activeRankRenderSeq) {
+              msg.style.color = '#2ed573';
+              if (serverScore > score) {
+                msg.textContent = `보냈어요! 이 닉네임의 서버 최고 기록 ${Number(serverScore).toLocaleString()}점이 더 높아 그대로예요 — 전체 ${j.rank}위` + (j.dayRank ? ` · 오늘 ${j.dayRank}위` : '') + countLabel;
+              } else {
+                msg.textContent = `올렸어요! 전체 ${j.rank}위 (${Number(serverScore).toLocaleString()}점)` + (j.dayRank ? ` · 오늘 ${j.dayRank}위` : '') + countLabel;
+              }
+              renderRankServer(modeKey, period);
             }
-            renderRankServer(modeKey, period);
           } else {
-            msg.style.color = '#ff4757';
-            msg.textContent = ((j && j.error) ? j.error : '올리지 못했어요.') + countLabel;
+            if (status >= 500 || status === 429) savePendingRank(modeKey, pendingPayload);
+            if (renderSeq === activeRankRenderSeq) {
+              msg.style.color = '#ff4757';
+              msg.textContent = ((j && j.error) ? j.error : '올리지 못했어요.') + countLabel;
+            }
           }
         })
-        .catch(() => {
-          msg.style.color = '#ff4757';
-          msg.textContent = '올리지 못했어요. 잠시 뒤에 다시 해 보세요.' + countLabel;
+        .catch((err) => {
+          savePendingRank(modeKey, pendingPayload);
+          if (renderSeq === activeRankRenderSeq) {
+            msg.style.color = '#ff4757';
+            msg.textContent = (err && err.name === 'AbortError' ? '서버 답이 없어요. 다시 눌러 주세요.' : '올리지 못했어요. 잠시 뒤에 다시 해 보세요.') + countLabel;
+          }
         })
         .then(() => {
           isRankSubmitting = false;
           sub.disabled = false;
-          msg.scrollIntoView({ block: 'nearest' });
+          if (yBtn) yBtn.disabled = false;
+          if (renderSeq === activeRankRenderSeq) msg.scrollIntoView({ block: 'nearest' });
         });
     };
   }
@@ -5606,6 +5798,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-05-ap', date: '2026-12-05', title: '⏱ 점수 올리기가 멈춰 있지 않아요', items: [
+      '서버가 10초 동안 답이 없으면 "서버 답이 없어요"라고 알려 드려요. 단추를 다시 누를 수 있어요.',
+      '게임 규칙과 내 기록(해금·레벨·점수)은 그대로예요.'
+    ] },
     { id: '2026-12-05-ao', date: '2026-12-05', title: '💡 왜 안 되는지 바로 알려 드려요', items: [
       '쓸 수 없는 스킬 칸을 누르면 남은 대기 턴 같은 이유가 아래 줄에 나와요.',
       '공격 막힘·폭발 같은 특수 적의 몇 가지 효과가 걸리면 게임판 위에 잠깐 알려 줘요.',
