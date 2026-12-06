@@ -60,11 +60,10 @@
   }
   .cats {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
     margin-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
   }
   .cat-chip {
     flex: 0 0 auto;
@@ -83,6 +82,19 @@
     background: #1d4ed8;
     border-color: #3b6cf0;
     color: #fff;
+  }
+  .cats-sub {
+    margin-top: -2px;
+  }
+  .cat-chip.cat-sub {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 13px;
+    background: #12151b;
+  }
+  .cat-chip.cat-sub.is-active {
+    background: #2f4b8f;
+    border-color: #4a6dc0;
   }
   .cat-chip .cat-n {
     margin-left: 5px;
@@ -482,7 +494,8 @@
     <summary class="stats-summary">그동안 통계</summary>
     <div id="stats-content" class="stats-content"></div>
   </details>
-  <div id="cats" class="cats" role="group" aria-label="분류"></div>
+  <div id="cats" class="cats" role="group" aria-label="대분류"></div>
+  <div id="subcats" class="cats cats-sub" role="group" aria-label="소분류" style="display:none;"></div>
   <div class="controls">
     <select id="sort" class="sort-select" aria-label="정렬">
       <option value="latest">최신순</option>
@@ -535,33 +548,75 @@ function hotdealCategory(name) {
   return '기타';
 }
 
+  // 대분류 → 소분류(위 HOTDEAL_CATEGORIES 이름 그대로). 소분류가 2개 이상 있는 대분류만 아랫줄을 보인다.
+  const HOTDEAL_GROUPS = [
+    ['먹거리', ['고기·수산·달걀', '과일·채소', '쌀·라면·면', '가공식품·반찬', '과자·간식', '음료·커피']],
+    ['생활·건강', ['휴지·세제·생활', '뷰티·건강']],
+    ['패션', ['패션·잡화']],
+    ['디지털·가전', ['디지털·가전']],
+    ['기타', ['기타']]
+  ];
+  function hotdealGroup(cat) {
+    for (const [g, subs] of HOTDEAL_GROUPS) if (subs.indexOf(cat) >= 0) return g;
+    return '기타';
+  }
   const catsEl = document.getElementById('cats');
+  const subcatsEl = document.getElementById('subcats');
+  let activeGroup = '전체';
   let activeCat = '전체';
 
+  function makeChip(name, count, active, onClick, small) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat-chip' + (small ? ' cat-sub' : '') + (active ? ' is-active' : '');
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    b.textContent = name;
+    const n = document.createElement('span');
+    n.className = 'cat-n';
+    n.textContent = String(count);
+    b.appendChild(n);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
   function renderCats(items) {
-    const counts = {};
+    const gCounts = {};
+    const cCounts = {};
     items.forEach(it => {
       if (!it.cat) it.cat = hotdealCategory(it.name);
-      counts[it.cat] = (counts[it.cat] || 0) + 1;
+      it.grp = hotdealGroup(it.cat);
+      gCounts[it.grp] = (gCounts[it.grp] || 0) + 1;
+      cCounts[it.cat] = (cCounts[it.cat] || 0) + 1;
     });
-    if (activeCat !== '전체' && !counts[activeCat]) activeCat = '전체';
-    const order = ['전체'].concat(HOTDEAL_CATEGORIES.map(c => c[0]), ['기타']).filter(
-      n => n === '전체' || counts[n]
-    );
+    if (activeGroup !== '전체' && !gCounts[activeGroup]) { activeGroup = '전체'; activeCat = '전체'; }
+    if (activeCat !== '전체' && !cCounts[activeCat]) activeCat = '전체';
     clearElement(catsEl);
-    order.forEach(name => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cat-chip' + (name === activeCat ? ' is-active' : '');
-      b.setAttribute('aria-pressed', name === activeCat ? 'true' : 'false');
-      b.textContent = name;
-      const n = document.createElement('span');
-      n.className = 'cat-n';
-      n.textContent = String(name === '전체' ? items.length : counts[name]);
-      b.appendChild(n);
-      b.addEventListener('click', () => { activeCat = name; renderView(); });
-      catsEl.appendChild(b);
+    catsEl.appendChild(makeChip('전체', items.length, activeGroup === '전체', () => {
+      activeGroup = '전체'; activeCat = '전체'; renderView();
+    }, false));
+    HOTDEAL_GROUPS.forEach(([g]) => {
+      if (!gCounts[g]) return;
+      catsEl.appendChild(makeChip(g, gCounts[g], activeGroup === g, () => {
+        activeGroup = g; activeCat = '전체'; renderView();
+      }, false));
     });
+    clearElement(subcatsEl);
+    const grp = HOTDEAL_GROUPS.filter(x => x[0] === activeGroup)[0];
+    const subs = grp ? grp[1].filter(c => cCounts[c]) : [];
+    if (subs.length >= 2) {
+      subcatsEl.style.display = '';
+      subcatsEl.appendChild(makeChip('전체', gCounts[activeGroup], activeCat === '전체', () => {
+        activeCat = '전체'; renderView();
+      }, true));
+      subs.forEach(c => {
+        subcatsEl.appendChild(makeChip(c, cCounts[c], activeCat === c, () => {
+          activeCat = c; renderView();
+        }, true));
+      });
+    } else {
+      subcatsEl.style.display = 'none';
+      activeCat = '전체';
+    }
   }
 
   const searchEl = document.getElementById('search');
@@ -804,7 +859,7 @@ function hotdealCategory(name) {
 
     renderCats(freshItems);
     const filtered = freshItems.filter(
-      it => (activeCat === '전체' || it.cat === activeCat) && (!q || it.name.toLowerCase().includes(q))
+      it => (activeGroup === '전체' || it.grp === activeGroup) && (activeCat === '전체' || it.cat === activeCat) && (!q || it.name.toLowerCase().includes(q))
     );
 
     filtered.sort((a, b) => {
