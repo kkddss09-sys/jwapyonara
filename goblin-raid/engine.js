@@ -156,8 +156,8 @@
     'achievements_50_71_54_55_and_race6_shield_boost'
   ];
 
-  // 조각 29: 난이도 4단계 상수 및 이름 변환 헬퍼 [추가 29.1, 29.2]
-  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥'];
+  // 조각 29: 난이도 5단계 상수 및 이름 변환 헬퍼 [추가 29.1, 29.2]
+  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽'];
 
   function getDifficultyName(difficulty) {
     let d = difficulty;
@@ -169,11 +169,13 @@
     if (d === 1) return '보통';
     if (d === 2) return '어려움';
     if (d === 3) return '지옥';
+    if (d === 4) return '악몽';
     if (typeof difficulty === 'string') {
       if (difficulty === 'easy' || difficulty === '쉬움') return '쉬움';
       if (difficulty === 'normal' || difficulty === '보통') return '보통';
       if (difficulty === 'hard' || difficulty === '어려움') return '어려움';
       if (difficulty === 'hell' || difficulty === 'nightmare' || difficulty === '지옥') return '지옥';
+      if (difficulty === '악몽') return '악몽';
     }
     return '보통';
   }
@@ -594,7 +596,7 @@
 
   function makeSession(options = {}) {
     const rng = options.rng || (options.seed != null ? createRNG(options.seed) : null);
-    const difficulty = (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 3)
+    const difficulty = (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 4)
       ? options.difficulty
       : 1; // 기본 난이도 보통(1) [추가 29.1, 29.2]
     const mode = options.mode || 'normal'; // normal, turn100, score
@@ -2522,17 +2524,26 @@
       rangeHp = getStatRange(S, 15, 10, 4);
     }
 
-    const minAtk = rangeAtk.min;
-    const maxAtk = rangeAtk.max;
+    let minAtk = rangeAtk.min;
+    let maxAtk = rangeAtk.max;
     const minDef = rangeDef.min;
     const maxDef = rangeDef.max;
-    const minHp = rangeHp.min;
-    const maxHp = rangeHp.max;
+    let minHp = rangeHp.min;
+    let maxHp = rangeHp.max;
 
     // [교정 19.4] 적 기본 능력치의 최소하한(공격 1, 방어 0, 체력 3 또는 4)은 원래 범위로 추첨한 결과에 적용한다.
-    const atk = Math.max(rangeAtk.minLimit, drawInt(rng, minAtk, maxAtk, 'enemyAtk'));
+    let atk = Math.max(rangeAtk.minLimit, drawInt(rng, minAtk, maxAtk, 'enemyAtk'));
     const def = Math.max(rangeDef.minLimit, drawInt(rng, minDef, maxDef, 'enemyDef'));
-    const hp = Math.max(rangeHp.minLimit, drawInt(rng, minHp, maxHp, 'enemyHp'));
+    let hp = Math.max(rangeHp.minLimit, drawInt(rng, minHp, maxHp, 'enemyHp'));
+
+    if (mode !== 'score' && mode !== 'turn100' && effectiveDiff === 4) {
+      atk *= 2;
+      hp *= 2;
+      minAtk *= 2;
+      maxAtk *= 2;
+      minHp *= 2;
+      maxHp *= 2;
+    }
 
     return {
       S,
@@ -2921,6 +2932,11 @@
       if (session && session.hero && session.hero.flaws && session.hero.flaws.includes(3)) {
         finalHp += 1;
       }
+    }
+
+    if (mode !== 'score' && mode !== 'turn100' && effectiveDiff === 4) {
+      finalAtk *= 2;
+      finalHp *= 2;
     }
 
     // [교정 A.4] 종족 6의 숙적(번호 5)이 판에 있을 때의 방어 2배.
@@ -8433,7 +8449,7 @@
     const session = {
       cells,
       tick: obj.tick || 0,
-      difficulty: (typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 3) ? obj.difficulty : 1,
+      difficulty: (typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 4) ? obj.difficulty : 1,
       mode: obj.mode || 'normal',
       phase: obj.phase || 'input',
       hero,
@@ -9209,12 +9225,12 @@
     const difficulty = session.difficulty != null ? session.difficulty : 1;
     const perkCount = Array.isArray(hero.perks) ? hero.perks.filter(p => p != null && p !== 255).length : 0;
     const flawCount = Array.isArray(hero.flaws) ? hero.flaws.filter(f => f != null && f !== 255).length : 0;
-    if (rank >= 10 && difficulty === 3 && perkCount === 1 && flawCount === 4) {
+    if (rank >= 10 && difficulty >= 3 && perkCount === 1 && flawCount === 4) {
       emitAchievementProgressOnce(session, 70, 100);
     }
     const actionCount = Array.isArray(session.actions) ? session.actions.length : 0;
     // [조각 49 교정 G.2] 레벨이 정확히 5가 되는 순간에만 검사한다
-    if (rank === 5 && difficulty === 3 && actionCount === 0) {
+    if (rank === 5 && difficulty >= 3 && actionCount === 0) {
       emitAchievementProgressOnce(session, 71, 100);
     }
   }
@@ -9408,13 +9424,13 @@
       const difficulty = session.difficulty != null ? session.difficulty : 1;
       const perkCount = Array.isArray(hero.perks) ? hero.perks.filter(p => p != null && p !== 255).length : 0;
       const flawCount = Array.isArray(hero.flaws) ? hero.flaws.filter(f => f != null && f !== 255).length : 0;
-      if (rank >= 10 && difficulty === 3 && perkCount === 1 && flawCount === 4) {
+      if (rank >= 10 && difficulty >= 3 && perkCount === 1 && flawCount === 4) {
         recordAchievementProgress(prof, 70, 100, session);
       }
 
       // 71: 판레벨5 · 난이도3 · 장착스킬0 [조각 49 교정 G.2: 정확히 레벨 5가 되는 순간에만]
       const actionCount = Array.isArray(session.actions) ? session.actions.length : 0;
-      if (rank === 5 && difficulty === 3 && actionCount === 0) {
+      if (rank === 5 && difficulty >= 3 && actionCount === 0) {
         recordAchievementProgress(prof, 71, 100, session);
       }
 
@@ -9522,6 +9538,7 @@
         normal_1: [],
         normal_2: [],
         normal_3: [],
+        normal_4: [],
         '100turns': [],
         separate_score: []
       };
@@ -9539,7 +9556,7 @@
     }
 
     if (typeof catKey === 'number') {
-      const d = Math.max(0, Math.min(3, Math.floor(catKey)));
+      const d = Math.max(0, Math.min(4, Math.floor(catKey)));
       catKey = `normal_${d}`;
     } else {
       const str = String(catKey);
@@ -9557,9 +9574,11 @@
         catKey = 'normal_2';
       } else if (str === 'hell' || str === 'nightmare' || str === '지옥') {
         catKey = 'normal_3';
+      } else if (str === '악몽') {
+        catKey = 'normal_4';
       } else {
         const parsed = parseInt(str, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 3) {
+        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 4) {
           catKey = `normal_${parsed}`;
         } else {
           catKey = 'normal_1';

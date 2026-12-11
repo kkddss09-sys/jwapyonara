@@ -866,6 +866,11 @@
     color: #ff6b7e;
     box-shadow: 0 0 10px rgba(215, 38, 61, 0.4);
   }
+  .btn-diff-choice[data-diff="4"].selected {
+    border-color: #a81c30;
+    color: #ff4757;
+    box-shadow: 0 0 10px rgba(168, 28, 48, 0.45);
+  }
   .diff-card { flex: none; width: 100%; height: auto; min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px; text-align: left; }
   .diff-card b { font-size: 15px; }
   .diff-card small { font-size: 11.5px; font-weight: 500; color: #b9b0a2; line-height: 1.4; }
@@ -1813,7 +1818,7 @@
   #ng-nick { flex: 1; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid #574951; border-radius: 8px; background: #1f1b26; color: #fff; font-size: 15px; }
   #modal-new-game button { min-height: 40px; border-radius: 8px; font-weight: 800; }
   #ng-nick-random { flex: 0 0 70px; }
-  .ng-diffs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
+  .ng-diffs { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; }
   .ng-diffs button { padding: 4px 1px; font-size: 12px; }
   .ng-diffs button.selected, #ng-class-grid button.selected { border-color: #ffd54a; color: #ffe27a; background: #382b16; }
   #ng-class-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
@@ -2052,7 +2057,7 @@
         <div class="ng-row"><input id="ng-nick" type="text" maxlength="8" value="탐험대원"><button type="button" id="ng-nick-random">랜덤</button></div>
         <div class="ng-note" id="ng-nick-note">순위에 올릴 닉네임이에요 (한글·영문·숫자 2~8자)</div>
         <label>난이도</label>
-        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button></div>
+        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button><button type="button" data-ng-diff="4">악몽</button></div>
         <div class="ng-note" id="ng-diff-note"></div>
         <label>직업</label>
         <div id="ng-class-grid"></div>
@@ -2155,6 +2160,7 @@
     <!-- 모드별 순위 모달 -->
     <div class="modal-overlay" id="modal-rank">
       <div class="modal-title" style="color:#ffe27a;">🥇 모드별 순위 (1~10위)</div>
+      <div id="rank-nightmare-note" style="display:none; font-size:12px; color:#ff9e9e; font-weight:bold; margin-bottom:6px; text-align:center;">악몽은 순위에 올라가지 않아요</div>
       <div id="rank-tabs" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:6px;"></div>
       <div id="rank-views" style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;"></div>
       <div id="rank-local" style="width:100%; text-align:left; background:#120e18; border:1px solid #3a3042; border-radius:8px; padding:6px 10px;">
@@ -2224,6 +2230,7 @@
         <button type="button" class="btn-diff-choice diff-card" data-diff="1"><b>보통</b><small>기본 난이도예요. 처음에는 여기서 시작해 보세요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="2"><b>어려움</b><small>적이 더 강해져요. 높은 점수에 도전해 보세요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="3"><b>지옥</b><small>가장 어려워요.</small></button>
+        <button type="button" class="btn-diff-choice diff-card" data-diff="4"><b>악몽</b><small>지옥보다 적의 체력·공격이 2배! 순위에는 안 올라가요.</small></button>
       </div>
       <div class="diff-notice-text" id="diff-resume-notice" style="display:none;">
         ※ 이어하기 중인 판은 기존 난이도로 진행되며, 선택은 새 게임에만 적용됩니다.
@@ -2293,7 +2300,7 @@
               </tr>
               <tr>
                 <th>⚙️ 난이도 · 우두머리</th>
-                <td>쉬움·보통·어려움·지옥 4가지 난이도는 처음부터 모두 열려 있어요. 일반 모드에서 <b>20처치마다</b> 새 구역 갈림길이, <b>3구역(3·6·9구역…)마다</b> 우두머리 도전이 열려요.</td>
+                <td>쉬움·보통·어려움·지옥·악몽 5가지 난이도는 처음부터 모두 열려 있어요. 일반 모드에서 <b>20처치마다</b> 새 구역 갈림길이, <b>3구역(3·6·9구역…)마다</b> 우두머리 도전이 열려요.</td>
               </tr>
             </tbody>
           </table>
@@ -2312,7 +2319,7 @@
 
         <details open><summary>2-1. 시작 메뉴</summary>
           <p>처음 열면 시작 메뉴가 나와요. 저장된 판이 있으면 <b>[▶ 이어하기]</b>로 돌아가고, <b>[⚡ 빠른 시작]</b>은 바로 게임을 시작해요. 진행 중에 빠른 시작을 누르면 새 판을 시작해요.</p>
-          <p><b>[🎮 새 게임]</b>을 누르면 이름·난이도·직업을 고르는 화면이 열려요. 이름을 적고 난이도 4개 중 하나를 고르세요. 직업 아이콘은 10칸이고, 잠긴 직업에는 🔒가 보여요. 종족·특성 줄의 <b>[편집]</b>에서 종족과 특성을 바꿀 수 있어요. <b>[뒤로가기]</b>로 돌아가거나 <b>[탐험 시작]</b>으로 새 판을 시작하세요.</p>
+          <p><b>[🎮 새 게임]</b>을 누르면 이름·난이도·직업을 고르는 화면이 열려요. 이름을 적고 난이도 5개 중 하나를 고르세요. 직업 아이콘은 10칸이고, 잠긴 직업에는 🔒가 보여요. 종족·특성 줄의 <b>[편집]</b>에서 종족과 특성을 바꿀 수 있어요. <b>[뒤로가기]</b>로 돌아가거나 <b>[탐험 시작]</b>으로 새 판을 시작하세요.</p>
           <p>직업 아이콘은 고르기만 해서는 새 판이 시작되지 않아요. <b>[탐험 시작]</b>을 눌러야 시작돼요. 특성은 직업마다 따로 저장되고, 길잡이는 특성을 바꿀 수 없어요. 게임 중에는 <b>[⏸ 메뉴] → [🏠 시작 메뉴로]</b>로 돌아올 수 있어요.</p>
         </details>
 
@@ -2363,8 +2370,9 @@
           </ul>
         </details>
 
-        <details><summary>7. 난이도 4가지와 순위</summary>
-          <p><b>쉬움 · 보통 · 어려움 · 지옥</b> 4가지 난이도가 있으며, 난이도마다 순위표가 완전히 따로 나뉘어 있어요.</p>
+        <details><summary>7. 난이도 5가지와 순위</summary>
+          <p><b>쉬움 · 보통 · 어려움 · 지옥 · 악몽</b> 5가지 난이도가 있으며, 쉬움·보통·어려움·지옥 난이도는 순위표가 따로 나뉘어 있어요.</p>
+          <p><b>악몽</b>은 지옥과 같은 곡선에서 새로 나오는 적의 체력·공격만 2배이며, 순위에는 올라가지 않고 업적은 지옥처럼 인정돼요.</p>
           <p>난이도는 왼쪽 위 <b>[⏸ 메뉴]</b>를 눌러 <b>[난이도 변경]</b> 단추로 바꿔요. 아직 한 수도 두기 전(턴 0)에 고르면 바로 그 난이도로 새 판이 시작되고, 판을 하는 도중에 고르면 지금 판은 그대로 두고 <b>다음 새 게임부터</b> 적용돼요.</p>
           <ul>
             <li><b>🥇 순위 단추</b>: [⏸ 메뉴] 안의 순위 단추를 누르면 내 기기 기록과 서버 전체 순위를 볼 수 있어요.</li>
@@ -2903,7 +2911,7 @@
   diffChoiceButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const d = parseInt(btn.dataset.diff, 10);
-      if (Number.isInteger(d) && d >= 0 && d <= 3) {
+      if (Number.isInteger(d) && d >= 0 && d <= 4) {
         selectedDifficulty = d;
         try {
           if (typeof GR.saveSelectedDifficulty === 'function') {
@@ -5209,6 +5217,7 @@
   }
   function savePendingRank(diff, rec) {
     try {
+      if (diff === 4 || diff === '4') return;
       if (!rec || !rec.day) return;
       const o = loadPendingRanks();
       const key = `${rec.day}_${diff}`;
@@ -5405,6 +5414,12 @@
     }
     sub.onclick = () => {
       if (isRankSubmitting) return;
+      if (modeKey === 4 || modeKey === '4') {
+        msg.style.color = '#ff4757';
+        msg.textContent = '악몽은 순위에 올라가지 않아요.';
+        msg.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       const name = (nick.value || '').trim();
       const rec = todayBestRec(modeKey);
       const score = rec ? (Number(rec.score) || 0) : 0;
@@ -5552,6 +5567,8 @@
     const mr = document.getElementById('modal-rank');
     document.getElementById('btn-rank-modal').addEventListener('click', () => {
       const d = (gameState && gameState.difficulty != null) ? gameState.difficulty : selectedDifficulty;
+      const nmNote = document.getElementById('rank-nightmare-note');
+      if (nmNote) nmNote.style.display = (d === 4) ? '' : 'none';
       rankModeIdx = Math.max(0, RANK_MODES.findIndex(m => m.key === d));
       renderRankModal();
       rankSubmitCount = 0;
@@ -5807,6 +5824,9 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-11-aw', date: '2026-12-11', title: '🔥 새 난이도 악몽 추가', items: [
+      '새 난이도 악몽: 지옥보다 적 체력·공격 2배, 순위 제외'
+    ] },
     { id: '2026-12-05-ar', date: '2026-12-05', title: '🧹 내부 파일의 옛 이름 정리', items: [
       '파일 속에 남아 있던 옛 작업 이름을 정리했어요. 게임 화면·규칙·내 기록은 그대로예요.'
     ] },
@@ -6044,7 +6064,7 @@
   const ngRacePerkRow = document.getElementById('ng-race-perk-row');
   let ngClassId = currentClassId;
   let ngRaceTargetId = null;
-  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.'];
+  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 순위에는 올라가지 않아요.'];
   function syncNgDifficulty() {
     document.querySelectorAll('.ng-diffs button').forEach(b => b.classList.toggle('selected', Number(b.dataset.ngDiff) === selectedDifficulty));
     document.getElementById('ng-diff-note').textContent = ngDiffTexts[selectedDifficulty] || ngDiffTexts[1];
