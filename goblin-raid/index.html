@@ -871,6 +871,16 @@
     color: #ff4757;
     box-shadow: 0 0 10px rgba(168, 28, 48, 0.45);
   }
+  .btn-diff-choice[data-diff="5"].selected {
+    border-color: #7d1128;
+    color: #ff2e55;
+    box-shadow: 0 0 10px rgba(125, 17, 40, 0.5);
+  }
+  .btn-diff-choice[data-diff="6"].selected {
+    border-color: #54081d;
+    color: #ff1744;
+    box-shadow: 0 0 12px rgba(84, 8, 29, 0.6);
+  }
   .diff-card { flex: none; width: 100%; height: auto; min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px; text-align: left; }
   .diff-card b { font-size: 15px; }
   .diff-card small { font-size: 11.5px; font-weight: 500; color: #b9b0a2; line-height: 1.4; }
@@ -1818,8 +1828,8 @@
   #ng-nick { flex: 1; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid #574951; border-radius: 8px; background: #1f1b26; color: #fff; font-size: 15px; }
   #modal-new-game button { min-height: 40px; border-radius: 8px; font-weight: 800; }
   #ng-nick-random { flex: 0 0 70px; }
-  .ng-diffs { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; }
-  .ng-diffs button { padding: 4px 1px; font-size: 12px; }
+  .ng-diffs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ng-diffs button { flex: 1 1 calc(25% - 4px); min-width: 0; padding: 4px 1px; font-size: 12px; }
   .ng-diffs button.selected, #ng-class-grid button.selected { border-color: #ffd54a; color: #ffe27a; background: #382b16; }
   #ng-class-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
   #ng-class-grid button { position: relative; height: 55px; min-width: 0; padding: 3px; background: #201b28; }
@@ -2057,7 +2067,7 @@
         <div class="ng-row"><input id="ng-nick" type="text" maxlength="8" value="탐험대원"><button type="button" id="ng-nick-random">랜덤</button></div>
         <div class="ng-note" id="ng-nick-note">순위에 올릴 닉네임이에요 (한글·영문·숫자 2~8자)</div>
         <label>난이도</label>
-        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button><button type="button" data-ng-diff="4">악몽</button></div>
+        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button><button type="button" data-ng-diff="4">악몽</button><button type="button" data-ng-diff="5">재앙</button><button type="button" data-ng-diff="6">종말</button></div>
         <div class="ng-note" id="ng-diff-note"></div>
         <label>직업</label>
         <div id="ng-class-grid"></div>
@@ -2230,6 +2240,8 @@
         <button type="button" class="btn-diff-choice diff-card" data-diff="2"><b>어려움</b><small>적이 더 강해져요. 높은 점수에 도전해 보세요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="3"><b>지옥</b><small>가장 어려워요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="4"><b>악몽</b><small>지옥보다 적의 체력·공격이 2배! 순위표가 따로 있어요.</small></button>
+        <button type="button" class="btn-diff-choice diff-card" data-diff="5"><b>재앙</b><small>지옥보다 적의 체력·공격이 3배! 순위표가 따로 있어요.</small></button>
+        <button type="button" class="btn-diff-choice diff-card" data-diff="6"><b>종말</b><small>지옥보다 적의 체력·공격이 4배! 순위표가 따로 있어요.</small></button>
       </div>
       <div class="diff-notice-text" id="diff-resume-notice" style="display:none;">
         ※ 이어하기 중인 판은 기존 난이도로 진행되며, 선택은 새 게임에만 적용됩니다.
@@ -2299,7 +2311,7 @@
               </tr>
               <tr>
                 <th>⚙️ 난이도 · 우두머리</th>
-                <td>쉬움·보통·어려움·지옥·악몽 5가지 난이도는 처음부터 모두 열려 있어요. 일반 모드에서 <b>20처치마다</b> 새 구역 갈림길이, <b>3구역(3·6·9구역…)마다</b> 우두머리 도전이 열려요.</td>
+                <td>쉬움·보통·어려움·지옥·악몽·재앙·종말 7가지 난이도는 처음부터 모두 열려 있어요. 일반 모드에서 <b>20처치마다</b> 새 구역 갈림길이, <b>3구역(3·6·9구역…)마다</b> 우두머리 도전이 열려요.</td>
               </tr>
             </tbody>
           </table>
@@ -2318,7 +2330,7 @@
 
         <details open><summary>2-1. 시작 메뉴</summary>
           <p>처음 열면 시작 메뉴가 나와요. 저장된 판이 있으면 <b>[▶ 이어하기]</b>로 돌아가고, <b>[⚡ 빠른 시작]</b>은 바로 게임을 시작해요. 진행 중에 빠른 시작을 누르면 새 판을 시작해요.</p>
-          <p><b>[🎮 새 게임]</b>을 누르면 이름·난이도·직업을 고르는 화면이 열려요. 이름을 적고 난이도 5개 중 하나를 고르세요. 직업 아이콘은 10칸이고, 잠긴 직업에는 🔒가 보여요. 종족·특성 줄의 <b>[편집]</b>에서 종족과 특성을 바꿀 수 있어요. <b>[뒤로가기]</b>로 돌아가거나 <b>[탐험 시작]</b>으로 새 판을 시작하세요.</p>
+          <p><b>[🎮 새 게임]</b>을 누르면 이름·난이도·직업을 고르는 화면이 열려요. 이름을 적고 난이도 7개 중 하나를 고르세요. 직업 아이콘은 10칸이고, 잠긴 직업에는 🔒가 보여요. 종족·특성 줄의 <b>[편집]</b>에서 종족과 특성을 바꿀 수 있어요. <b>[뒤로가기]</b>로 돌아가거나 <b>[탐험 시작]</b>으로 새 판을 시작하세요.</p>
           <p>직업 아이콘은 고르기만 해서는 새 판이 시작되지 않아요. <b>[탐험 시작]</b>을 눌러야 시작돼요. 특성은 직업마다 따로 저장되고, 길잡이는 특성을 바꿀 수 없어요. 게임 중에는 <b>[⏸ 메뉴] → [🏠 시작 메뉴로]</b>로 돌아올 수 있어요.</p>
         </details>
 
@@ -2369,9 +2381,10 @@
           </ul>
         </details>
 
-        <details><summary>7. 난이도 5가지와 순위</summary>
-          <p><b>쉬움 · 보통 · 어려움 · 지옥 · 악몽</b> 5가지 난이도가 있으며, 난이도마다 순위표가 따로 나뉘어 있어요.</p>
+        <details><summary>7. 난이도 7가지와 순위</summary>
+          <p><b>쉬움 · 보통 · 어려움 · 지옥 · 악몽 · 재앙 · 종말</b> 7가지 난이도가 있으며, 난이도마다 순위표가 따로 나뉘어 있어요.</p>
           <p><b>악몽</b>은 지옥과 같은 곡선에서 새로 나오는 적의 체력·공격만 2배이며, 악몽 전용 순위표가 따로 있고 업적은 지옥처럼 인정돼요.</p>
+          <p><b>재앙</b>은 적의 체력·공격만 3배, <b>종말</b>은 4배이며 각각 전용 순위표가 따로 있고 업적은 지옥처럼 인정돼요.</p>
           <p>난이도는 왼쪽 위 <b>[⏸ 메뉴]</b>를 눌러 <b>[난이도 변경]</b> 단추로 바꿔요. 아직 한 수도 두기 전(턴 0)에 고르면 바로 그 난이도로 새 판이 시작되고, 판을 하는 도중에 고르면 지금 판은 그대로 두고 <b>다음 새 게임부터</b> 적용돼요.</p>
           <ul>
             <li><b>🥇 순위 단추</b>: [⏸ 메뉴] 안의 순위 단추를 누르면 내 기기 기록과 서버 전체 순위를 볼 수 있어요.</li>
@@ -2910,7 +2923,7 @@
   diffChoiceButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const d = parseInt(btn.dataset.diff, 10);
-      if (Number.isInteger(d) && d >= 0 && d <= 4) {
+      if (Number.isInteger(d) && d >= 0 && d <= 6) {
         selectedDifficulty = d;
         try {
           if (typeof GR.saveSelectedDifficulty === 'function') {
@@ -5173,7 +5186,7 @@
 
   const RANK_MODES = [
     { key: 0, label: '쉬움' }, { key: 1, label: '보통' }, { key: 2, label: '어려움' },
-    { key: 3, label: '지옥' }, { key: 4, label: '악몽' }, { key: '100turns', label: '100턴' }, { key: 'separate_score', label: '별도 점수' }
+    { key: 3, label: '지옥' }, { key: 4, label: '악몽' }, { key: 5, label: '재앙' }, { key: 6, label: '종말' }, { key: '100turns', label: '100턴' }, { key: 'separate_score', label: '별도 점수' }
   ];
   let rankModeIdx = 1;
   const RANK_API = (function () {
@@ -5181,7 +5194,7 @@
     try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('zw_rank_api')) base = localStorage.getItem('zw_rank_api'); } catch (_) {}
     return base.replace(/\/$/, '');
   })();
-  const RANK_SERVER_IDS = ['goblin-raid-easy', 'goblin-raid-normal', 'goblin-raid-hard', 'goblin-raid-hell', 'goblin-raid-nightmare'];
+  const RANK_SERVER_IDS = ['goblin-raid-easy', 'goblin-raid-normal', 'goblin-raid-hard', 'goblin-raid-hell', 'goblin-raid-nightmare', 'goblin-raid-disaster', 'goblin-raid-doom'];
   let rankView = 'server';
   let rankSubmitCount = 0;
   let isRankSubmitting = false;
@@ -5814,6 +5827,9 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-11-ay', date: '2026-12-11', title: '🔥 새 난이도 재앙(적 3배)·종말(적 4배), 순위표도 따로', items: [
+      '지옥보다 적 체력·공격이 3배인 재앙, 4배인 종말 난이도와 전용 순위표가 추가됐어요. 기존 난이도와 기록은 그대로예요.'
+    ] },
     { id: '2026-12-11-ax', date: '2026-12-11', title: '🏆 악몽 순위표 추가', items: [
       '악몽 난이도도 전용 순위표(전체·오늘·어제·내 기록)에 점수를 올릴 수 있어요. 다른 난이도 순위와 기록은 그대로예요.'
     ] },
@@ -6057,7 +6073,7 @@
   const ngRacePerkRow = document.getElementById('ng-race-perk-row');
   let ngClassId = currentClassId;
   let ngRaceTargetId = null;
-  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요.'];
+  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요.', '재앙 · 지옥보다 적의 체력·공격이 3배예요. 재앙 순위표가 따로 있어요.', '종말 · 지옥보다 적의 체력·공격이 4배예요. 종말 순위표가 따로 있어요.'];
   function syncNgDifficulty() {
     document.querySelectorAll('.ng-diffs button').forEach(b => b.classList.toggle('selected', Number(b.dataset.ngDiff) === selectedDifficulty));
     document.getElementById('ng-diff-note').textContent = ngDiffTexts[selectedDifficulty] || ngDiffTexts[1];

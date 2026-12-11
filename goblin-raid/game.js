@@ -48,8 +48,8 @@
   const MAX_PERK_SLOTS = 4;
   let lastActiveGameState = null;
 
-  // 조각 29: 난이도 5단계 이름 목록 및 변환 헬퍼 [추가 29.1, 29.2]
-  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽'];
+  // 조각 29: 난이도 7단계 이름 목록 및 변환 헬퍼 [추가 29.1, 29.2]
+  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽', '재앙', '종말'];
 
   function getDifficultyName(difficulty) {
     let d = difficulty;
@@ -62,12 +62,16 @@
     if (d === 2) return '어려움';
     if (d === 3) return '지옥';
     if (d === 4) return '악몽';
+    if (d === 5) return '재앙';
+    if (d === 6) return '종말';
     if (typeof difficulty === 'string') {
       if (difficulty === 'easy' || difficulty === '쉬움') return '쉬움';
       if (difficulty === 'normal' || difficulty === '보통') return '보통';
       if (difficulty === 'hard' || difficulty === '어려움') return '어려움';
       if (difficulty === 'hell' || difficulty === 'nightmare' || difficulty === '지옥') return '지옥';
       if (difficulty === '악몽') return '악몽';
+      if (difficulty === '재앙') return '재앙';
+      if (difficulty === '종말') return '종말';
     }
     return '보통';
   }
@@ -926,7 +930,7 @@
       ? session.waitingChoices[0]
       : null;
 
-    const difficulty = (session && typeof session.difficulty === 'number' && Number.isInteger(session.difficulty) && session.difficulty >= 0 && session.difficulty <= 4)
+    const difficulty = (session && typeof session.difficulty === 'number' && Number.isInteger(session.difficulty) && session.difficulty >= 0 && session.difficulty <= 6)
       ? session.difficulty
       : 1;
 
@@ -1048,7 +1052,7 @@
     const skillPool = Array.isArray(options.skillPool) ? [...options.skillPool] : undefined;
 
     let difficulty = 1;
-    if (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 4) {
+    if (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 6) {
       difficulty = options.difficulty;
     } else {
       difficulty = 1;
@@ -1737,7 +1741,7 @@
   function saveSelectedDifficulty(difficulty) {
     try {
       let d = 1;
-      if (typeof difficulty === 'number' && Number.isInteger(difficulty) && difficulty >= 0 && difficulty <= 4) {
+      if (typeof difficulty === 'number' && Number.isInteger(difficulty) && difficulty >= 0 && difficulty <= 6) {
         d = difficulty;
       }
       storage.setItem(STORAGE_KEY_DIFFICULTY, String(d));
@@ -1752,7 +1756,7 @@
       const raw = storage.getItem(STORAGE_KEY_DIFFICULTY);
       if (raw != null) {
         const val = parseInt(raw, 10);
-        if (Number.isInteger(val) && val >= 0 && val <= 4) {
+        if (Number.isInteger(val) && val >= 0 && val <= 6) {
           return val;
         }
       }
@@ -1834,6 +1838,8 @@
       normal_2: [],
       normal_3: [],
       normal_4: [],
+      normal_5: [],
+      normal_6: [],
       '100turns': [],
       separate_score: []
     };
@@ -1848,16 +1854,16 @@
       if (mode === 'score' || cat === 'separate_score' || cat === 'score') return 'separate_score';
       if (typeof cat === 'string' && (cat.startsWith('normal_') || cat === '100turns' || cat === 'separate_score')) return cat;
       if (cat != null && !Number.isNaN(Number(cat))) {
-        return `normal_${Math.max(0, Math.min(4, Math.floor(Number(cat))))}`;
+        return `normal_${Math.max(0, Math.min(6, Math.floor(Number(cat))))}`;
       }
       if (diff != null && !Number.isNaN(Number(diff))) {
-        return `normal_${Math.max(0, Math.min(4, Math.floor(Number(diff))))}`;
+        return `normal_${Math.max(0, Math.min(6, Math.floor(Number(diff))))}`;
       }
       return 'normal_1';
     }
     if (entryOrCategory == null) return 'normal_1';
     if (typeof entryOrCategory === 'number') {
-      return `normal_${Math.max(0, Math.min(4, Math.floor(entryOrCategory)))}`;
+      return `normal_${Math.max(0, Math.min(6, Math.floor(entryOrCategory)))}`;
     }
     const str = String(entryOrCategory);
     if (str === 'turn100' || str === '100turns') return '100turns';

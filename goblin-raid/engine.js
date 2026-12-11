@@ -156,8 +156,9 @@
     'achievements_50_71_54_55_and_race6_shield_boost'
   ];
 
-  // 조각 29: 난이도 5단계 상수 및 이름 변환 헬퍼 [추가 29.1, 29.2]
-  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽'];
+  // 조각 29: 난이도 7단계 상수 및 이름 변환 헬퍼 [추가 29.1, 29.2]
+  const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽', '재앙', '종말'];
+  const DIFFICULTY_MULT = { 4: 2, 5: 3, 6: 4 };
 
   function getDifficultyName(difficulty) {
     let d = difficulty;
@@ -170,12 +171,16 @@
     if (d === 2) return '어려움';
     if (d === 3) return '지옥';
     if (d === 4) return '악몽';
+    if (d === 5) return '재앙';
+    if (d === 6) return '종말';
     if (typeof difficulty === 'string') {
       if (difficulty === 'easy' || difficulty === '쉬움') return '쉬움';
       if (difficulty === 'normal' || difficulty === '보통') return '보통';
       if (difficulty === 'hard' || difficulty === '어려움') return '어려움';
       if (difficulty === 'hell' || difficulty === 'nightmare' || difficulty === '지옥') return '지옥';
       if (difficulty === '악몽') return '악몽';
+      if (difficulty === '재앙') return '재앙';
+      if (difficulty === '종말') return '종말';
     }
     return '보통';
   }
@@ -596,7 +601,7 @@
 
   function makeSession(options = {}) {
     const rng = options.rng || (options.seed != null ? createRNG(options.seed) : null);
-    const difficulty = (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 4)
+    const difficulty = (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 6)
       ? options.difficulty
       : 1; // 기본 난이도 보통(1) [추가 29.1, 29.2]
     const mode = options.mode || 'normal'; // normal, turn100, score
@@ -2536,13 +2541,14 @@
     const def = Math.max(rangeDef.minLimit, drawInt(rng, minDef, maxDef, 'enemyDef'));
     let hp = Math.max(rangeHp.minLimit, drawInt(rng, minHp, maxHp, 'enemyHp'));
 
-    if (mode !== 'score' && mode !== 'turn100' && effectiveDiff === 4) {
-      atk *= 2;
-      hp *= 2;
-      minAtk *= 2;
-      maxAtk *= 2;
-      minHp *= 2;
-      maxHp *= 2;
+    const diffMult = DIFFICULTY_MULT[effectiveDiff];
+    if (mode !== 'score' && mode !== 'turn100' && diffMult) {
+      atk *= diffMult;
+      hp *= diffMult;
+      minAtk *= diffMult;
+      maxAtk *= diffMult;
+      minHp *= diffMult;
+      maxHp *= diffMult;
     }
 
     return {
@@ -2934,9 +2940,10 @@
       }
     }
 
-    if (mode !== 'score' && mode !== 'turn100' && effectiveDiff === 4) {
-      finalAtk *= 2;
-      finalHp *= 2;
+    const diffMult = DIFFICULTY_MULT[effectiveDiff];
+    if (mode !== 'score' && mode !== 'turn100' && diffMult) {
+      finalAtk *= diffMult;
+      finalHp *= diffMult;
     }
 
     // [교정 A.4] 종족 6의 숙적(번호 5)이 판에 있을 때의 방어 2배.
@@ -8449,7 +8456,7 @@
     const session = {
       cells,
       tick: obj.tick || 0,
-      difficulty: (typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 4) ? obj.difficulty : 1,
+      difficulty: (typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 6) ? obj.difficulty : 1,
       mode: obj.mode || 'normal',
       phase: obj.phase || 'input',
       hero,
@@ -9539,6 +9546,8 @@
         normal_2: [],
         normal_3: [],
         normal_4: [],
+        normal_5: [],
+        normal_6: [],
         '100turns': [],
         separate_score: []
       };
@@ -9556,7 +9565,7 @@
     }
 
     if (typeof catKey === 'number') {
-      const d = Math.max(0, Math.min(4, Math.floor(catKey)));
+      const d = Math.max(0, Math.min(6, Math.floor(catKey)));
       catKey = `normal_${d}`;
     } else {
       const str = String(catKey);
@@ -9576,9 +9585,13 @@
         catKey = 'normal_3';
       } else if (str === '악몽') {
         catKey = 'normal_4';
+      } else if (str === '재앙') {
+        catKey = 'normal_5';
+      } else if (str === '종말') {
+        catKey = 'normal_6';
       } else {
         const parsed = parseInt(str, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 4) {
+        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 6) {
           catKey = `normal_${parsed}`;
         } else {
           catKey = 'normal_1';
