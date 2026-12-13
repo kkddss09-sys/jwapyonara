@@ -5332,7 +5332,7 @@
     };
     updateYesterdayBtn();
     tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">불러오는 중…</td></tr>';
-    fetch(RANK_API + '/api/rank?game=' + id + (period !== 'all' ? '&day=' + period : '')).then(r => r.json()).then(d => {
+    fetch(RANK_API + '/api/rank?game=' + id + (period !== 'all' ? '&day=' + period : ''), { cache: 'no-store' }).then(r => r.json()).then(d => {
       if (renderSeq !== activeRankRenderSeq) return;
       if (!d || !Array.isArray(d.top)) throw new Error('bad');
       if (period === 'yesterday') {
@@ -5827,6 +5827,9 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-13-ba', date: '2026-12-13', title: '🏆 점수를 올리면 순위 목록이 바로 바뀌어요', items: [
+      '점수를 올린 뒤 순위 목록이 바로 새로 보여요. 악몽·재앙·종말을 고르면 처음이라면 보통부터 해 보라는 안내가 나와요.'
+    ] },
     { id: '2026-12-13-az', date: '2026-12-13', title: '⚖️ 재앙·종말이 조금 쉬워졌어요', items: [
       '재앙은 지옥보다 적 체력·공격 2.5배, 종말은 3배가 됐어요(전에는 3배·4배). 올라간 순위 기록은 그대로예요.'
     ] },
@@ -6076,7 +6079,7 @@
   const ngRacePerkRow = document.getElementById('ng-race-perk-row');
   let ngClassId = currentClassId;
   let ngRaceTargetId = null;
-  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요.', '재앙 · 지옥보다 적의 체력·공격이 2.5배예요. 재앙 순위표가 따로 있어요.', '종말 · 지옥보다 적의 체력·공격이 3배예요. 종말 순위표가 따로 있어요.'];
+  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.', '재앙 · 지옥보다 적의 체력·공격이 2.5배예요. 재앙 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.', '종말 · 지옥보다 적의 체력·공격이 3배예요. 종말 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.'];
   function syncNgDifficulty() {
     document.querySelectorAll('.ng-diffs button').forEach(b => b.classList.toggle('selected', Number(b.dataset.ngDiff) === selectedDifficulty));
     document.getElementById('ng-diff-note').textContent = ngDiffTexts[selectedDifficulty] || ngDiffTexts[1];
