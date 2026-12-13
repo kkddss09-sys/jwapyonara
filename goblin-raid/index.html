@@ -2240,8 +2240,8 @@
         <button type="button" class="btn-diff-choice diff-card" data-diff="2"><b>어려움</b><small>적이 더 강해져요. 높은 점수에 도전해 보세요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="3"><b>지옥</b><small>가장 어려워요.</small></button>
         <button type="button" class="btn-diff-choice diff-card" data-diff="4"><b>악몽</b><small>지옥보다 적의 체력·공격이 2배! 순위표가 따로 있어요.</small></button>
-        <button type="button" class="btn-diff-choice diff-card" data-diff="5"><b>재앙</b><small>지옥보다 적의 체력·공격이 3배! 순위표가 따로 있어요.</small></button>
-        <button type="button" class="btn-diff-choice diff-card" data-diff="6"><b>종말</b><small>지옥보다 적의 체력·공격이 4배! 순위표가 따로 있어요.</small></button>
+        <button type="button" class="btn-diff-choice diff-card" data-diff="5"><b>재앙</b><small>지옥보다 적의 체력·공격이 2.5배! 순위표가 따로 있어요.</small></button>
+        <button type="button" class="btn-diff-choice diff-card" data-diff="6"><b>종말</b><small>지옥보다 적의 체력·공격이 3배! 순위표가 따로 있어요.</small></button>
       </div>
       <div class="diff-notice-text" id="diff-resume-notice" style="display:none;">
         ※ 이어하기 중인 판은 기존 난이도로 진행되며, 선택은 새 게임에만 적용됩니다.
@@ -2384,7 +2384,7 @@
         <details><summary>7. 난이도 7가지와 순위</summary>
           <p><b>쉬움 · 보통 · 어려움 · 지옥 · 악몽 · 재앙 · 종말</b> 7가지 난이도가 있으며, 난이도마다 순위표가 따로 나뉘어 있어요.</p>
           <p><b>악몽</b>은 지옥과 같은 곡선에서 새로 나오는 적의 체력·공격만 2배이며, 악몽 전용 순위표가 따로 있고 업적은 지옥처럼 인정돼요.</p>
-          <p><b>재앙</b>은 적의 체력·공격만 3배, <b>종말</b>은 4배이며 각각 전용 순위표가 따로 있고 업적은 지옥처럼 인정돼요.</p>
+          <p><b>재앙</b>은 적의 체력·공격만 2.5배(소수점 버림), <b>종말</b>은 3배이며 각각 전용 순위표가 따로 있고 업적은 지옥처럼 인정돼요.</p>
           <p>난이도는 왼쪽 위 <b>[⏸ 메뉴]</b>를 눌러 <b>[난이도 변경]</b> 단추로 바꿔요. 아직 한 수도 두기 전(턴 0)에 고르면 바로 그 난이도로 새 판이 시작되고, 판을 하는 도중에 고르면 지금 판은 그대로 두고 <b>다음 새 게임부터</b> 적용돼요.</p>
           <ul>
             <li><b>🥇 순위 단추</b>: [⏸ 메뉴] 안의 순위 단추를 누르면 내 기기 기록과 서버 전체 순위를 볼 수 있어요.</li>
@@ -5827,6 +5827,9 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-13-az', date: '2026-12-13', title: '⚖️ 재앙·종말이 조금 쉬워졌어요', items: [
+      '재앙은 지옥보다 적 체력·공격 2.5배, 종말은 3배가 됐어요(전에는 3배·4배). 올라간 순위 기록은 그대로예요.'
+    ] },
     { id: '2026-12-11-ay', date: '2026-12-11', title: '🔥 새 난이도 재앙(적 3배)·종말(적 4배), 순위표도 따로', items: [
       '지옥보다 적 체력·공격이 3배인 재앙, 4배인 종말 난이도와 전용 순위표가 추가됐어요. 기존 난이도와 기록은 그대로예요.'
     ] },
@@ -6073,7 +6076,7 @@
   const ngRacePerkRow = document.getElementById('ng-race-perk-row');
   let ngClassId = currentClassId;
   let ngRaceTargetId = null;
-  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요.', '재앙 · 지옥보다 적의 체력·공격이 3배예요. 재앙 순위표가 따로 있어요.', '종말 · 지옥보다 적의 체력·공격이 4배예요. 종말 순위표가 따로 있어요.'];
+  const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요.', '재앙 · 지옥보다 적의 체력·공격이 2.5배예요. 재앙 순위표가 따로 있어요.', '종말 · 지옥보다 적의 체력·공격이 3배예요. 종말 순위표가 따로 있어요.'];
   function syncNgDifficulty() {
     document.querySelectorAll('.ng-diffs button').forEach(b => b.classList.toggle('selected', Number(b.dataset.ngDiff) === selectedDifficulty));
     document.getElementById('ng-diff-note').textContent = ngDiffTexts[selectedDifficulty] || ngDiffTexts[1];

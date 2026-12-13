@@ -158,7 +158,7 @@
 
   // 조각 29: 난이도 7단계 상수 및 이름 변환 헬퍼 [추가 29.1, 29.2]
   const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽', '재앙', '종말'];
-  const DIFFICULTY_MULT = { 4: 2, 5: 3, 6: 4 };
+  const DIFFICULTY_MULT = { 4: 2, 5: 2.5, 6: 3 };
 
   function getDifficultyName(difficulty) {
     let d = difficulty;
@@ -2543,12 +2543,12 @@
 
     const diffMult = DIFFICULTY_MULT[effectiveDiff];
     if (mode !== 'score' && mode !== 'turn100' && diffMult) {
-      atk *= diffMult;
-      hp *= diffMult;
-      minAtk *= diffMult;
-      maxAtk *= diffMult;
-      minHp *= diffMult;
-      maxHp *= diffMult;
+      atk = Math.floor(atk * diffMult);
+      hp = Math.floor(hp * diffMult);
+      minAtk = Math.floor(minAtk * diffMult);
+      maxAtk = Math.floor(maxAtk * diffMult);
+      minHp = Math.floor(minHp * diffMult);
+      maxHp = Math.floor(maxHp * diffMult);
     }
 
     return {
@@ -2942,8 +2942,8 @@
 
     const diffMult = DIFFICULTY_MULT[effectiveDiff];
     if (mode !== 'score' && mode !== 'turn100' && diffMult) {
-      finalAtk *= diffMult;
-      finalHp *= diffMult;
+      finalAtk = Math.floor(finalAtk * diffMult);
+      finalHp = Math.floor(finalHp * diffMult);
     }
 
     // [교정 A.4] 종족 6의 숙적(번호 5)이 판에 있을 때의 방어 2배.
