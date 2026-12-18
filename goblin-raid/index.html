@@ -2555,7 +2555,7 @@
             <li><b>강화 도박과 올인</b>: 일반 강화(코인 소비)는 성공(+1)·유지·하락(-1)이 정해지고, <b>올인 강화</b>는 가진 코인을 모두 걸어 성공 시 +2단계, 실패 시 코인 전액 손실과 함께 등급이 1단계 내려가요(스킬 최소 1, 장비 최소 0).</li>
             <li><b>구역 배팅</b>: 코인을 걸고 다음 20처치 구역이 끝날 때 내 체력이 배팅 시점 체력 이상이면 2배를 받고, 미만이면 건 코인을 잃어요.</li>
             <li><b>운 카드</b>: 레벨업이나 떠돌이 상점에 네잎클로버(운+), 깨진 거울(운−, 코인+), 황금 주사위(운+, 코인−) 같은 운 카드가 나와요.</li>
-            <li><b>순위와 재화</b>: 운빨 모드는 아직 순위 서버 준비 전이라 점수가 이 기기의 <b>내 기록</b>에만 저장돼요. 게임 안의 모든 코인과 점수는 현금·상품과 연결되지 않아요.</li>
+            <li><b>순위와 재화</b>: 운빨 모드 순위가 따로 있어요. 전체·오늘·어제 순위에 점수를 올릴 수 있고, 게임 안의 모든 코인과 점수는 현금·상품과 연결되지 않아요.</li>
           </ul>
         </details>
 
@@ -5315,13 +5315,11 @@
         difficulty: isLuck ? 1 : runDiff,
         difficultyName: isLuck ? '운빨' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDiff) : '보통')
       });
-      if (!isLuck) {
-        recordDailyBest(runDiff, gameState.score, gameState.turn, gameState.kills, {
-          classId: Number(p.classKey) || 0,
-          raceId: Number(p.raceId) || 0,
-          skills: (Array.isArray(p.skills) ? p.skills : []).filter(Boolean).map(x => Number(x.id)).filter(n => Number.isInteger(n) && n >= 0 && n <= 99)
-        });
-      }
+      recordDailyBest(runDiff, gameState.score, gameState.turn, gameState.kills, {
+        classId: Number(p.classKey) || 0,
+        raceId: Number(p.raceId) || 0,
+        skills: (Array.isArray(p.skills) ? p.skills : []).filter(Boolean).map(x => Number(x.id)).filter(n => Number.isInteger(n) && n >= 0 && n <= 99)
+      });
       GR.updateProfileWithGameResult(null, {
         turn: gameState.turn,
         kills: gameState.kills,
@@ -5349,6 +5347,10 @@
     return base.replace(/\/$/, '');
   })();
   const RANK_SERVER_IDS = ['goblin-raid-easy', 'goblin-raid-normal', 'goblin-raid-hard', 'goblin-raid-hell', 'goblin-raid-nightmare', 'goblin-raid-disaster', 'goblin-raid-doom'];
+  const RANK_SERVER_MODE_IDS = { luck: 'goblin-raid-luck' };
+  function getRankServerId(modeKey) {
+    return Object.prototype.hasOwnProperty.call(RANK_SERVER_MODE_IDS, modeKey) ? RANK_SERVER_MODE_IDS[modeKey] : RANK_SERVER_IDS[modeKey];
+  }
   let rankView = 'server';
   let rankSubmitCount = 0;
   let isRankSubmitting = false;
@@ -5462,8 +5464,7 @@
       msg.style.fontWeight = 'bold';
     }
     try { if (!nick.value) nick.value = localStorage.getItem('zw_nick') || ''; } catch (_) {}
-    const id = RANK_SERVER_IDS[modeKey];
-    if (modeKey === 'luck') { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">운빨 모드는 순위 준비 중이에요. (내 기록에만 저장돼요)</td></tr>'; sub.disabled = true; return; }
+    const id = getRankServerId(modeKey);
     if (id == null) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">이 모드는 전체 순위가 아직 없어요.</td></tr>'; sub.disabled = true; return; }
     sub.disabled = isRankSubmitting;
     let yBtn = document.getElementById('rank-pending-yesterday');
@@ -5579,7 +5580,6 @@
       };
     }
     sub.onclick = () => {
-      if (modeKey === 'luck') return;
       if (isRankSubmitting) return;
       const name = (nick.value || '').trim();
       const rec = todayBestRec(modeKey);
@@ -5601,7 +5601,9 @@
 
       if (!score) {
         msg.style.color = '#ff4757';
-        msg.textContent = '오늘(오후 3시 이후) 이 난이도로 낸 점수가 아직 없어요. 한 판 하고 와 주세요.';
+        msg.textContent = modeKey === 'luck'
+          ? '오늘(오후 3시 이후) 운빨 모드로 낸 점수가 아직 없어요. 한 판 하고 와 주세요.'
+          : '오늘(오후 3시 이후) 이 난이도로 낸 점수가 아직 없어요. 한 판 하고 와 주세요.';
         msg.scrollIntoView({ block: 'nearest' });
         return;
       }
@@ -6003,9 +6005,9 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
-    { id: '2026-12-19-ca', date: '2026-12-19', title: '🎲 운빨 모드 추가 (내 기록 전용)', items: [
+    { id: '2026-12-19-ca', date: '2026-12-19', title: '🎲 운빨 모드 추가 (운빨 모드 순위가 따로 있어요)', items: [
       '[🎮 새 게임]에서 [🎲 운빨]을 고르면 난이도 보통으로 고정된 별도 운빨 모드로 시작해요.',
-      '운 수치, 뽑기·천장, 합성, 강화 도박(올인 포함), 20처치 구역 배팅, 운 카드를 즐길 수 있어요. (순위 서버는 준비 중이라 내 기록에만 저장돼요)'
+      '운 수치, 뽑기·천장, 합성, 강화 도박(올인 포함), 20처치 구역 배팅, 운 카드를 즐길 수 있고, 운빨 모드 순위가 따로 있어요.'
     ] },
     { id: '2026-12-13-ba', date: '2026-12-13', title: '🏆 점수를 올리면 순위 목록이 바로 바뀌어요', items: [
       '점수를 올린 뒤 순위 목록이 바로 새로 보여요. 악몽·재앙·종말을 고르면 처음이라면 보통부터 해 보라는 안내가 나와요.'

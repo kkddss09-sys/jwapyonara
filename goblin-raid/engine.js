@@ -9653,7 +9653,7 @@
     const coinsTotal = (hero.coins || 0) + (hero.completedCoins || totals.coins || 0);
     const upgradeTotal = (hero.upgrade || 0) + (hero.completedUpgrade || totals.upgrade || 0);
 
-    if (mode === 'normal') {
+    if (mode === 'normal' || mode === 'luck') { // 운빨 모드는 일반 점수 식과 같다 (2026-12-19 점수 0 버그 수정)
       const tick = session.tick || 0;
       const resSum = xpTotal + coinsTotal + upgradeTotal;
       const skillGradeSum = actions.reduce((sum, a) => sum + ((a && a.grade) ? a.grade : 1), 0);
