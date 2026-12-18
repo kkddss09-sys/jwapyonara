@@ -668,7 +668,7 @@
     const rng = options.rng || (options.seed != null ? createRNG(options.seed) : null);
     const mode = options.mode || 'normal'; // normal, turn100, score, luck
     const difficulty = (mode === 'luck')
-      ? 1 // 운빨 모드는 보통 곡선(난이도 1) 고정
+      ? 3 // 운빨 모드는 지옥 곡선(난이도 3) 고정 (2026-12-19 보통→지옥)
       : ((typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 6)
         ? options.difficulty
         : 1); // 기본 난이도 보통(1) [추가 29.1, 29.2]
@@ -2552,7 +2552,7 @@
     const mode = (session && session.mode) || 'normal';
     const difficulty = (session && session.difficulty != null) ? session.difficulty : 1;
     // [교정 19.4] 별도 점수모드·운빨모드는 선택한 난이도 값과 무관하게 난이도 1 곡선을 사용한다.
-    const effectiveDiff = (mode === 'score' || mode === 'luck') ? 1 : difficulty;
+    const effectiveDiff = (mode === 'score') ? 1 : difficulty;
     const rng = session ? session.rng : null;
 
     // [H1, H5] L: 현재XP+완료XP를 100으로 나눈 정수. 100턴 모드는 XP총합을 먼저 4로 나누고 100으로 나눈 정수
@@ -2855,7 +2855,7 @@
     const completedXp = (session && session.totals && session.totals.xp) || (session && session.hero && session.hero.completedXp) || 0;
     const mode = (session && session.mode) || 'normal';
     const difficulty = (session && session.difficulty != null) ? session.difficulty : 1;
-    const effectiveDiff = (mode === 'score' || mode === 'luck') ? 1 : difficulty;
+    const effectiveDiff = (mode === 'score') ? 1 : difficulty;
     const flaws = (session && session.hero && session.hero.flaws) || [];
     const perks = (session && session.hero && session.hero.perks) || [];
     const preserveTimer = Boolean(forcePromote || (options && options.preserveTimer));
@@ -8570,7 +8570,8 @@
     const session = {
       cells,
       tick: obj.tick || 0,
-      difficulty: (typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 6) ? obj.difficulty : 1,
+      difficulty: (obj.mode === 'luck') ? 3 // 운빨 모드는 저장값과 무관하게 지옥 곡선(옛 저장 이어하기 포함, 순위 공정성)
+        : ((typeof obj.difficulty === 'number' && Number.isInteger(obj.difficulty) && obj.difficulty >= 0 && obj.difficulty <= 6) ? obj.difficulty : 1),
       mode: obj.mode || 'normal',
       phase: obj.phase || 'input',
       hero,

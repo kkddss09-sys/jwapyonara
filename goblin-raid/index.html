@@ -2547,7 +2547,7 @@
         </details>
 
         <details><summary>🎲 운빨 모드 안내</summary>
-          <p><b>운빨 모드</b>는 기존 난이도·순위와 완전히 따로 노는 별도 모드예요. <b>[🎮 새 게임]</b>에서 <b>[🎲 운빨]</b>을 고르면 난이도는 보통으로 고정되어 시작해요.</p>
+          <p><b>운빨 모드</b>는 기존 난이도·순위와 완전히 따로 노는 별도 모드예요. <b>[🎮 새 게임]</b>에서 <b>[🎲 운빨]</b>을 고르면 적이 지옥 난이도 곡선으로 고정되어 시작해요(뽑기·합성·도박으로 강해질 수 있어요).</p>
           <ul>
             <li><b>운 수치</b>: 판을 시작할 때 0에서 시작해요. 운이 오르면 보너스 확률이 1점당 1%p씩 오르고, 운이 내려가면 내려가요(0~100%).</li>
             <li><b>뽑기와 천장</b>: 게임 중 <b>[🎲 운빨]</b> 단추를 눌러 코인으로 일반·희귀·전설 장비나 스킬을 뽑을 수 있어요. 35회 동안 전설이 안 나오면 천장으로 전설이 나와요.</li>
@@ -5824,7 +5824,7 @@
     const cDef = GR.CLASSES[currentClassId] || GR.CLASSES.adventurer;
     const activeRaceId = (gameState.player && gameState.player.raceId != null) ? gameState.player.raceId : currentRaceId;
     const rDef = (GR.RACES_DATA && GR.RACES_DATA.find(r => r.id === activeRaceId)) || (GR.RACES_DATA && GR.RACES_DATA[0]);
-    const diffLabel = runMode === 'luck' ? '운빨·보통' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDifficulty) : '보통');
+    const diffLabel = runMode === 'luck' ? '운빨·지옥' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDifficulty) : '보통');
     const activePerksCount = (gameState.player?.activePerks || []).length;
     const activeFlawsCount = (gameState.player?.activeFlaws || []).length;
     const perkMsg = activePerksCount > 0 ? ` (퍽 ${activePerksCount} / 결함 ${activeFlawsCount})` : '';
@@ -5874,7 +5874,7 @@
       if (modalCrossroad) modalCrossroad.classList.remove('show');
       const savedIsLuck = Boolean(saved && ((saved._session && saved._session.mode === 'luck') || saved.mode === 'luck'));
       const savedDiff = (saved && saved.difficulty != null) ? saved.difficulty : 1;
-      const savedDiffLabel = savedIsLuck ? '운빨·보통' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(savedDiff) : '보통');
+      const savedDiffLabel = savedIsLuck ? '운빨·지옥' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(savedDiff) : '보통');
       logBox.innerHTML = `저장된 ${saved.turn}턴 (${savedDiffLabel}) 모험을 이어합니다!`;
       updateHUD();
       renderBoard();
@@ -6005,8 +6005,11 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-19-cb', date: '2026-12-19', title: '🎲 운빨 모드 적이 더 강해졌어요', items: [
+      '운빨 모드의 적이 보통 곡선에서 지옥 곡선으로 올라갔어요. 뽑기·합성·강화 도박으로 강해져서 버텨 보세요. 아직 기록이 거의 없어서 이 시점에 바꿨어요.'
+    ] },
     { id: '2026-12-19-ca', date: '2026-12-19', title: '🎲 운빨 모드 추가 (운빨 모드 순위가 따로 있어요)', items: [
-      '[🎮 새 게임]에서 [🎲 운빨]을 고르면 난이도 보통으로 고정된 별도 운빨 모드로 시작해요.',
+      '[🎮 새 게임]에서 [🎲 운빨]을 고르면 별도 운빨 모드로 시작해요.',
       '운 수치, 뽑기·천장, 합성, 강화 도박(올인 포함), 20처치 구역 배팅, 운 카드를 즐길 수 있고, 운빨 모드 순위가 따로 있어요.'
     ] },
     { id: '2026-12-13-ba', date: '2026-12-13', title: '🏆 점수를 올리면 순위 목록이 바로 바뀌어요', items: [
@@ -6268,7 +6271,7 @@
     const luckBtn = document.querySelector('.ng-diffs button[data-ng-mode="luck"]');
     if (luckBtn) luckBtn.classList.toggle('selected', selectedNgMode === 'luck');
     document.getElementById('ng-diff-note').textContent = selectedNgMode === 'luck'
-      ? '🎲 운빨 모드 · 난이도는 보통으로 고정되며, 뽑기·합성·강화 도박·배팅·운 카드가 열려요.'
+      ? '🎲 운빨 모드 · 적은 지옥 곡선으로 고정되고, 뽑기·합성·강화 도박·배팅·운 카드가 열려요.'
       : (ngDiffTexts[selectedDifficulty] || ngDiffTexts[1]);
   }
   function ngIcon(value, kind, title) {
