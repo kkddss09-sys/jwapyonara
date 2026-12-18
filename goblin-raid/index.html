@@ -1969,7 +1969,7 @@
     <div class="stat-sub-row">
       <span>⚔️ 완력 <b id="val-base-atk">1</b> · 무기 +<b id="val-weapon-atk">1</b></span>
       <span class="max-armor-note">🛡️ 최대방패 <b id="val-max-armor">10</b></span>
-      <span class="stat-buttons"><button class="btn-icon" id="btn-scroll-lock" aria-pressed="false">🔒 스크롤 고정</button><button class="btn-icon" id="btn-guide-top" title="사용 설명서">📖 설명서</button><button class="btn-icon" id="btn-status">📊 상태</button></span>
+      <span class="stat-buttons"><button class="btn-icon" id="btn-luck-panel" style="display:none; color:#ffe27a; border-color:#ffd54a;">🎲 운빨</button><button class="btn-icon" id="btn-scroll-lock" aria-pressed="false">🔒 스크롤 고정</button><button class="btn-icon" id="btn-guide-top" title="사용 설명서">📖 설명서</button><button class="btn-icon" id="btn-status">📊 상태</button></span>
       <span class="poison-alert" id="alert-poison">☣️ 독 감염!</span>
     </div>
 
@@ -2067,7 +2067,7 @@
         <div class="ng-row"><input id="ng-nick" type="text" maxlength="8" value="탐험대원"><button type="button" id="ng-nick-random">랜덤</button></div>
         <div class="ng-note" id="ng-nick-note">순위에 올릴 닉네임이에요 (한글·영문·숫자 2~8자)</div>
         <label>난이도</label>
-        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button><button type="button" data-ng-diff="4">악몽</button><button type="button" data-ng-diff="5">재앙</button><button type="button" data-ng-diff="6">종말</button></div>
+        <div class="ng-diffs"><button type="button" data-ng-diff="0">쉬움</button><button type="button" data-ng-diff="1">보통</button><button type="button" data-ng-diff="2">어려움</button><button type="button" data-ng-diff="3">지옥</button><button type="button" data-ng-diff="4">악몽</button><button type="button" data-ng-diff="5">재앙</button><button type="button" data-ng-diff="6">종말</button><button type="button" data-ng-mode="luck">🎲 운빨</button></div>
         <div class="ng-note" id="ng-diff-note"></div>
         <label>직업</label>
         <div id="ng-class-grid"></div>
@@ -2216,6 +2216,50 @@
         <div style="font-size:11px; color:var(--sub);">줄을 이을 때, 공격·피해, 레벨업, 메뉴 선택, 게임 오버에 짧은 효과음이 납니다. 설정은 이 기기에 저장됩니다. 배경 음악은 없습니다.</div>
       </div>
       <button class="btn-action" id="btn-close-sound-modal" style="margin-top:8px; width:100%; flex:0 0 auto; padding:10px;">닫기</button>
+    </div>
+
+    <!-- 운빨 모드 패널 모달 -->
+    <div class="modal-overlay" id="modal-luck">
+      <div class="modal-title" style="color:#ffe27a;">🎲 운빨 패널</div>
+      <div id="luck-status-bar" style="width:100%; background:#120e18; border:1px solid #3a3042; border-radius:8px; padding:8px 10px; font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span>운: <b id="luck-val-text" style="color:#ffe27a;">0</b> (<span id="luck-odds-text">+0%p</span>)</span>
+        <span>🪙 코인: <b id="luck-coins-text" style="color:#ffd54a;">0</b></span>
+        <span>천장: <b id="luck-pity-text">0 / 35</b></span>
+      </div>
+      <div id="luck-result-msg" style="width:100%; font-size:12px; color:#9ce6ff; min-height:18px; margin-top:6px; text-align:left;"></div>
+      <div style="width:100%; display:flex; flex-direction:column; gap:8px; margin-top:6px; text-align:left; overflow-y:auto; max-height:60vh;">
+        <div style="background:#120e18; border:1px solid #3a3042; border-radius:8px; padding:8px 10px;">
+          <div style="font-size:12px; font-weight:bold; color:#ffe27a; margin-bottom:6px;">1. 뽑기 · 합성</div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn-icon" id="btn-luck-draw" style="color:#15131a; background:#ffd54a; border-color:#e5a82a; font-weight:bold; padding:6px 10px;">🎲 뽑기 (10코인)</button>
+            <span id="luck-inv-summary" style="font-size:11px; color:var(--sub);">일반 0 · 희귀 0 · 전설 0 · 신화 0</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-icon" id="btn-luck-synth-common">일반 3→희귀</button>
+            <button type="button" class="btn-icon" id="btn-luck-synth-rare">희귀 3→전설</button>
+            <button type="button" class="btn-icon" id="btn-luck-synth-legendary">전설 3→신화</button>
+          </div>
+        </div>
+        <div style="background:#120e18; border:1px solid #3a3042; border-radius:8px; padding:8px 10px;">
+          <div style="font-size:12px; font-weight:bold; color:#9ce6ff; margin-bottom:6px;">2. 강화 도박</div>
+          <select id="luck-enhance-target" style="width:100%; padding:6px; border-radius:6px; border:1px solid #3a3042; background:#1f1b26; color:#fff; font-size:12px; margin-bottom:6px;"></select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-icon" id="btn-luck-enh-normal" style="flex:1;">⚡ 일반 강화 (15코인)</button>
+            <button type="button" class="btn-icon" id="btn-luck-enh-allin" style="flex:1; color:#ff9c9c; border-color:#ff5a5a;">🔥 올인 (전 코인)</button>
+          </div>
+          <div style="font-size:10px; color:var(--sub); margin-top:4px;">일반: 성공+1(50%)·유지(30%)·하락-1(20%) | 올인: 성공+2(42%)·실패 시 코인0+1하락(58%)</div>
+        </div>
+        <div style="background:#120e18; border:1px solid #3a3042; border-radius:8px; padding:8px 10px;">
+          <div style="font-size:12px; font-weight:bold; color:#55d777; margin-bottom:6px;">3. 구역 배팅 (20처치 끝 정산)</div>
+          <div id="luck-bet-form" style="display:flex; gap:6px; align-items:center;">
+            <input type="number" id="luck-bet-amount" min="1" value="10" style="width:90px; padding:6px; border-radius:6px; border:1px solid #3a3042; background:#1f1b26; color:#fff; font-size:12px;">
+            <button type="button" class="btn-icon" id="btn-luck-bet" style="color:#15131a; background:#55d777; border-color:#2f9e57; font-weight:bold; padding:6px 10px;">🎯 배팅 걸기</button>
+          </div>
+          <div id="luck-bet-active" style="display:none; font-size:12px; color:#55d777;"></div>
+          <div style="font-size:10px; color:var(--sub); margin-top:4px;">다음 20처치 구역이 끝날 때 체력이 배팅 시점 이상이면 2배, 미만이면 몰수. (게임 안 코인·점수는 현금·상품과 무관)</div>
+        </div>
+      </div>
+      <button type="button" class="btn-action" id="btn-close-luck-modal" style="margin-top:8px; width:100%; flex:0 0 auto; padding:10px;">닫기</button>
     </div>
 
     <!-- 보스(특수 적) 설명 모달 -->
@@ -2499,6 +2543,19 @@
             <li>💀 <b>첫 가짜 좌표 지도 얻음</b>: 특수 적을 누적 100마리 처치하세요.</li>
             <li>👑 <b>베테랑 탐험대장</b>: 아무 직업이나 <b>직업 레벨 10</b>을 달성하세요.</li>
             <li>🔥 <b>가짜 좌표 대장과의 결전</b>: 평원 탐험단이 아닌 종족으로, <b>내 종족의 숙적이 판에 있는 상태에서 체력이 0 이하가 되면</b> 달성돼요.</li>
+          </ul>
+        </details>
+
+        <details><summary>🎲 운빨 모드 안내</summary>
+          <p><b>운빨 모드</b>는 기존 난이도·순위와 완전히 따로 노는 별도 모드예요. <b>[🎮 새 게임]</b>에서 <b>[🎲 운빨]</b>을 고르면 난이도는 보통으로 고정되어 시작해요.</p>
+          <ul>
+            <li><b>운 수치</b>: 판을 시작할 때 0에서 시작해요. 운이 오르면 보너스 확률이 1점당 1%p씩 오르고, 운이 내려가면 내려가요(0~100%).</li>
+            <li><b>뽑기와 천장</b>: 게임 중 <b>[🎲 운빨]</b> 단추를 눌러 코인으로 일반·희귀·전설 장비나 스킬을 뽑을 수 있어요. 35회 동안 전설이 안 나오면 천장으로 전설이 나와요.</li>
+            <li><b>합성</b>: 같은 등급을 3개 모으면 상위 등급 1개로 합칠 수 있어요(일반 → 희귀 → 전설 → 신화).</li>
+            <li><b>강화 도박과 올인</b>: 일반 강화(코인 소비)는 성공(+1)·유지·하락(-1)이 정해지고, <b>올인 강화</b>는 가진 코인을 모두 걸어 성공 시 +2단계, 실패 시 코인 전액 손실과 함께 등급이 1단계 내려가요(스킬 최소 1, 장비 최소 0).</li>
+            <li><b>구역 배팅</b>: 코인을 걸고 다음 20처치 구역이 끝날 때 내 체력이 배팅 시점 체력 이상이면 2배를 받고, 미만이면 건 코인을 잃어요.</li>
+            <li><b>운 카드</b>: 레벨업이나 떠돌이 상점에 네잎클로버(운+), 깨진 거울(운−, 코인+), 황금 주사위(운+, 코인−) 같은 운 카드가 나와요.</li>
+            <li><b>순위와 재화</b>: 운빨 모드는 아직 순위 서버 준비 전이라 점수가 이 기기의 <b>내 기록</b>에만 저장돼요. 게임 안의 모든 코인과 점수는 현금·상품과 연결되지 않아요.</li>
           </ul>
         </details>
 
@@ -2968,14 +3025,93 @@
   let isAnimating = false;
   let scoreSavedThisRun = false;
 
+  const LUCK_BET_HP_KEY = 'goblin_raid_luck_bet_hp_v1';
+  function saveLuckBetMeta(seed, meta) {
+    try {
+      if (!meta || !Number.isFinite(Number(meta.startHp)) || !Number.isFinite(Number(meta.betStartKills)) || !Number.isFinite(Number(meta.targetZone))) return;
+      localStorage.setItem(LUCK_BET_HP_KEY, JSON.stringify({
+        seed: String(seed || ''),
+        amount: Math.max(0, Math.floor(Number(meta.amount) || 0)),
+        startHp: Number(meta.startHp),
+        betStartKills: Math.max(0, Math.floor(Number(meta.betStartKills))),
+        targetZone: Math.max(2, Math.floor(Number(meta.targetZone)))
+      }));
+    } catch (_) {}
+  }
+  function loadLuckBetMeta(seed, expectedAmount) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LUCK_BET_HP_KEY) || 'null');
+      if (
+        raw &&
+        String(raw.seed) === String(seed || '') &&
+        (expectedAmount == null || Math.floor(Number(raw.amount)) === Math.floor(Number(expectedAmount))) &&
+        Number.isFinite(Number(raw.startHp)) &&
+        Number.isFinite(Number(raw.betStartKills)) &&
+        Number.isFinite(Number(raw.targetZone))
+      ) {
+        return {
+          startHp: Number(raw.startHp),
+          betStartKills: Math.max(0, Math.floor(Number(raw.betStartKills))),
+          targetZone: Math.max(2, Math.floor(Number(raw.targetZone)))
+        };
+      }
+    } catch (_) {}
+    return null;
+  }
+  function clearLuckBetMeta() {
+    try { localStorage.removeItem(LUCK_BET_HP_KEY); } catch (_) {}
+  }
+
   /**
    * 구역 알림 화면 덧붙이기 도우미
    */
   function appendZoneNotice(state) {
     if (!state || state.pendingChoice) return;
+    const isLuck = Boolean(state._session && state._session.mode === 'luck');
     const isNormal = Boolean(state._session && state._session.mode === 'normal');
     const isOver = Boolean(state.isGameOver);
     const endKills = (state.kills != null) ? state.kills : 0;
+    if (isLuck && state._session) {
+      if (isOver) {
+        clearLuckBetMeta();
+        return;
+      }
+      const luckZoneRes = GR.zoneNotice(endKills, announcedZone, true, isOver);
+      if (luckZoneRes.zone != null) {
+        announcedZone = luckZoneRes.announcedZone;
+      }
+      const sess = state._session;
+      const hero = sess.hero;
+      const currentTargetZone = Math.floor(endKills / 20) + 1;
+      if (hero && hero.luckBet && hero.luckBet.active) {
+        const meta = loadLuckBetMeta(sess.seed, hero.luckBet.amount);
+        if (!meta) {
+          const refundAmt = Math.max(0, Math.floor(Number(hero.luckBet.amount) || 0));
+          hero.coins = (hero.coins || 0) + refundAmt;
+          hero.luckBet = null;
+          clearLuckBetMeta();
+          gameState = GR.sessionToGameState(sess);
+          logBox.innerHTML += ` · 🎲 배팅 정보를 읽지 못해 무효 처리했어요 (+${refundAmt}코인 반환)`;
+          updateHUD();
+          try { GR.saveRunState(gameState, null, currentSeed); } catch (_) {}
+          return;
+        }
+        if (currentTargetZone >= meta.targetZone && typeof RuleCore.settleLuckBet === 'function') {
+          const won = (hero.life || 0) >= meta.startHp;
+          const betRes = RuleCore.settleLuckBet(sess, won);
+          clearLuckBetMeta();
+          if (betRes && betRes.ok) {
+            gameState = GR.sessionToGameState(sess);
+            logBox.innerHTML += betRes.won
+              ? ` · 🎲 ${currentTargetZone}구역 배팅 성공! +${betRes.payout}코인`
+              : ` · 🎲 ${currentTargetZone}구역 배팅 실패 (${betRes.betAmount}코인 몰수)`;
+            updateHUD();
+            try { GR.saveRunState(gameState, null, currentSeed); } catch (_) {}
+          }
+        }
+      }
+      return;
+    }
     const res = GR.zoneNotice(endKills, announcedZone, isNormal, isOver);
     if (res.zone != null) {
       announcedZone = res.announcedZone;
@@ -3100,10 +3236,19 @@
     valLevel.textContent = p.level || 1;
     valKills.textContent = gameState.kills;
     valScore.textContent = (gameState.score || 0).toLocaleString();
+    const isLuckMode = Boolean(gameState && ((gameState._session && gameState._session.mode === 'luck') || gameState.mode === 'luck'));
     if (hudDiffBadge) {
-      const curDiff = (gameState && gameState.difficulty != null) ? gameState.difficulty : 1;
-      hudDiffBadge.textContent = (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(curDiff) : '보통';
+      if (isLuckMode) {
+        const luckVal = (gameState.hero && typeof gameState.hero.luck === 'number') ? gameState.hero.luck : 0;
+        const luckSign = luckVal > 0 ? `+${luckVal}` : `${luckVal}`;
+        hudDiffBadge.textContent = `운빨·운${luckSign}`;
+      } else {
+        const curDiff = (gameState && gameState.difficulty != null) ? gameState.difficulty : 1;
+        hudDiffBadge.textContent = (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(curDiff) : '보통';
+      }
     }
+    const btnLuckPanel = document.getElementById('btn-luck-panel');
+    if (btnLuckPanel) btnLuckPanel.style.display = isLuckMode ? '' : 'none';
     valBaseAtk.textContent = p.baseAtk;
     valWeaponAtk.textContent = p.weaponAtk;
     valMaxArmor.textContent = p.maxArmor;
@@ -4526,6 +4671,8 @@
             } else {
               logBox.innerHTML = `📜 상점 두루마리 <strong>${opt.name}</strong> 보관 완료! 두루마리 칸을 눌러서 쓰면 한 번 쓰이고 사라져요.`;
             }
+          } else if (opt.type === 'luck_card') {
+            logBox.innerHTML = `🍀 운 카드 <strong>${opt.name}</strong> 적용! (${opt.desc})`;
           } else {
             logBox.innerHTML = `🪙 상점에서 <strong>${opt.name}</strong> 완료! 장비가 좋아졌어요.`;
           }
@@ -5142,6 +5289,7 @@
    * 게임 오버 모달 & 최고 기록 (명예의 전당)
    */
   function showGameOverModal() {
+    clearLuckBetMeta();
     closeCrossroadModal();
     sfx.play('gameover');
     const p = gameState.player;
@@ -5154,29 +5302,35 @@
     if (!scoreSavedThisRun) {
       scoreSavedThisRun = true;
       GR.clearRunState(); // 조각 10: 게임 오버 시 판 진행 삭제
-      const runDiff = (gameState && gameState.difficulty != null) ? gameState.difficulty : 1;
+      const runMode = (gameState && gameState._session && gameState._session.mode) || (gameState && gameState.mode) || 'normal';
+      const isLuck = runMode === 'luck';
+      const runDiff = isLuck ? 'luck' : ((gameState && gameState.difficulty != null) ? gameState.difficulty : 1);
       const res = GR.saveHighScore(runDiff, {
         turn: gameState.turn,
         kills: gameState.kills,
         score: gameState.score,
         classId: p.classId,
         className: cDef.name,
-        difficulty: runDiff,
-        difficultyName: (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDiff) : '보통'
+        mode: runMode,
+        difficulty: isLuck ? 1 : runDiff,
+        difficultyName: isLuck ? '운빨' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDiff) : '보통')
       });
-      recordDailyBest(runDiff, gameState.score, gameState.turn, gameState.kills, {
-        classId: Number(p.classKey) || 0,
-        raceId: Number(p.raceId) || 0,
-        skills: (Array.isArray(p.skills) ? p.skills : []).filter(Boolean).map(x => Number(x.id)).filter(n => Number.isInteger(n) && n >= 0 && n <= 99)
-      });
+      if (!isLuck) {
+        recordDailyBest(runDiff, gameState.score, gameState.turn, gameState.kills, {
+          classId: Number(p.classKey) || 0,
+          raceId: Number(p.raceId) || 0,
+          skills: (Array.isArray(p.skills) ? p.skills : []).filter(Boolean).map(x => Number(x.id)).filter(n => Number.isInteger(n) && n >= 0 && n <= 99)
+        });
+      }
       GR.updateProfileWithGameResult(null, {
         turn: gameState.turn,
         kills: gameState.kills,
         score: gameState.score,
         classId: p.classId,
         className: cDef.name,
-        difficulty: runDiff,
-        difficultyName: (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDiff) : '보통'
+        mode: runMode,
+        difficulty: isLuck ? 1 : runDiff,
+        difficultyName: isLuck ? '운빨' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDiff) : '보통')
       });
       renderHighScores();
     }
@@ -5186,7 +5340,7 @@
 
   const RANK_MODES = [
     { key: 0, label: '쉬움' }, { key: 1, label: '보통' }, { key: 2, label: '어려움' },
-    { key: 3, label: '지옥' }, { key: 4, label: '악몽' }, { key: 5, label: '재앙' }, { key: 6, label: '종말' }, { key: '100turns', label: '100턴' }, { key: 'separate_score', label: '별도 점수' }
+    { key: 3, label: '지옥' }, { key: 4, label: '악몽' }, { key: 5, label: '재앙' }, { key: 6, label: '종말' }, { key: '100turns', label: '100턴' }, { key: 'separate_score', label: '별도 점수' }, { key: 'luck', label: '🎲 운빨' }
   ];
   let rankModeIdx = 1;
   const RANK_API = (function () {
@@ -5309,6 +5463,7 @@
     }
     try { if (!nick.value) nick.value = localStorage.getItem('zw_nick') || ''; } catch (_) {}
     const id = RANK_SERVER_IDS[modeKey];
+    if (modeKey === 'luck') { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">운빨 모드는 순위 준비 중이에요. (내 기록에만 저장돼요)</td></tr>'; sub.disabled = true; return; }
     if (id == null) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--sub);">이 모드는 전체 순위가 아직 없어요.</td></tr>'; sub.disabled = true; return; }
     sub.disabled = isRankSubmitting;
     let yBtn = document.getElementById('rank-pending-yesterday');
@@ -5424,6 +5579,7 @@
       };
     }
     sub.onclick = () => {
+      if (modeKey === 'luck') return;
       if (isRankSubmitting) return;
       const name = (nick.value || '').trim();
       const rec = todayBestRec(modeKey);
@@ -5528,7 +5684,7 @@
     const tbody = document.getElementById('rank-tbody');
     tabs.innerHTML = '';
     RANK_MODES.forEach((m, i) => {
-      if (typeof m.key === 'string' && i !== rankModeIdx) {
+      if (typeof m.key === 'string' && m.key !== 'luck' && i !== rankModeIdx) {
         let has = false;
         try { has = (GR.loadHighScores(m.key, 1) || []).length > 0; } catch (_) {}
         if (!has) return;
@@ -5571,7 +5727,8 @@
   (function () {
     const mr = document.getElementById('modal-rank');
     document.getElementById('btn-rank-modal').addEventListener('click', () => {
-      const d = (gameState && gameState.difficulty != null) ? gameState.difficulty : selectedDifficulty;
+      const isLuckMode = Boolean(gameState && ((gameState._session && gameState._session.mode === 'luck') || gameState.mode === 'luck'));
+      const d = isLuckMode ? 'luck' : ((gameState && gameState.difficulty != null) ? gameState.difficulty : selectedDifficulty);
       rankModeIdx = Math.max(0, RANK_MODES.findIndex(m => m.key === d));
       renderRankModal();
       rankSubmitCount = 0;
@@ -5582,7 +5739,9 @@
 
   function renderHighScores(scores) {
     scoresTbody.innerHTML = '';
-    const curDiff = (gameState && gameState.difficulty != null) ? gameState.difficulty : selectedDifficulty;
+    const curDiff = (gameState && ((gameState._session && gameState._session.mode === 'luck') || gameState.mode === 'luck'))
+      ? 'luck'
+      : ((gameState && gameState.difficulty != null) ? gameState.difficulty : selectedDifficulty);
     const list = Array.isArray(scores) ? scores : GR.loadHighScores(curDiff, 10);
     if (list.length === 0) {
       scoresTbody.innerHTML = '<tr><td colspan="6" style="color:var(--sub);">기록이 없습니다.</td></tr>';
@@ -5614,7 +5773,7 @@
     scoreSavedThisRun = false;
     isAnimating = false;
     currentPath = [];
-    if (!customOptions.keepRun) GR.clearRunState(); // 새 게임 시작 시 이전 판 진행 삭제 (keepRun: 화면을 열 때 마지막 직업을 복원하는 경우는 지우지 않는다)
+    if (!customOptions.keepRun) { GR.clearRunState(); clearLuckBetMeta(); } // 새 게임 시작 시 이전 판 진행·배팅 저장 삭제 (keepRun: 화면을 열 때 마지막 직업을 복원하는 경우는 지우지 않는다)
 
     let perks = customOptions.perks;
     let flaws = customOptions.flaws;
@@ -5642,7 +5801,8 @@
       : false;
     const currentRaceId = isRaceValid ? savedRaceId : undefined;
 
-    const runDifficulty = (customOptions.difficulty != null) ? customOptions.difficulty : selectedDifficulty;
+    const runMode = customOptions.mode || 'normal';
+    const runDifficulty = runMode === 'luck' ? 1 : ((customOptions.difficulty != null) ? customOptions.difficulty : selectedDifficulty);
 
     gameState = GR.createGameState({
       seed: currentSeed,
@@ -5652,6 +5812,7 @@
       perks,
       flaws,
       difficulty: runDifficulty,
+      mode: runMode,
       profile: prof
     });
     announcedZone = Math.floor((gameState.kills || 0) / 20) + 1;
@@ -5661,7 +5822,7 @@
     const cDef = GR.CLASSES[currentClassId] || GR.CLASSES.adventurer;
     const activeRaceId = (gameState.player && gameState.player.raceId != null) ? gameState.player.raceId : currentRaceId;
     const rDef = (GR.RACES_DATA && GR.RACES_DATA.find(r => r.id === activeRaceId)) || (GR.RACES_DATA && GR.RACES_DATA[0]);
-    const diffLabel = (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDifficulty) : '보통';
+    const diffLabel = runMode === 'luck' ? '운빨·보통' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(runDifficulty) : '보통');
     const activePerksCount = (gameState.player?.activePerks || []).length;
     const activeFlawsCount = (gameState.player?.activeFlaws || []).length;
     const perkMsg = activePerksCount > 0 ? ` (퍽 ${activePerksCount} / 결함 ${activeFlawsCount})` : '';
@@ -5672,8 +5833,14 @@
     updateContinueButton();
   }
 
-  btnRestartGame.addEventListener('click', () => startNewGame());
-  btnGoRestart.addEventListener('click', () => startNewGame());
+  btnRestartGame.addEventListener('click', () => {
+    const isLuck = Boolean(gameState && ((gameState._session && gameState._session.mode === 'luck') || gameState.mode === 'luck'));
+    startNewGame(isLuck ? { mode: 'luck', difficulty: 1 } : {});
+  });
+  btnGoRestart.addEventListener('click', () => {
+    const isLuck = Boolean(gameState && ((gameState._session && gameState._session.mode === 'luck') || gameState.mode === 'luck'));
+    startNewGame(isLuck ? { mode: 'luck', difficulty: 1 } : {});
+  });
 
   // 조각 10: 이어하기 버튼
   if (btnContinueGame) {
@@ -5685,6 +5852,14 @@
         return;
       }
       gameState = saved;
+      if (saved._session && saved._session.mode === 'luck' && saved._session.hero && saved._session.hero.luckBet && saved._session.hero.luckBet.active) {
+        const restoredMeta = loadLuckBetMeta(saved._session.seed, saved._session.hero.luckBet.amount);
+        if (restoredMeta) {
+          saved._session.hero.luckBet.startHp = restoredMeta.startHp;
+          saved._session.hero.luckBet.betStartKills = restoredMeta.betStartKills;
+          saved._session.hero.luckBet.targetZone = restoredMeta.targetZone;
+        }
+      }
       announcedZone = Math.floor((saved.kills || 0) / 20) + 1;
       currentSeed = saved.seed || Date.now();
       rng = saved.rng || GR.createRNG(saved.rngState || currentSeed);
@@ -5695,8 +5870,9 @@
       modalGameover.classList.remove('show');
       closeCrossroadModal();
       if (modalCrossroad) modalCrossroad.classList.remove('show');
+      const savedIsLuck = Boolean(saved && ((saved._session && saved._session.mode === 'luck') || saved.mode === 'luck'));
       const savedDiff = (saved && saved.difficulty != null) ? saved.difficulty : 1;
-      const savedDiffLabel = (typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(savedDiff) : '보통';
+      const savedDiffLabel = savedIsLuck ? '운빨·보통' : ((typeof GR.getDifficultyName === 'function') ? GR.getDifficultyName(savedDiff) : '보통');
       logBox.innerHTML = `저장된 ${saved.turn}턴 (${savedDiffLabel}) 모험을 이어합니다!`;
       updateHUD();
       renderBoard();
@@ -5827,6 +6003,10 @@
 
   // ── 패치 소식 (게임을 고칠 때마다 맨 위에 새 항목을 추가한다) ──
   const PATCH_NOTES = [
+    { id: '2026-12-19-ca', date: '2026-12-19', title: '🎲 운빨 모드 추가 (내 기록 전용)', items: [
+      '[🎮 새 게임]에서 [🎲 운빨]을 고르면 난이도 보통으로 고정된 별도 운빨 모드로 시작해요.',
+      '운 수치, 뽑기·천장, 합성, 강화 도박(올인 포함), 20처치 구역 배팅, 운 카드를 즐길 수 있어요. (순위 서버는 준비 중이라 내 기록에만 저장돼요)'
+    ] },
     { id: '2026-12-13-ba', date: '2026-12-13', title: '🏆 점수를 올리면 순위 목록이 바로 바뀌어요', items: [
       '점수를 올린 뒤 순위 목록이 바로 새로 보여요. 악몽·재앙·종말을 고르면 처음이라면 보통부터 해 보라는 안내가 나와요.'
     ] },
@@ -6079,10 +6259,15 @@
   const ngRacePerkRow = document.getElementById('ng-race-perk-row');
   let ngClassId = currentClassId;
   let ngRaceTargetId = null;
+  let selectedNgMode = 'normal';
   const ngDiffTexts = ['쉬움 · 편하게 연습해요. 새 직업 보상 칸은 없어요.', '보통 · 기본 난이도예요.', '어려움 · 적이 더 강해요.', '지옥 · 가장 어려워요.', '악몽 · 지옥보다 적의 체력·공격이 2배예요. 악몽 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.', '재앙 · 지옥보다 적의 체력·공격이 2.5배예요. 재앙 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.', '종말 · 지옥보다 적의 체력·공격이 3배예요. 종말 순위표가 따로 있어요. 처음이라면 보통부터 해 보세요.'];
   function syncNgDifficulty() {
-    document.querySelectorAll('.ng-diffs button').forEach(b => b.classList.toggle('selected', Number(b.dataset.ngDiff) === selectedDifficulty));
-    document.getElementById('ng-diff-note').textContent = ngDiffTexts[selectedDifficulty] || ngDiffTexts[1];
+    document.querySelectorAll('.ng-diffs button[data-ng-diff]').forEach(b => b.classList.toggle('selected', selectedNgMode !== 'luck' && Number(b.dataset.ngDiff) === selectedDifficulty));
+    const luckBtn = document.querySelector('.ng-diffs button[data-ng-mode="luck"]');
+    if (luckBtn) luckBtn.classList.toggle('selected', selectedNgMode === 'luck');
+    document.getElementById('ng-diff-note').textContent = selectedNgMode === 'luck'
+      ? '🎲 운빨 모드 · 난이도는 보통으로 고정되며, 뽑기·합성·강화 도박·배팅·운 카드가 열려요.'
+      : (ngDiffTexts[selectedDifficulty] || ngDiffTexts[1]);
   }
   function ngIcon(value, kind, title) {
     const span = document.createElement('span');
@@ -6155,6 +6340,7 @@
   document.getElementById('btn-start-choose').addEventListener('click', () => {
     ngClassId = currentClassId;
     ngRaceTargetId = null;
+    selectedNgMode = 'normal';
     try { ngNick.value = localStorage.getItem('zw_nick') || '탐험대원'; } catch (_) { ngNick.value = '탐험대원'; }
     ngNickNote.textContent = '순위에 올릴 닉네임이에요 (한글·영문·숫자 2~8자)';
     ngNickNote.classList.remove('warn');
@@ -6167,11 +6353,17 @@
     const last = ['여우', '늑대', '탐험가', '수리', '곰'];
     ngNick.value = first[Math.floor(Math.random() * first.length)] + last[Math.floor(Math.random() * last.length)];
   });
-  document.querySelectorAll('.ng-diffs button').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.ng-diffs button[data-ng-diff]').forEach(button => button.addEventListener('click', () => {
+    selectedNgMode = 'normal';
     selectedDifficulty = Number(button.dataset.ngDiff);
     try { if (typeof GR.saveSelectedDifficulty === 'function') GR.saveSelectedDifficulty(selectedDifficulty); } catch (_) {}
     updateDifficultyButtonsUI(); syncNgDifficulty();
   }));
+  const ngLuckModeBtn = document.querySelector('.ng-diffs button[data-ng-mode="luck"]');
+  if (ngLuckModeBtn) ngLuckModeBtn.addEventListener('click', () => {
+    selectedNgMode = 'luck';
+    syncNgDifficulty();
+  });
   document.getElementById('ng-back').addEventListener('click', () => {
     ngModal.classList.remove('show'); document.getElementById('modal-start-menu').classList.add('show');
   });
@@ -6187,7 +6379,11 @@
     try { localStorage.setItem('goblin_raid_v1_lastclass', ngClassId); } catch (_) {}
     ngModal.classList.remove('show');
     document.getElementById('modal-start-menu').classList.remove('show');
-    startNewGame();
+    if (selectedNgMode === 'luck') {
+      startNewGame({ mode: 'luck', difficulty: 1 });
+    } else {
+      startNewGame();
+    }
   });
 
   // 마지막으로 고른 직업 복원 (해제된 직업일 때만, 이어하기 판은 그대로 둔다)
@@ -6198,6 +6394,207 @@
       startNewGame({ keepRun: true });
     }
   } catch (_) {}
+
+  // 운빨 모드 패널 모달 핸들러
+  (function () {
+    const modalLuck = document.getElementById('modal-luck');
+    const btnLuckOpen = document.getElementById('btn-luck-panel');
+    const btnLuckClose = document.getElementById('btn-close-luck-modal');
+    const luckValText = document.getElementById('luck-val-text');
+    const luckOddsText = document.getElementById('luck-odds-text');
+    const luckCoinsText = document.getElementById('luck-coins-text');
+    const luckPityText = document.getElementById('luck-pity-text');
+    const luckResultMsg = document.getElementById('luck-result-msg');
+    const luckInvSummary = document.getElementById('luck-inv-summary');
+    const btnDraw = document.getElementById('btn-luck-draw');
+    const btnSynthC = document.getElementById('btn-luck-synth-common');
+    const btnSynthR = document.getElementById('btn-luck-synth-rare');
+    const btnSynthL = document.getElementById('btn-luck-synth-legendary');
+    const selEnhTarget = document.getElementById('luck-enhance-target');
+    const btnEnhNormal = document.getElementById('btn-luck-enh-normal');
+    const btnEnhAllin = document.getElementById('btn-luck-enh-allin');
+    const luckBetForm = document.getElementById('luck-bet-form');
+    const luckBetAmount = document.getElementById('luck-bet-amount');
+    const btnLuckBet = document.getElementById('btn-luck-bet');
+    const luckBetActive = document.getElementById('luck-bet-active');
+    if (!modalLuck || !btnLuckOpen) return;
+
+    function gradeLabel(g) {
+      return g === 'mythic' ? '신화' : g === 'legendary' ? '전설' : g === 'rare' ? '희귀' : '일반';
+    }
+    function getEnhanceTargets(sess) {
+      const list = [];
+      if (sess && Array.isArray(sess.actions)) {
+        sess.actions.forEach((a, i) => {
+          if (!a) return;
+          const inf = (typeof GR.getSkillInfo === 'function') ? GR.getSkillInfo(a.actionKey) : null;
+          const nm = (inf && inf.name) ? inf.name : `스킬 ${a.actionKey}`;
+          list.push({ id: `skill_${i}`, label: `[장착 스킬] ${nm} (Lv.${a.grade || 1})`, item: a });
+        });
+      }
+      const inv = (sess && sess.hero && Array.isArray(sess.hero.luckInventory)) ? sess.hero.luckInventory : [];
+      inv.forEach((it, i) => {
+        if (!it) return;
+        const isSk = it.itemType === 'skill';
+        const lv = isSk ? `Lv.${it.skillGrade || 1}` : `+${it.enhanceLevel || 0}`;
+        list.push({ id: `inv_${i}`, label: `[${gradeLabel(it.grade)}] ${it.name} (${lv})`, item: it });
+      });
+      return list;
+    }
+    function syncAfterLuckAction() {
+      const sess = gameState && gameState._session;
+      if (!sess) return;
+      gameState = GR.sessionToGameState(sess);
+      updateHUD();
+      try { if (!gameState.isGameOver) GR.saveRunState(gameState, null, currentSeed); } catch (_) {}
+      renderLuckModal();
+    }
+    function renderLuckModal() {
+      const sess = gameState && gameState._session;
+      if (!sess || sess.mode !== 'luck' || !sess.hero) return;
+      const h = sess.hero;
+      const luckVal = typeof h.luck === 'number' ? h.luck : 0;
+      const pityMax = (RuleCore.LUCK_TABLE && RuleCore.LUCK_TABLE.gacha && RuleCore.LUCK_TABLE.gacha.pityThreshold) || 35;
+      luckValText.textContent = (luckVal > 0 ? `+${luckVal}` : `${luckVal}`);
+      luckOddsText.textContent = (luckVal >= 0 ? `+${luckVal}%p` : `${luckVal}%p`);
+      luckCoinsText.textContent = String(h.coins || 0);
+      luckPityText.textContent = `${h.pityCount || 0} / ${pityMax}`;
+
+      const inv = Array.isArray(h.luckInventory) ? h.luckInventory : [];
+      const counts = { common: 0, rare: 0, legendary: 0, mythic: 0 };
+      inv.forEach(it => { if (it && counts[it.grade] != null) counts[it.grade] += 1; });
+      luckInvSummary.textContent = `일반 ${counts.common} · 희귀 ${counts.rare} · 전설 ${counts.legendary} · 신화 ${counts.mythic}`;
+      if (btnSynthC) btnSynthC.disabled = counts.common < 3;
+      if (btnSynthR) btnSynthR.disabled = counts.rare < 3;
+      if (btnSynthL) btnSynthL.disabled = counts.legendary < 3;
+
+      const prevVal = selEnhTarget.value;
+      const targets = getEnhanceTargets(sess);
+      selEnhTarget.innerHTML = '';
+      if (targets.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '강화할 스킬·장비가 없어요 (뽑기를 먼저 해보세요)';
+        selEnhTarget.appendChild(opt);
+      } else {
+        targets.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.label;
+          selEnhTarget.appendChild(opt);
+        });
+        if (prevVal && targets.some(t => t.id === prevVal)) selEnhTarget.value = prevVal;
+      }
+
+      if (h.luckBet && h.luckBet.active) {
+        luckBetForm.style.display = 'none';
+        luckBetActive.style.display = '';
+        const meta = loadLuckBetMeta(sess.seed, h.luckBet.amount);
+        luckBetActive.textContent = meta
+          ? `진행 중: ${h.luckBet.amount}코인 (기준 체력 ${meta.startHp} 이상 유지 시 2배, ${meta.targetZone}구역(${(meta.targetZone - 1) * 20}처치) 정산)`
+          : `진행 중: ${h.luckBet.amount}코인 (배팅 정보 누락 · 다음 확인 시 무효 환불)`;
+      } else {
+        luckBetForm.style.display = 'flex';
+        luckBetActive.style.display = 'none';
+      }
+    }
+
+    btnLuckOpen.addEventListener('click', () => {
+      if (!gameState || !gameState._session || gameState._session.mode !== 'luck') return;
+      luckResultMsg.textContent = '';
+      renderLuckModal();
+      modalLuck.classList.add('show');
+    });
+    if (btnLuckClose) btnLuckClose.addEventListener('click', () => modalLuck.classList.remove('show'));
+
+    if (btnDraw) btnDraw.addEventListener('click', () => {
+      const sess = gameState && gameState._session;
+      if (!sess || typeof RuleCore.drawLuckGacha !== 'function') return;
+      const res = RuleCore.drawLuckGacha(sess);
+      if (!res.ok) {
+        luckResultMsg.style.color = '#ff9c9c';
+        luckResultMsg.textContent = res.reason === 'insufficient_coins' ? `코인이 부족해요 (필요: ${res.cost}, 보유: ${res.coins})` : '뽑기를 할 수 없어요.';
+        return;
+      }
+      luckResultMsg.style.color = '#ffe27a';
+      luckResultMsg.textContent = `🎲 [${gradeLabel(res.grade)}] ${res.item.name} 획득!${res.pityTriggered ? ' (천장 발동!)' : ''}`;
+      syncAfterLuckAction();
+    });
+
+    [['common', btnSynthC], ['rare', btnSynthR], ['legendary', btnSynthL]].forEach(([grade, btn]) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const sess = gameState && gameState._session;
+        if (!sess || typeof RuleCore.synthesizeLuckItems !== 'function') return;
+        const res = RuleCore.synthesizeLuckItems(sess, grade);
+        if (!res.ok) {
+          luckResultMsg.style.color = '#ff9c9c';
+          luckResultMsg.textContent = '같은 등급 3개가 필요해요.';
+          return;
+        }
+        luckResultMsg.style.color = '#9ce6ff';
+        luckResultMsg.textContent = `✨ 합성 성공! [${gradeLabel(res.toGrade)}] ${res.item.name} 획득!`;
+        syncAfterLuckAction();
+      });
+    });
+
+    function runEnhance(allIn) {
+      const sess = gameState && gameState._session;
+      if (!sess || typeof RuleCore.gambleLuckEnhance !== 'function') return;
+      const targets = getEnhanceTargets(sess);
+      const picked = targets.find(t => t.id === selEnhTarget.value);
+      if (!picked) {
+        luckResultMsg.style.color = '#ff9c9c';
+        luckResultMsg.textContent = '강화할 대상을 먼저 선택해 주세요.';
+        return;
+      }
+      const res = RuleCore.gambleLuckEnhance(sess, picked.item, { allIn });
+      if (!res.ok) {
+        luckResultMsg.style.color = '#ff9c9c';
+        luckResultMsg.textContent = (res.reason === 'insufficient_coins' || res.reason === 'insufficient_coins_for_allin') ? '코인이 부족해요.' : '강화를 할 수 없어요.';
+        return;
+      }
+      if (res.outcome === 'success') {
+        luckResultMsg.style.color = '#55d777';
+        luckResultMsg.textContent = allIn
+          ? `🔥 올인 성공! (${res.prevLevel} → ${res.newLevel})`
+          : `⚡ 강화 성공! (${res.prevLevel} → ${res.newLevel})`;
+      } else if (res.outcome === 'keep') {
+        luckResultMsg.style.color = '#9ce6ff';
+        luckResultMsg.textContent = `➖ 강화 유지 (${res.newLevel})`;
+      } else {
+        luckResultMsg.style.color = '#ff9c9c';
+        luckResultMsg.textContent = allIn
+          ? `💥 올인 실패… 코인 전액 손실 · 등급 하락 (${res.prevLevel} → ${res.newLevel})`
+          : `💔 강화 하락 (${res.prevLevel} → ${res.newLevel})`;
+      }
+      syncAfterLuckAction();
+    }
+    if (btnEnhNormal) btnEnhNormal.addEventListener('click', () => runEnhance(false));
+    if (btnEnhAllin) btnEnhAllin.addEventListener('click', () => runEnhance(true));
+
+    if (btnLuckBet) btnLuckBet.addEventListener('click', () => {
+      const sess = gameState && gameState._session;
+      if (!sess || typeof RuleCore.placeLuckBet !== 'function') return;
+      const amt = Number(luckBetAmount.value);
+      const res = RuleCore.placeLuckBet(sess, amt);
+      if (!res.ok) {
+        luckResultMsg.style.color = '#ff9c9c';
+        luckResultMsg.textContent = res.reason === 'insufficient_coins' ? `코인이 부족해요 (보유: ${res.coins})` : '배팅 금액을 확인해 주세요 (1코인 이상).';
+        return;
+      }
+      const startHp = sess.hero.life || 0;
+      const betStartKills = Math.max(0, Math.floor(Number((gameState && gameState.kills != null) ? gameState.kills : (sess.kills || 0)) || 0));
+      const targetZone = Math.floor(betStartKills / 20) + 3;
+      sess.hero.luckBet.startHp = startHp;
+      sess.hero.luckBet.betStartKills = betStartKills;
+      sess.hero.luckBet.targetZone = targetZone;
+      saveLuckBetMeta(sess.seed, { amount: sess.hero.luckBet.amount, startHp, betStartKills, targetZone });
+      luckResultMsg.style.color = '#55d777';
+      luckResultMsg.textContent = `🎯 ${res.amount}코인 배팅 완료! (기준 체력 ${startHp} · ${(targetZone - 1) * 20}처치 정산)`;
+      syncAfterLuckAction();
+    });
+  })();
 
   // 초기 시작
   updateDifficultyButtonsUI();

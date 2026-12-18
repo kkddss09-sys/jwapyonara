@@ -160,6 +160,71 @@
   const DIFFICULTY_NAMES = ['쉬움', '보통', '어려움', '지옥', '악몽', '재앙', '종말'];
   const DIFFICULTY_MULT = { 4: 2, 5: 2.5, 6: 3 };
 
+  // 운빨 모드(luck) 전용 상수 표 — 모든 확률/비용은 이 표에서 관리한다
+  const LUCK_TABLE = {
+    luckOddsPerPoint: 1,
+    gacha: {
+      cost: 10,
+      pityThreshold: 35,
+      rates: { common: 78, rare: 20, legendary: 2 },
+      pool: {
+        common: [
+          { id: 'luck_sword_c', itemType: 'gear', name: '낡은 행운검', power: 1 },
+          { id: 'luck_charm_c', itemType: 'skill', name: '동전 부적', power: 1 }
+        ],
+        rare: [
+          { id: 'luck_sword_r', itemType: 'gear', name: '은빛 행운검', power: 3 },
+          { id: 'luck_charm_r', itemType: 'skill', name: '네잎 부적', power: 3 }
+        ],
+        legendary: [
+          { id: 'luck_sword_l', itemType: 'gear', name: '황금 행운검', power: 7 },
+          { id: 'luck_charm_l', itemType: 'skill', name: '행운의 반지', power: 7 }
+        ]
+      }
+    },
+    synth: {
+      requiredCount: 3,
+      gradeOrder: ['common', 'rare', 'legendary', 'mythic']
+    },
+    enhance: {
+      cost: 15,
+      maxGrade: 10,
+      normal: { success: 50, keep: 30, fail: 20 },
+      allIn: { success: 42, fail: 58, successStep: 2, failStep: 1 }
+    },
+    bet: {
+      minAmount: 1,
+      winRate: 50,
+      multiplier: 2
+    },
+    cards: [
+      { id: 'clover', name: '네잎클로버', desc: '운 +3', luckDelta: 3, coinDelta: 0 },
+      { id: 'broken_mirror', name: '깨진 거울', desc: '운 -3, 코인 +30', luckDelta: -3, coinDelta: 30 },
+      { id: 'golden_dice', name: '황금 주사위', desc: '운 +5, 코인 -10', luckDelta: 5, coinDelta: -10 }
+    ],
+    storageKey: 'goblin_raid_luck_save',
+    rankingId: 'goblin-raid-luck',
+    achievements: [
+      { id: 'luck_10', name: '행운의 시작', desc: '운 수치 +10 이상 달성' },
+      { id: 'luck_legendary', name: '전설의 손길', desc: '운빨 뽑기 전설 등급 획득' },
+      { id: 'luck_allin_win', name: '인생 한방', desc: '올인 강화 도박 성공' }
+    ]
+  };
+
+  function hashSeedForLuck(seedInput) {
+    const str = `${seedInput != null ? String(seedInput) : '123456789'}::luck_v1`;
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h === 0 ? 123456789 : h;
+  }
+
+  function createLuckRNG(seedInput = 123456789) {
+    return createRNG(hashSeedForLuck(seedInput));
+  }
+
   function getDifficultyName(difficulty) {
     let d = difficulty;
     if (typeof d === 'string') {
@@ -601,10 +666,15 @@
 
   function makeSession(options = {}) {
     const rng = options.rng || (options.seed != null ? createRNG(options.seed) : null);
-    const difficulty = (typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 6)
-      ? options.difficulty
-      : 1; // 기본 난이도 보통(1) [추가 29.1, 29.2]
-    const mode = options.mode || 'normal'; // normal, turn100, score
+    const mode = options.mode || 'normal'; // normal, turn100, score, luck
+    const difficulty = (mode === 'luck')
+      ? 1 // 운빨 모드는 보통 곡선(난이도 1) 고정
+      : ((typeof options.difficulty === 'number' && Number.isInteger(options.difficulty) && options.difficulty >= 0 && options.difficulty <= 6)
+        ? options.difficulty
+        : 1); // 기본 난이도 보통(1) [추가 29.1, 29.2]
+    const luckRng = (mode === 'luck')
+      ? (options.luckRng || createLuckRNG(options.seed != null ? options.seed : 123456789))
+      : null;
     const phase = 'input'; // input, settle, choice, end
     const classKey = options.classKey != null ? options.classKey : 0;
     const classDef = CLASS_DEFINITIONS[classKey] || CLASS_DEFINITIONS[0];
@@ -713,7 +783,15 @@
       perks,
       flaws,
       activeNow: {},
-      activeNext: {}
+      activeNext: {},
+      ...(mode === 'luck' ? {
+        luck: (options.luck != null && Number.isFinite(Number(options.luck))) ? Number(options.luck) : 0,
+        pityCount: (options.pityCount != null && Number.isFinite(Number(options.pityCount))) ? Math.max(0, Math.floor(Number(options.pityCount))) : 0,
+        luckInventory: Array.isArray(options.luckInventory) ? [...options.luckInventory] : [],
+        luckBet: null,
+        luckStats: { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 },
+        _appliedLuck: 0
+      } : {})
     };
 
     // 장비 5부위 초기 생성 [B, L2, 교정 20.5]
@@ -817,7 +895,8 @@
       randomState: (options.randomState != null && typeof options.randomState !== 'function') ? options.randomState : null,
       events: [],
       provisional: [...PROVISIONAL_ITEMS],
-      rng
+      rng,
+      ...(mode === 'luck' ? { luckRng } : {})
     };
 
     // [교정 20.5] 기본 시작 체력 40 + 첫 장신구 10 = 50, 기본 방패 0 + 첫 세 부위 1/2/1 = 4(결함 6이면 3)를 재합산으로 얻는다.
@@ -2472,8 +2551,8 @@
     const completedXp = (session && session.totals && session.totals.xp) || (session && session.hero && session.hero.completedXp) || 0;
     const mode = (session && session.mode) || 'normal';
     const difficulty = (session && session.difficulty != null) ? session.difficulty : 1;
-    // [교정 19.4] 별도 점수모드는 선택한 난이도 값과 무관하게 난이도 1 곡선을 사용한다.
-    const effectiveDiff = (mode === 'score') ? 1 : difficulty;
+    // [교정 19.4] 별도 점수모드·운빨모드는 선택한 난이도 값과 무관하게 난이도 1 곡선을 사용한다.
+    const effectiveDiff = (mode === 'score' || mode === 'luck') ? 1 : difficulty;
     const rng = session ? session.rng : null;
 
     // [H1, H5] L: 현재XP+완료XP를 100으로 나눈 정수. 100턴 모드는 XP총합을 먼저 4로 나누고 100으로 나눈 정수
@@ -2776,7 +2855,7 @@
     const completedXp = (session && session.totals && session.totals.xp) || (session && session.hero && session.hero.completedXp) || 0;
     const mode = (session && session.mode) || 'normal';
     const difficulty = (session && session.difficulty != null) ? session.difficulty : 1;
-    const effectiveDiff = (mode === 'score') ? 1 : difficulty;
+    const effectiveDiff = (mode === 'score' || mode === 'luck') ? 1 : difficulty;
     const flaws = (session && session.hero && session.hero.flaws) || [];
     const perks = (session && session.hero && session.hero.perks) || [];
     const preserveTimer = Boolean(forcePromote || (options && options.preserveTimer));
@@ -4675,6 +4754,13 @@
       });
     }
 
+    if (mode === 'luck' && session && session.luckRng) {
+      const luckCard = rollLuckCard(session.luckRng);
+      if (luckCard) {
+        cards.push(luckCard);
+      }
+    }
+
     return {
       type: 'levelup',
       rank: hero.rank || 1,
@@ -4916,12 +5002,17 @@
     hero.extraRates = { ...gearExtra };
 
     // 보너스 확률 (복합능력 8·9·18·19 연결 보너스 5%p 합산, 상한 100)
+    const luckVal = (session && session.mode === 'luck' && typeof hero.luck === 'number' && Number.isFinite(hero.luck)) ? hero.luck : 0;
+    const luckDelta = luckVal * LUCK_TABLE.luckOddsPerPoint;
     hero.bonusOdds = {
-      xp: Math.min(100, Math.max(0, 20 + (perm.xpOdds || 0) + totalBoosts[8] * 5)),
-      coins: Math.min(100, Math.max(0, (perks.includes(7) ? 30 : 20) + (perm.coinsOdds || 0) + totalBoosts[9] * 5)),
-      potion: Math.min(100, Math.max(0, 20 + (perm.potionOdds || 0) + totalBoosts[19] * 5)),
-      shield: Math.min(100, Math.max(0, (flaws.includes(4) ? 10 : 20) + (perm.shieldOdds || 0) + totalBoosts[18] * 5))
+      xp: Math.min(100, Math.max(0, 20 + (perm.xpOdds || 0) + totalBoosts[8] * 5 + luckDelta)),
+      coins: Math.min(100, Math.max(0, (perks.includes(7) ? 30 : 20) + (perm.coinsOdds || 0) + totalBoosts[9] * 5 + luckDelta)),
+      potion: Math.min(100, Math.max(0, 20 + (perm.potionOdds || 0) + totalBoosts[19] * 5 + luckDelta)),
+      shield: Math.min(100, Math.max(0, (flaws.includes(4) ? 10 : 20) + (perm.shieldOdds || 0) + totalBoosts[18] * 5 + luckDelta))
     };
+    if (session && session.mode === 'luck') {
+      hero._appliedLuck = luckVal;
+    }
 
     // 4) 최대HP 및 현재HP 보정 (기본 시작 HP 40 + 첫 장신구 10 = 50)
     const oldLifeCap = hero.lifeCap != null ? hero.lifeCap : (mode === 'score' ? 100 : 40);
@@ -5234,6 +5325,13 @@
         gear: newGear,
         name: `장비 ${GEAR_SLOT_NAMES[slot] || slot}`
       });
+    }
+
+    if (session && session.mode === 'luck' && session.luckRng) {
+      const luckCard = rollLuckCard(session.luckRng);
+      if (luckCard) {
+        cards.push(luckCard);
+      }
     }
 
     return {
@@ -5654,6 +5752,13 @@
     // [교정 30.2] 퍽 2가 있고 수집 순번이 9를 넘은 뒤 확률을 100으로 올려도 보너스 난수 1~100을 한 번 더 뽑고 추가 토큰을 준다
     if (seq >= 10 && perks.includes(2)) {
       odds = 100;
+    } else if (session.mode === 'luck') {
+      const currentLuck = (typeof hero.luck === 'number' && Number.isFinite(hero.luck)) ? hero.luck : 0;
+      const appliedLuck = (typeof hero._appliedLuck === 'number' && Number.isFinite(hero._appliedLuck)) ? hero._appliedLuck : 0;
+      const unappliedDelta = (currentLuck - appliedLuck) * LUCK_TABLE.luckOddsPerPoint;
+      if (unappliedDelta !== 0) {
+        odds = Math.min(100, Math.max(0, odds + unappliedDelta));
+      }
     }
 
     let tag = preferredTag;
@@ -8299,6 +8404,15 @@
       randomState: randomState,
       provisional: session.provisional
     };
+    if (session.mode === 'luck') {
+      obj.luckSave = serializeLuckSave(session);
+      if (session.luckRng && typeof session.luckRng.getState === 'function') {
+        const lState = session.luckRng.getState();
+        if (lState != null && typeof lState !== 'function') {
+          obj.luckRandomState = lState;
+        }
+      }
+    }
     return JSON.stringify(obj);
   }
 
@@ -8494,6 +8608,24 @@
       provisional: Array.isArray(obj.provisional) ? [...obj.provisional] : [...PROVISIONAL_ITEMS],
       rng
     };
+
+    if (session.mode === 'luck') {
+      const luckData = deserializeLuckSave(obj.luckSave);
+      hero.luck = luckData.luck;
+      hero.pityCount = luckData.pityCount;
+      hero.luckInventory = luckData.luckInventory;
+      hero.luckStats = luckData.luckStats;
+      hero.luckBet = luckData.luckBet;
+
+      let luckRng = (options && options.luckRng) ? options.luckRng : null;
+      if (!luckRng) {
+        luckRng = createLuckRNG(obj.seed != null ? obj.seed : 123456789);
+        if (typeof obj.luckRandomState === 'number' && Number.isFinite(obj.luckRandomState) && typeof luckRng.setState === 'function') {
+          luckRng.setState(obj.luckRandomState);
+        }
+      }
+      session.luckRng = luckRng;
+    }
 
     return session;
   }
@@ -9457,6 +9589,22 @@
       if (session.mode === 'turn100' && (session.isCompleted || session.completed)) {
         recordAchievementProgress(prof, 76, 100, session);
       }
+
+      // 운빨 모드 전용 업적 (기존 업적 목록·조건과 완전히 분리)
+      if (session.mode === 'luck') {
+        if (!prof.luckAchievements || typeof prof.luckAchievements !== 'object') {
+          prof.luckAchievements = {};
+        }
+        if ((hero.luck || 0) >= 10) {
+          prof.luckAchievements.luck_10 = true;
+        }
+        if (hero.luckStats && hero.luckStats.legendaries > 0) {
+          prof.luckAchievements.luck_legendary = true;
+        }
+        if (hero.luckStats && hero.luckStats.allInWins > 0) {
+          prof.luckAchievements.luck_allin_win = true;
+        }
+      }
     }
 
     // 프로필 직업 성장 검사 (1~9, 10~18, 19~27, 28)
@@ -9549,52 +9697,57 @@
         normal_5: [],
         normal_6: [],
         '100turns': [],
-        separate_score: []
+        separate_score: [],
+        luck: []
       };
     }
 
     let catKey = categoryOrDifficulty;
-    if (catKey == null) {
-      if (record && record.category != null) {
-        catKey = record.category;
-      } else if (record && record.difficulty != null) {
-        catKey = record.difficulty;
-      } else {
-        catKey = 1;
-      }
-    }
-
-    if (typeof catKey === 'number') {
-      const d = Math.max(0, Math.min(6, Math.floor(catKey)));
-      catKey = `normal_${d}`;
+    if (record && record.mode === 'luck') {
+      catKey = 'luck';
     } else {
-      const str = String(catKey);
-      if (str === 'turn100' || str === '100turns') {
-        catKey = '100turns';
-      } else if (str === 'score' || str === 'separate_score') {
-        catKey = 'separate_score';
-      } else if (str.startsWith('normal_')) {
-        catKey = str;
-      } else if (str === 'easy' || str === '쉬움') {
-        catKey = 'normal_0';
-      } else if (str === 'normal' || str === '보통') {
-        catKey = 'normal_1';
-      } else if (str === 'hard' || str === '어려움') {
-        catKey = 'normal_2';
-      } else if (str === 'hell' || str === 'nightmare' || str === '지옥') {
-        catKey = 'normal_3';
-      } else if (str === '악몽') {
-        catKey = 'normal_4';
-      } else if (str === '재앙') {
-        catKey = 'normal_5';
-      } else if (str === '종말') {
-        catKey = 'normal_6';
-      } else {
-        const parsed = parseInt(str, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 6) {
-          catKey = `normal_${parsed}`;
+      if (catKey == null) {
+        if (record && record.category != null) {
+          catKey = record.category;
+        } else if (record && record.difficulty != null) {
+          catKey = record.difficulty;
         } else {
+          catKey = 1;
+        }
+      }
+
+      if (typeof catKey === 'number') {
+        const d = Math.max(0, Math.min(6, Math.floor(catKey)));
+        catKey = `normal_${d}`;
+      } else {
+        const str = String(catKey);
+        if (str === 'turn100' || str === '100turns') {
+          catKey = '100turns';
+        } else if (str === 'score' || str === 'separate_score') {
+          catKey = 'separate_score';
+        } else if (str.startsWith('normal_')) {
+          catKey = str;
+        } else if (str === 'easy' || str === '쉬움') {
+          catKey = 'normal_0';
+        } else if (str === 'normal' || str === '보통') {
           catKey = 'normal_1';
+        } else if (str === 'hard' || str === '어려움') {
+          catKey = 'normal_2';
+        } else if (str === 'hell' || str === 'nightmare' || str === '지옥') {
+          catKey = 'normal_3';
+        } else if (str === '악몽') {
+          catKey = 'normal_4';
+        } else if (str === '재앙') {
+          catKey = 'normal_5';
+        } else if (str === '종말') {
+          catKey = 'normal_6';
+        } else {
+          const parsed = parseInt(str, 10);
+          if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 6) {
+            catKey = `normal_${parsed}`;
+          } else {
+            catKey = 'normal_1';
+          }
         }
       }
     }
@@ -9853,6 +10006,387 @@
   }
 
   // ==========================================
+  // [Z] 운빨 모드(luck) 전용 부품 L1~L7
+  // ==========================================
+
+  /**
+   * L1: 운 수치 조정 및 보너스 확률 재계산
+   */
+  function adjustHeroLuck(session, delta) {
+    if (!session || session.mode !== 'luck' || !session.hero) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    const d = Number(delta);
+    if (!Number.isFinite(d)) {
+      return { ok: false, reason: 'invalid_delta' };
+    }
+    session.hero.luck = (typeof session.hero.luck === 'number' ? session.hero.luck : 0) + d;
+    recalculateHeroStats(session);
+    return {
+      ok: true,
+      luck: session.hero.luck,
+      bonusOdds: { ...session.hero.bonusOdds }
+    };
+  }
+
+  /**
+   * L2: 뽑기 (코인을 소비하고 session.luckRng만 사용, 천장 포함)
+   */
+  function drawLuckGacha(session, options = {}) {
+    if (!session || session.mode !== 'luck' || !session.hero || !session.luckRng) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    const hero = session.hero;
+    const cost = (options.cost != null) ? Math.max(0, Math.floor(options.cost)) : LUCK_TABLE.gacha.cost;
+    const coins = hero.coins || 0;
+    if (coins < cost) {
+      return { ok: false, reason: 'insufficient_coins', coins, cost };
+    }
+
+    hero.coins = coins - cost;
+    const pityThreshold = LUCK_TABLE.gacha.pityThreshold;
+    const prevPity = hero.pityCount || 0;
+    let grade = 'common';
+    let pityTriggered = false;
+
+    if (prevPity + 1 >= pityThreshold) {
+      grade = 'legendary';
+      pityTriggered = true;
+    } else {
+      const roll = drawInt(session.luckRng, 1, 100, 'luckGachaGrade');
+      const r = LUCK_TABLE.gacha.rates;
+      if (roll <= r.legendary) {
+        grade = 'legendary';
+      } else if (roll <= r.legendary + r.rare) {
+        grade = 'rare';
+      } else {
+        grade = 'common';
+      }
+    }
+
+    if (grade === 'legendary') {
+      hero.pityCount = 0;
+    } else {
+      hero.pityCount = prevPity + 1;
+    }
+
+    const pool = LUCK_TABLE.gacha.pool[grade] || LUCK_TABLE.gacha.pool.common;
+    const pickIdx = drawInt(session.luckRng, 0, pool.length - 1, 'luckGachaItem');
+    const template = pool[pickIdx];
+    const item = {
+      ...template,
+      grade,
+      ...(template.itemType === 'skill' ? { skillGrade: 1 } : { enhanceLevel: 0 })
+    };
+
+    if (!Array.isArray(hero.luckInventory)) hero.luckInventory = [];
+    hero.luckInventory.push(item);
+
+    if (!hero.luckStats) hero.luckStats = { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 };
+    hero.luckStats.draws += 1;
+    if (grade === 'legendary') hero.luckStats.legendaries += 1;
+
+    return {
+      ok: true,
+      grade,
+      item,
+      pityCount: hero.pityCount,
+      pityTriggered,
+      coins: hero.coins
+    };
+  }
+
+  /**
+   * L3: 합성 (같은 등급 3개 -> 상위 등급 1개)
+   */
+  function synthesizeLuckItems(session, targetGrade) {
+    if (!session || session.mode !== 'luck' || !session.hero) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    const hero = session.hero;
+    const inv = Array.isArray(hero.luckInventory) ? hero.luckInventory : [];
+    const req = LUCK_TABLE.synth.requiredCount;
+    const order = LUCK_TABLE.synth.gradeOrder;
+    const gradeIdx = order.indexOf(targetGrade);
+    if (gradeIdx === -1 || gradeIdx >= order.length - 1) {
+      return { ok: false, reason: 'invalid_or_max_grade' };
+    }
+
+    const matchingIndices = [];
+    for (let i = 0; i < inv.length; i++) {
+      if (inv[i] && inv[i].grade === targetGrade) {
+        matchingIndices.push(i);
+        if (matchingIndices.length === req) break;
+      }
+    }
+    if (matchingIndices.length < req) {
+      return { ok: false, reason: 'insufficient_items', found: matchingIndices.length, required: req };
+    }
+
+    for (let i = matchingIndices.length - 1; i >= 0; i--) {
+      inv.splice(matchingIndices[i], 1);
+    }
+
+    const nextGrade = order[gradeIdx + 1];
+    const nextPool = LUCK_TABLE.gacha.pool[nextGrade] || LUCK_TABLE.gacha.pool.legendary;
+    const baseItem = nextPool[0];
+    const newItem = {
+      ...baseItem,
+      grade: nextGrade,
+      name: nextGrade === 'mythic' ? `신화 ${baseItem.name}` : baseItem.name,
+      power: nextGrade === 'mythic' ? baseItem.power * 2 : baseItem.power,
+      enhanceLevel: 0
+    };
+    inv.push(newItem);
+
+    if (!hero.luckStats) hero.luckStats = { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 };
+    hero.luckStats.synths += 1;
+
+    return {
+      ok: true,
+      fromGrade: targetGrade,
+      toGrade: nextGrade,
+      item: newItem,
+      inventoryCount: inv.length
+    };
+  }
+
+  /**
+   * L4: 강화 도박 (일반: 성공/유지/하락, 올인: 성공 시 +2단계 / 실패 시 코인 전액 손실 + 등급 1단계 하락)
+   * - 대상이 스킬(itemType === 'skill' 또는 기존 스킬 객체 actionKey != null && typeof grade === 'number')이면:
+   *   스킬 등급(기존 스킬은 grade, 운빨 스킬은 skillGrade)을 변경하며 최소 1 이하로 내려가지 않는다.
+   * - 대상이 장비이면:
+   *   강화 단계(enhanceLevel)를 변경하며 최소 0 이하로 내려가지 않는다.
+   */
+  function gambleLuckEnhance(session, targetItem, options = {}) {
+    if (!session || session.mode !== 'luck' || !session.hero || !session.luckRng) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    if (!targetItem || typeof targetItem !== 'object') {
+      return { ok: false, reason: 'invalid_target' };
+    }
+    const hero = session.hero;
+    const allIn = Boolean(options.allIn);
+    const maxGrade = LUCK_TABLE.enhance.maxGrade;
+    const isSkill = (targetItem.itemType === 'skill') || (targetItem.actionKey != null && typeof targetItem.grade === 'number');
+    const levelField = isSkill
+      ? (typeof targetItem.grade === 'number' ? 'grade' : 'skillGrade')
+      : 'enhanceLevel';
+    const minLevel = isSkill ? 1 : 0;
+    const prevLevel = Math.max(minLevel, Math.floor(targetItem[levelField] != null ? targetItem[levelField] : minLevel));
+
+    if (!hero.luckStats) hero.luckStats = { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 };
+
+    if (allIn) {
+      if ((hero.coins || 0) <= 0) {
+        return { ok: false, reason: 'insufficient_coins_for_allin', coins: hero.coins || 0 };
+      }
+      hero.luckStats.gambles += 1;
+      const roll = drawInt(session.luckRng, 1, 100, 'luckEnhanceAllIn');
+      if (roll <= LUCK_TABLE.enhance.allIn.success) {
+        targetItem[levelField] = Math.min(maxGrade, prevLevel + LUCK_TABLE.enhance.allIn.successStep);
+        hero.luckStats.allInWins += 1;
+        return {
+          ok: true,
+          allIn: true,
+          outcome: 'success',
+          targetKind: isSkill ? 'skill' : 'gear',
+          field: levelField,
+          prevLevel,
+          newLevel: targetItem[levelField],
+          coins: hero.coins
+        };
+      } else {
+        hero.coins = 0;
+        targetItem[levelField] = Math.max(minLevel, prevLevel - LUCK_TABLE.enhance.allIn.failStep);
+        return {
+          ok: true,
+          allIn: true,
+          outcome: 'fail',
+          targetKind: isSkill ? 'skill' : 'gear',
+          field: levelField,
+          prevLevel,
+          newLevel: targetItem[levelField],
+          coins: 0
+        };
+      }
+    }
+
+    const cost = (options.cost != null) ? Math.max(0, Math.floor(options.cost)) : LUCK_TABLE.enhance.cost;
+    if ((hero.coins || 0) < cost) {
+      return { ok: false, reason: 'insufficient_coins', coins: hero.coins || 0, cost };
+    }
+    hero.coins -= cost;
+    hero.luckStats.gambles += 1;
+
+    const roll = drawInt(session.luckRng, 1, 100, 'luckEnhanceNormal');
+    const rates = LUCK_TABLE.enhance.normal;
+    let outcome = 'keep';
+    if (roll <= rates.success) {
+      outcome = 'success';
+      targetItem[levelField] = Math.min(maxGrade, prevLevel + 1);
+    } else if (roll <= rates.success + rates.keep) {
+      outcome = 'keep';
+    } else {
+      outcome = 'fail';
+      targetItem[levelField] = Math.max(minLevel, prevLevel - 1);
+    }
+
+    return {
+      ok: true,
+      allIn: false,
+      outcome,
+      targetKind: isSkill ? 'skill' : 'gear',
+      field: levelField,
+      prevLevel,
+      newLevel: targetItem[levelField],
+      coins: hero.coins
+    };
+  }
+
+  /**
+   * L5: 구역 보상 배팅 (걸기 & 정산)
+   */
+  function placeLuckBet(session, amount) {
+    if (!session || session.mode !== 'luck' || !session.hero) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    const hero = session.hero;
+    if (hero.luckBet && hero.luckBet.active) {
+      return { ok: false, reason: 'bet_already_active' };
+    }
+    const amt = Math.floor(Number(amount));
+    if (!Number.isFinite(amt) || amt < LUCK_TABLE.bet.minAmount) {
+      return { ok: false, reason: 'invalid_amount' };
+    }
+    if ((hero.coins || 0) < amt) {
+      return { ok: false, reason: 'insufficient_coins', coins: hero.coins || 0 };
+    }
+    hero.coins -= amt;
+    hero.luckBet = { active: true, amount: amt };
+    return { ok: true, amount: amt, coins: hero.coins };
+  }
+
+  function settleLuckBet(session, explicitWon = null) {
+    if (!session || session.mode !== 'luck' || !session.hero) {
+      return { ok: false, reason: 'not_luck_mode' };
+    }
+    const hero = session.hero;
+    if (!hero.luckBet || !hero.luckBet.active) {
+      return { ok: false, reason: 'no_active_bet' };
+    }
+    const amt = hero.luckBet.amount;
+    hero.luckBet = null;
+
+    let won;
+    if (typeof explicitWon === 'boolean') {
+      won = explicitWon;
+    } else {
+      if (!session.luckRng) return { ok: false, reason: 'no_luck_rng' };
+      const roll = drawInt(session.luckRng, 1, 100, 'luckBetSettle');
+      won = roll <= LUCK_TABLE.bet.winRate;
+    }
+
+    if (!hero.luckStats) hero.luckStats = { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 };
+    let payout = 0;
+    if (won) {
+      payout = amt * LUCK_TABLE.bet.multiplier;
+      hero.coins = (hero.coins || 0) + payout;
+      hero.luckStats.betsWon += 1;
+    } else {
+      hero.luckStats.betsLost += 1;
+    }
+
+    return {
+      ok: true,
+      won,
+      betAmount: amt,
+      payout,
+      coins: hero.coins
+    };
+  }
+
+  /**
+   * L6: 운 카드 추첨 및 적용 (luck 모드 전용, session.luckRng만 사용)
+   */
+  function rollLuckCard(luckRng) {
+    if (!luckRng) return null;
+    const cards = LUCK_TABLE.cards;
+    const idx = drawInt(luckRng, 0, cards.length - 1, 'luckCardPick');
+    const c = cards[idx];
+    return {
+      type: 'luck_card',
+      cardId: c.id,
+      name: c.name,
+      desc: c.desc,
+      luckDelta: c.luckDelta,
+      coinDelta: c.coinDelta
+    };
+  }
+
+  function applyLuckCard(session, card) {
+    if (!session || session.mode !== 'luck' || !session.hero || !card) {
+      return { ok: false, reason: 'not_luck_mode_or_invalid_card' };
+    }
+    const hero = session.hero;
+    if (card.coinDelta) {
+      hero.coins = Math.max(0, (hero.coins || 0) + card.coinDelta);
+    }
+    if (card.luckDelta) {
+      adjustHeroLuck(session, card.luckDelta);
+    }
+    return {
+      ok: true,
+      luck: hero.luck,
+      coins: hero.coins,
+      bonusOdds: { ...hero.bonusOdds }
+    };
+  }
+
+  /**
+   * L7: 운빨 전용 저장 직렬화/역직렬화 (깨진 JSON·옛 저장 안전 복원)
+   */
+  function serializeLuckSave(session) {
+    const hero = (session && session.hero) ? session.hero : {};
+    return JSON.stringify({
+      luck: (typeof hero.luck === 'number' && Number.isFinite(hero.luck)) ? hero.luck : 0,
+      pityCount: (typeof hero.pityCount === 'number' && Number.isFinite(hero.pityCount)) ? Math.max(0, Math.floor(hero.pityCount)) : 0,
+      luckInventory: Array.isArray(hero.luckInventory) ? hero.luckInventory : [],
+      luckStats: (hero.luckStats && typeof hero.luckStats === 'object') ? hero.luckStats : { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 },
+      luckBet: (hero.luckBet && typeof hero.luckBet === 'object' && hero.luckBet.active) ? { active: true, amount: hero.luckBet.amount } : null
+    });
+  }
+
+  function deserializeLuckSave(rawJsonOrObj) {
+    const defaults = {
+      luck: 0,
+      pityCount: 0,
+      luckInventory: [],
+      luckStats: { draws: 0, legendaries: 0, synths: 0, gambles: 0, allInWins: 0, betsWon: 0, betsLost: 0 },
+      luckBet: null
+    };
+    try {
+      let parsed = rawJsonOrObj;
+      if (typeof rawJsonOrObj === 'string') {
+        if (!rawJsonOrObj.trim()) return defaults;
+        parsed = JSON.parse(rawJsonOrObj);
+      }
+      if (!parsed || typeof parsed !== 'object') return defaults;
+      return {
+        luck: (typeof parsed.luck === 'number' && Number.isFinite(parsed.luck)) ? parsed.luck : 0,
+        pityCount: (typeof parsed.pityCount === 'number' && Number.isFinite(parsed.pityCount)) ? Math.max(0, Math.floor(parsed.pityCount)) : 0,
+        luckInventory: Array.isArray(parsed.luckInventory) ? [...parsed.luckInventory] : [],
+        luckStats: (parsed.luckStats && typeof parsed.luckStats === 'object') ? { ...defaults.luckStats, ...parsed.luckStats } : defaults.luckStats,
+        luckBet: (parsed.luckBet && typeof parsed.luckBet === 'object' && parsed.luckBet.active && Number.isFinite(Number(parsed.luckBet.amount)))
+          ? { active: true, amount: Math.floor(Number(parsed.luckBet.amount)) }
+          : null
+      };
+    } catch (_e) {
+      return defaults;
+    }
+  }
+
+  // ==========================================
   // 공개 모듈 인터페이스
   // ==========================================
   return {
@@ -10025,6 +10559,19 @@
     calculateScoreModePointsFromN,
     calculateScoreModePoints: calculateScoreModePointsFromN,
     // 조각 48 업적 발생 조건 관련 노출 [교정 F.1 ~ F.5]
-    checkSpecialCountAchievement41
+    checkSpecialCountAchievement41,
+    // 운빨 모드(luck) 전용 노출 L1~L7
+    LUCK_TABLE,
+    createLuckRNG,
+    adjustHeroLuck,
+    drawLuckGacha,
+    synthesizeLuckItems,
+    gambleLuckEnhance,
+    placeLuckBet,
+    settleLuckBet,
+    rollLuckCard,
+    applyLuckCard,
+    serializeLuckSave,
+    deserializeLuckSave
   };
 }));

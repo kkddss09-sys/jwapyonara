@@ -941,6 +941,7 @@
       turn: session.tick || 0,
       kills: session.killTotal || 0,   // 지금까지 처치한 적 전체 수(2026-11-17: 예전에는 턴마다 비워지는 임시 장부 killLedger를 보여 줘서 거의 0이었다)
       score: currentScore,
+      mode: session.mode || 'normal',
       difficulty,
       difficultyName: getDifficultyName(difficulty),
       isGameOver: session.phase === 'end' || (hero.life != null && hero.life <= 0),
@@ -1498,7 +1499,7 @@
       id: idx,
       type: c.type,
       name: (c.actionKey != null && getSkillInfo(c.actionKey)) ? getSkillInfo(c.actionKey).name : (c.name || (c.type === 'stat' ? `스탯 ${c.statId}` : `스킬 ${c.actionKey}`)),
-      icon: (c.actionKey != null && getSkillInfo(c.actionKey)) ? getSkillInfo(c.actionKey).icon : undefined,
+      icon: (c.actionKey != null && getSkillInfo(c.actionKey)) ? getSkillInfo(c.actionKey).icon : (c.type === 'luck_card' ? '🍀' : undefined),
       actionKey: c.actionKey,
       statId: c.statId,
       blocked: levelupSlotsBlocked(session, choice, idx),
@@ -1583,12 +1584,12 @@
     return choice.cards.map((c, idx) => ({
       id: idx,
       type: c.type,
-      name: c.type === 'skill' ? ((getSkillInfo(c.actionKey) && getSkillInfo(c.actionKey).name) || c.name) : `${slotNameKo(c.slot)} 강화`,
-      icon: c.type === 'skill' && getSkillInfo(c.actionKey) ? getSkillInfo(c.actionKey).icon : undefined,
+      name: c.type === 'luck_card' ? c.name : (c.type === 'skill' ? ((getSkillInfo(c.actionKey) && getSkillInfo(c.actionKey).name) || c.name) : `${slotNameKo(c.slot)} 강화`),
+      icon: c.type === 'luck_card' ? '🍀' : (c.type === 'skill' && getSkillInfo(c.actionKey) ? getSkillInfo(c.actionKey).icon : undefined),
       slot: c.slot,
       gear: c.type === 'gear' ? c.gear : undefined,
       actionKey: c.actionKey,
-      desc: c.type === 'skill' ? ((getSkillInfo(c.actionKey) || {}).text || c.desc || '한 번 쓰는 스킬 효과') + ' (상점 두루마리: 사면 두루마리 칸(최대 3칸)에 보관돼요. 눌러서 쓰면 한 번 쓰이고 사라져요. 칸이 가득 차면 바로 쓰여요. 장비는 바뀌지 않아요)' : (c.desc || GEAR_UPGRADE_HELP[c.slot] || '지금 끼고 있는 장비를 강화해요.')
+      desc: c.type === 'luck_card' ? (c.desc || '운빨 모드 전용 운 카드예요.') : (c.type === 'skill' ? ((getSkillInfo(c.actionKey) || {}).text || c.desc || '한 번 쓰는 스킬 효과') + ' (상점 두루마리: 사면 두루마리 칸(최대 3칸)에 보관돼요. 눌러서 쓰면 한 번 쓰이고 사라져요. 칸이 가득 차면 바로 쓰여요. 장비는 바뀌지 않아요)' : (c.desc || GEAR_UPGRADE_HELP[c.slot] || '지금 끼고 있는 장비를 강화해요.'))
     }));
   }
 
@@ -1841,7 +1842,8 @@
       normal_5: [],
       normal_6: [],
       '100turns': [],
-      separate_score: []
+      separate_score: [],
+      luck: []
     };
   }
 
@@ -1852,7 +1854,8 @@
       const mode = entryOrCategory.mode;
       if (mode === 'turn100' || cat === '100turns' || cat === 'turn100') return '100turns';
       if (mode === 'score' || cat === 'separate_score' || cat === 'score') return 'separate_score';
-      if (typeof cat === 'string' && (cat.startsWith('normal_') || cat === '100turns' || cat === 'separate_score')) return cat;
+      if (mode === 'luck' || cat === 'luck') return 'luck';
+      if (typeof cat === 'string' && (cat.startsWith('normal_') || cat === '100turns' || cat === 'separate_score' || cat === 'luck')) return cat;
       if (cat != null && !Number.isNaN(Number(cat))) {
         return `normal_${Math.max(0, Math.min(6, Math.floor(Number(cat))))}`;
       }
@@ -1868,6 +1871,7 @@
     const str = String(entryOrCategory);
     if (str === 'turn100' || str === '100turns') return '100turns';
     if (str === 'score' || str === 'separate_score') return 'separate_score';
+    if (str === 'luck') return 'luck';
     if (str.startsWith('normal_')) return str;
     return 'normal_1';
   }
