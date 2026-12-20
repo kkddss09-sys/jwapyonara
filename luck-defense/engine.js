@@ -394,6 +394,19 @@
       useFree = true;
     }
 
+    // 칸 지정 뽑기: count 1일 때만 slotIndex를 줄 수 있고, 비어 있는 칸이어야 한다(난수 안 씀).
+    var wantSlot = -1;
+    if (action.slotIndex !== undefined && action.slotIndex !== null) {
+      var ws = action.slotIndex;
+      if (count !== 1 || !Number.isInteger(ws) || ws < 0 || ws >= rules.maxSlots) {
+        return envelope(false, state, 'INVALID_SLOT', { slotIndex: ws });
+      }
+      for (var q = 0; q < state.units.length; q++) {
+        if (state.units[q].slotIndex === ws) return envelope(false, state, 'SLOT_OCCUPIED', { slotIndex: ws });
+      }
+      wantSlot = ws;
+    }
+
     var totalCost = useFree ? 0 : rules.drawCost * count;
     if (state.coins < totalCost) {
       return envelope(false, state, 'INSUFFICIENT_COINS', { required: totalCost, coins: state.coins });
@@ -415,7 +428,7 @@
     var mythicPityLimit = rules.mythicPityLimit;
     var drawnUnits = [];
     for (var i = 0; i < count; i++) {
-      var slotIdx = findFreeSlotIndex(state, rules);
+      var slotIdx = wantSlot >= 0 ? wantSlot : findFreeSlotIndex(state, rules);
       var rarity;
       if ((state.mythicPityCount || 0) >= mythicPityLimit - 1) {
         rarity = 'mythic';

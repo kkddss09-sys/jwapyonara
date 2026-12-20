@@ -1125,7 +1125,7 @@
         }
       }
 
-      // 희귀도 색 — 발밑 원·유닛 이름 글자·확률 창 안내가 모두 이 색을 쓴다
+      // 희귀도 색 — 유닛 밑판·유닛 이름 글자·확률 창 안내가 모두 이 색을 쓴다
       var RARITY_COLOR = {
         common: '#e5e7eb',
         rare: '#3b9bff',
@@ -1343,6 +1343,11 @@
         var m = String(d.getMonth() + 1).padStart(2, '0');
         var day = String(d.getDate()).padStart(2, '0');
         return Number(String(y) + m + day);
+      }
+
+      // 새 판 기본 시드: 판마다 랜덤(옛: 오늘 날짜라 하루 종일 같은 뽑기 순서). 오늘 시드는 단추로 직접 고른다.
+      function getRandomSeed() {
+        return 1 + Math.floor(Math.random() * 99999999);
       }
 
       function readBestScore(mapId) {
@@ -1584,7 +1589,7 @@
           var rName = rInfo ? rInfo.nameKo : rKey;
           rows.push('<div class="rates-row"><span><i class="rar-dot r-' + rKey + '" style="' + (rKey === 'mythic' ? '' : 'background:' + (RARITY_COLOR[rKey] || '#fff')) + '"></i>' + rName + '</span><strong>' + fmtPct(rateRules.drawRates[rKey]) + '</strong></div>');
         }
-        rows.push('<div class="rates-section-title">발밑 원 색깔 (등급)</div>');
+        rows.push('<div class="rates-section-title">밑판 색깔 (등급)</div>');
         for (var ci = 0; ci < rateRules.mergeOrder.length; ci++) {
           var ck = rateRules.mergeOrder[ci];
           var cInfo = rateRules.rarities[ck];
@@ -1697,7 +1702,7 @@
             elUnitThumb.style.display = 'block';
           }
         } else if (selectedSlot >= 0) {
-          elUnitMain.textContent = '[' + (selectedSlot + 1) + '번 슬롯] 비어 있음';
+          elUnitMain.textContent = '[' + (selectedSlot + 1) + '번 슬롯] 비어 있음 · 뽑기를 누르면 여기에 놓여요';
           if (elUnitThumb) elUnitThumb.style.display = 'none';
         } else {
           elUnitMain.textContent = '슬롯(1~12)을 눌러 유닛을 선택하세요 (' + state.units.length + '/' + RULES.maxSlots + ')';
@@ -1733,11 +1738,6 @@
         ice: { core: '#f0fbff', glow: '#5cc8f5' },
         thunder: { core: '#fffbe0', glow: '#f5d020' },
         arrow: { core: '#fdf6e3', glow: '#b7d86a' }
-      };
-      var RING_STYLE = {
-        common: { stroke: '#e5e7eb', glow: 'rgba(229, 231, 235, 0.30)' },
-        rare: { stroke: '#3b9bff', glow: 'rgba(59, 155, 255, 0.45)' },
-        legend: { stroke: '#ffb81f', glow: 'rgba(255, 184, 31, 0.50)' }
       };
       var bgLayer = null;
       var bgLayerKey = '';
@@ -1887,63 +1887,69 @@
         ctx.globalAlpha = 1;
       }
 
-      // 유닛 발밑 등급 링 (fx-ring-*.svg 가 있으면 그 그림, 없으면 코드로 그림)
+      // 유닛 밑판: 희귀도 색으로 판 전체를 꽉 채운다(일반 회색·희귀 파랑·전설 금색·신화 무지개)
+      var PLATE_STYLE = {
+        common: { top: '#e5e7eb', mid: '#9aa3ad', dark: '#4b535c' },
+        rare: { top: '#8fc4ff', mid: '#2f86ff', dark: '#0f3f9e' },
+        legend: { top: '#ffe08a', mid: '#ffb81f', dark: '#9a5b00' },
+        mythic: { top: '#ffd1f0', mid: '#ff4fb0', dark: '#6a1a8a' }
+      };
+      function plateEllipse(x, y, rx, ry) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      }
       function drawRarityRing(unit, x, y, now, highlight) {
-        var ry = 6.5 * ASPECT_FIX;
+        var ps = PLATE_STYLE[unit.rarity] || PLATE_STYLE.common;
+        var rx = 16;
+        var ry = 7.4 * ASPECT_FIX;
         var cy = y + 6;
-        var ringImg = unit.rarity !== 'common' ? getSprite('fx-ring-' + unit.rarity) : null;
-        if (ringImg) {
-          ctx.save();
-          if (unit.rarity === 'mythic') {
-            // 신화: 바닥에 누운 링이 천천히 돈다
-            ctx.translate(x, cy);
-            ctx.scale(1, (ry + 3) / 17);
-            ctx.rotate(now / 900);
-            ctx.globalAlpha = 0.85 + 0.15 * Math.sin(now / 200);
-            ctx.drawImage(ringImg, -17, -17, 34, 34);
-          } else {
-            if (unit.rarity === 'legend') {
-              // 전설: 금빛 맥동
-              var lp = 0.5 + 0.5 * Math.sin(now / 280);
-              ctx.beginPath();
-              ctx.ellipse(x, cy, 17 + lp * 2, ry + 2 + lp * 1.5, 0, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(255, 200, 60, ' + (0.18 + lp * 0.22).toFixed(3) + ')';
-              ctx.fill();
-            }
-            ctx.drawImage(ringImg, x - 17, cy - ry - 3, 34, ry * 2 + 6);
-          }
-          ctx.restore();
-        } else if (unit.rarity === 'mythic') {
+        ctx.save();
+        // 바닥 그림자
+        plateEllipse(x, cy + 2.4, rx + 0.6, ry + 0.4);
+        ctx.fillStyle = 'rgba(15, 10, 4, 0.38)';
+        ctx.fill();
+        // 아래 두께(어두운 색)
+        plateEllipse(x, cy + 1.6, rx, ry);
+        ctx.fillStyle = ps.dark;
+        ctx.fill();
+        // 윗면 꽉 채움
+        plateEllipse(x, cy, rx, ry);
+        if (unit.rarity === 'mythic') {
           var shift = (now / 8) % 360;
-          ctx.lineWidth = 2.6;
-          for (var k = 0; k < 6; k++) {
-            ctx.beginPath();
-            ctx.ellipse(x, cy, 15, ry, 0, (k / 6) * Math.PI * 2, ((k + 1) / 6) * Math.PI * 2 + 0.05);
-            ctx.strokeStyle = 'hsl(' + ((shift + k * 60) % 360) + ', 90%, 62%)';
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 180);
-          ctx.beginPath();
-          ctx.ellipse(x, cy, 17, ry + 2, 0, 0, Math.PI * 2);
-          ctx.fillStyle = 'hsl(' + ((shift + 30) % 360) + ', 90%, 70%)';
-          ctx.fill();
-          ctx.globalAlpha = 1;
+          var mg = ctx.createLinearGradient(x - rx, cy, x + rx, cy);
+          for (var k = 0; k <= 6; k++) mg.addColorStop(k / 6, 'hsl(' + ((shift + k * 60) % 360) + ', 90%, 62%)');
+          ctx.fillStyle = mg;
         } else {
-          var rs = RING_STYLE[unit.rarity] || RING_STYLE.common;
-          var pulse = unit.rarity === 'legend' ? 0.5 + 0.5 * Math.sin(now / 260) : 0;
-          ctx.beginPath();
-          ctx.ellipse(x, cy, 16.5 + pulse, ry + 1.5 + pulse, 0, 0, Math.PI * 2);
-          ctx.fillStyle = rs.glow;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(x, cy, 14.5, ry, 0, 0, Math.PI * 2);
-          ctx.lineWidth = unit.rarity === 'common' ? 2.2 : 2.6;
-          ctx.strokeStyle = rs.stroke;
+          var pg = ctx.createLinearGradient(x, cy - ry, x, cy + ry);
+          pg.addColorStop(0, ps.top);
+          pg.addColorStop(0.35, ps.mid);
+          pg.addColorStop(1, ps.dark);
+          ctx.fillStyle = pg;
+        }
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = unit.rarity === 'mythic' ? '#ffffff' : ps.dark;
+        ctx.stroke();
+        // 윗면 광택
+        plateEllipse(x, cy - ry * 0.12, rx * 0.78, ry * 0.78);
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        // 전설·신화: 바깥 빛 맥동
+        if (unit.rarity === 'legend' || unit.rarity === 'mythic') {
+          var lp = 0.5 + 0.5 * Math.sin(now / 260);
+          plateEllipse(x, cy, rx * (1.07 + lp * 0.05), ry * (1.1 + lp * 0.08));
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = unit.rarity === 'legend'
+            ? 'rgba(255, 225, 120, ' + (0.5 + 0.4 * lp).toFixed(2) + ')'
+            : 'rgba(255, 255, 255, ' + (0.5 + 0.4 * lp).toFixed(2) + ')';
           ctx.stroke();
         }
+        ctx.restore();
         if (highlight) {
           ctx.beginPath();
-          ctx.ellipse(x, cy, 17.5, ry + 2.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, cy, rx + 3, ry + 2.6, 0, 0, Math.PI * 2);
           ctx.lineWidth = 2;
           ctx.strokeStyle = highlight;
           ctx.setLineDash([4, 3]);
@@ -2807,7 +2813,7 @@
         if (savedCls && !isClassUnlockedKey(savedCls.key)) draftSetup.classId = 0;
         viewClassId = draftSetup.classId;
         if (newGameNick) newGameNick.value = loadSavedNick();
-        if (seedInput) seedInput.value = String(getTodaySeed());
+        if (seedInput) seedInput.value = String(getRandomSeed());
         if (advancedSetup) advancedSetup.open = false;
         renderNewGameModal();
         startOverlay.classList.remove('show');
@@ -2823,7 +2829,7 @@
         }
         var seedNum = Number(seedVal);
         if (!Number.isInteger(seedNum) || seedNum < 1 || seedNum > 99999999) {
-          seedNum = getTodaySeed();
+          seedNum = getRandomSeed();
         }
         var res = LG.create(setup, seedNum);
         if (!res || !res.ok || !res.payload) {
@@ -2902,7 +2908,7 @@
       function openStartMenu() {
         paused = true;
         startBestVal.textContent = String(readBestScore(DEFAULT_MAP_ID));
-        if (seedInput) seedInput.value = String(getTodaySeed());
+        if (seedInput) seedInput.value = String(getRandomSeed());
         btnResume.style.display = hasSavedGame() ? 'inline-flex' : 'none';
         if (modalNewGame) modalNewGame.classList.remove('show');
         startOverlay.classList.add('show');
@@ -2979,7 +2985,11 @@
         mergeMode = false;
         mergeUnitIds = [];
         var useFree = (state.freeDraws || 0) > 0;
-        var res = game.act({ type: 'draw', count: 1, free: useFree });
+        // 빈 칸을 골라 둔 상태면 그 칸에, 아니면 앞 빈 칸부터
+        var pickSlot = (selectedSlot >= 0 && !getUnitAtSlot(selectedSlot)) ? selectedSlot : undefined;
+        var drawAct = { type: 'draw', count: 1, free: useFree };
+        if (pickSlot !== undefined) drawAct.slotIndex = pickSlot;
+        var res = game.act(drawAct);
         syncGameRefs();
         if (res.ok) {
           var drawn = res.meta.drawn && res.meta.drawn[0];
@@ -3476,13 +3486,13 @@
           }
           try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
           try { localStorage.setItem(SETUP_LAST_KEY, JSON.stringify(draftSetup)); } catch (_) {}
-          startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getTodaySeed());
+          startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getRandomSeed());
         });
       }
       btnResume.addEventListener('click', resumeSavedGame);
       btnRestart.addEventListener('click', function () {
         var s = (game && game.setup) ? game.setup : loadSavedSetup();
-        startNewGameWithSetup(s, getTodaySeed());
+        startNewGameWithSetup(s, getRandomSeed());
       });
       if (btnResultHome) {
         btnResultHome.addEventListener('click', function () {
