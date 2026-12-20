@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="cls-smith-anvil" d="M5 24 L40 24 L44 28 L33 32 L34 39 L39 42 L12 42 L17 39 L18 32 L9 29 Z"/>
+<clipPath id="cls-smith-anvilc"><use href="#cls-smith-anvil"/></clipPath>
+<path id="cls-smith-head" d="M16 6 L34 6 L34 17 L16 17 Z"/>
+<clipPath id="cls-smith-headc"><use href="#cls-smith-head"/></clipPath>
+</defs>
+<path d="M22 16 L27 16 L27 27 L22 27 Z" fill="#9c5a2b" stroke="#2a1a12" stroke-width="2.8"/>
+<use href="#cls-smith-head" fill="#5b6a7a"/>
+<g clip-path="url(#cls-smith-headc)">
+<use href="#cls-smith-head" fill="#9bb0c4" transform="translate(-1.2 -1.4)"/>
+<path d="M17 7 L31 7 L31 10 L17 10 Z" fill="#dce8f2" opacity=".8"/>
+</g>
+<use href="#cls-smith-head" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<use href="#cls-smith-anvil" fill="#465260"/>
+<g clip-path="url(#cls-smith-anvilc)">
+<use href="#cls-smith-anvil" fill="#7c8fa3" transform="translate(-1.2 -1.6)"/>
+<path d="M7 25 L38 25 L38 27 L7 27 Z" fill="#c7d8e8" opacity=".75"/>
+</g>
+<use href="#cls-smith-anvil" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<path d="M11 10 L12.5 13 L15.5 14 L12.5 15 L11 18 L9.5 15 L6.5 14 L9.5 13 Z" fill="#ff9d2e" stroke="#2a1a12" stroke-width="1.4"/>
+<path d="M39 14 L40 16 L42 17 L40 18 L39 20 L38 18 L36 17 L38 16 Z" fill="#ffd84a" stroke="#2a1a12" stroke-width="1.3"/>
+</svg>

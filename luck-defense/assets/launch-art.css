@@ -1,0 +1,142 @@
+/* 시작 화면 꾸밈 (Claude Opus, 지시30) — 레이아웃·.phone 높이는 바꾸지 않고 움직임만 더한다 */
+
+/* 포스터: 발밑이 고정된 채 숨쉬듯 (위아래 + 아주 살짝 늘었다 줄었다) */
+.start-poster img {
+  transform-origin: 50% 92%;
+  animation: laBreathe 3.4s ease-in-out infinite;
+}
+.start-poster .p-dragon { animation-duration: 3.8s; }
+.start-poster .p-cleric { animation-delay: -1.2s; }
+.start-poster .p-mage { animation-delay: -2.3s; }
+@keyframes laBreathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(-7px) scale(1.012, 1.028); }
+  55% { transform: translateY(-7px) scale(1.012, 1.028); }
+}
+
+/* 포스터 발판: 천천히 도는 마법진 (기존 그림자 ::after 는 그대로) */
+.start-poster::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  width: 300px;
+  height: 80px;
+  margin-left: -150px;
+  background: url("poster-stage.svg") center / contain no-repeat;
+  opacity: .75;
+  animation: laStage 4.5s ease-in-out infinite;
+  z-index: 0;
+}
+@keyframes laStage {
+  0%, 100% { opacity: .5; transform: scale(.97); }
+  50% { opacity: .9; transform: scale(1.03); }
+}
+
+/* 반딧불·먼지: 두 겹의 점 무리가 다른 속도로 떠오르며 깜빡임 (DOM 추가 없음) */
+#startOverlay::before,
+#startOverlay::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: transparent;
+}
+#startOverlay::before {
+  box-shadow:
+    40px 140px 2px 1px rgba(255, 230, 150, .9),
+    92px 300px 2px 1px rgba(255, 240, 180, .8),
+    150px 210px 3px 1px rgba(255, 220, 120, .7),
+    210px 120px 2px 1px rgba(255, 236, 160, .9),
+    268px 260px 2px 1px rgba(255, 226, 140, .8),
+    330px 170px 3px 1px rgba(255, 244, 190, .7),
+    60px 380px 2px 1px rgba(255, 230, 150, .6),
+    300px 360px 2px 1px rgba(255, 230, 150, .7),
+    180px 330px 2px 0 rgba(255, 250, 210, .8),
+    20px 250px 2px 0 rgba(255, 236, 160, .7);
+  animation: laFlyA 7s ease-in-out infinite;
+}
+#startOverlay::after {
+  box-shadow:
+    70px 200px 1px 0 rgba(255, 250, 220, .8),
+    125px 110px 1px 0 rgba(255, 250, 220, .7),
+    240px 190px 1px 0 rgba(255, 250, 220, .8),
+    355px 290px 1px 0 rgba(255, 250, 220, .6),
+    110px 270px 1px 0 rgba(255, 250, 220, .7),
+    285px 95px 1px 0 rgba(255, 250, 220, .8),
+    196px 250px 1px 0 rgba(255, 250, 220, .6),
+    30px 320px 1px 0 rgba(255, 250, 220, .7);
+  animation: laFlyB 9.5s linear infinite;
+}
+@keyframes laFlyA {
+  0% { transform: translate(0, 0); opacity: .35; }
+  25% { opacity: 1; }
+  50% { transform: translate(8px, -26px); opacity: .5; }
+  75% { opacity: 1; }
+  100% { transform: translate(0, 0); opacity: .35; }
+}
+@keyframes laFlyB {
+  0% { transform: translate(0, 30px); opacity: 0; }
+  20% { opacity: .9; }
+  80% { opacity: .7; }
+  100% { transform: translate(-10px, -60px); opacity: 0; }
+}
+
+/* 로고 반짝: 간판 모양 안에서만 빛줄기가 지나감 */
+.start-logo::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 280px;
+  height: 48px;
+  margin-left: -140px;
+  clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%);
+  background: linear-gradient(105deg, rgba(255,255,255,0) 35%, rgba(255,250,220,.75) 48%, rgba(255,255,255,0) 60%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: screen;
+  animation: laShine 4.2s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes laShine {
+  0% { background-position: 160% 0; }
+  35%, 100% { background-position: -60% 0; }
+}
+
+/* [새 판 시작] 단추: 기존 금빛 맥박 + 은은한 빛 훑기 */
+#btnStartNew {
+  position: relative;
+  overflow: hidden;
+}
+#btnStartNew::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
+  transform: skewX(-18deg);
+  animation: laBtnSheen 3.3s ease-in-out 1.6s infinite;
+  pointer-events: none;
+}
+@keyframes laBtnSheen {
+  0% { left: -40%; }
+  40%, 100% { left: 120%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-poster img,
+  .start-poster::before,
+  #startOverlay::before,
+  #startOverlay::after,
+  .start-logo::after,
+  #btnStartNew::after { animation: none !important; }
+  .start-logo::after, #btnStartNew::after { display: none; }
+}

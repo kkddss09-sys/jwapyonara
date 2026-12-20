@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="diff-1-shield" d="M24 6 L40 12 L40 25 C40 35 31 41 24 44 C17 41 8 35 8 25 L8 12 Z"/>
+<clipPath id="diff-1-shieldc"><use href="#diff-1-shield"/></clipPath>
+</defs>
+<use href="#diff-1-shield" fill="#2264b8"/>
+<g clip-path="url(#diff-1-shieldc)">
+<use href="#diff-1-shield" fill="#52a4f5" transform="translate(-1.4 -1.6)"/>
+<use href="#diff-1-shield" fill="none" stroke="#cce6ff" stroke-width="2.4" transform="translate(1 1.2)" opacity=".85"/>
+</g>
+<use href="#diff-1-shield" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<path d="M24 14 L26.5 21 L34 21.5 L28 26 L30 33 L24 29 L18 33 L20 26 L14 21.5 L21.5 21 Z" fill="#fff5cc" stroke="#2a1a12" stroke-width="2.2"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id="i-speed-1" d="M4 10 L22 24 L4 38 Z"/><clipPath id="i-speed-1c"><use href="#i-speed-1"/></clipPath><path id="i-speed-2" d="M22 10 L42 24 L22 38 Z"/><clipPath id="i-speed-2c"><use href="#i-speed-2"/></clipPath></defs>
+<use href="#i-speed-1" fill="#2a8a1e"/><g clip-path="url(#i-speed-1c)"><use href="#i-speed-1" fill="#7ae05a" transform="translate(-1.26 -1.8)"/><use href="#i-speed-1" fill="none" stroke="#d8ffb8" stroke-width="2.52" transform="translate(0.9 1.26)" opacity=".9"/></g><use href="#i-speed-1" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<use href="#i-speed-2" fill="#2a8a1e"/><g clip-path="url(#i-speed-2c)"><use href="#i-speed-2" fill="#7ae05a" transform="translate(-1.26 -1.8)"/><use href="#i-speed-2" fill="none" stroke="#d8ffb8" stroke-width="2.52" transform="translate(0.9 1.26)" opacity=".9"/></g><use href="#i-speed-2" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<path d="M42 10 L42 38" stroke="#2a1a12" stroke-width="7"/><path d="M42 11 L42 37" stroke="#7ae05a" stroke-width="2.6"/>
+</svg>

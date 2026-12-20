@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="diff-5-cloud" d="M12 27 C6 27 4 21 8 17 C8 10 15 6 22 10 C27 5 37 8 37 15 C42 16 44 25 37 27 Z"/>
+<clipPath id="diff-5-cloudc"><use href="#diff-5-cloud"/></clipPath>
+<path id="diff-5-bolt" d="M26 22 L17 34 L24 34 L20 44 L34 30 L26 30 L31 22 Z"/>
+<clipPath id="diff-5-boltc"><use href="#diff-5-bolt"/></clipPath>
+</defs>
+<circle cx="24" cy="24" r="21" fill="#181622" stroke="#2a1a12" stroke-width="2.4"/>
+<use href="#diff-5-cloud" fill="#2c293b"/>
+<g clip-path="url(#diff-5-cloudc)">
+<use href="#diff-5-cloud" fill="#4f4a68" transform="translate(-1.3 -1.5)"/>
+</g>
+<use href="#diff-5-cloud" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<use href="#diff-5-bolt" fill="#e08814"/>
+<g clip-path="url(#diff-5-boltc)">
+<use href="#diff-5-bolt" fill="#ffe04a" transform="translate(-1 -1.2)"/>
+</g>
+<use href="#diff-5-bolt" fill="none" stroke="#2a1a12" stroke-width="2.8"/>
+</svg>

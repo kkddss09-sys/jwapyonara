@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="diff-2-blade" d="M38 6 L42 10 L20 32 L16 28 Z"/>
+<clipPath id="diff-2-bladec"><use href="#diff-2-blade"/></clipPath>
+</defs>
+<circle cx="24" cy="24" r="19" fill="#ff9824" opacity=".28"/>
+<path d="M10 6 L6 10 L28 32 L32 28 Z" fill="#ffd28a" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M26 34 L34 26 M30 30 L38 38" stroke="#2a1a12" stroke-width="5"/>
+<path d="M26 34 L34 26 M30 30 L38 38" stroke="#d95c16" stroke-width="2.4"/>
+<use href="#diff-2-blade" fill="#e67214"/>
+<g clip-path="url(#diff-2-bladec)">
+<use href="#diff-2-blade" fill="#ffb84a" transform="translate(-1.2 -1.2)"/>
+</g>
+<use href="#diff-2-blade" fill="none" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M14 26 L22 34 M18 30 L10 38" stroke="#2a1a12" stroke-width="5"/>
+<path d="M14 26 L22 34 M18 30 L10 38" stroke="#ff9a2a" stroke-width="2.4"/>
+<circle cx="10" cy="38" r="3" fill="#ffd84a" stroke="#2a1a12" stroke-width="2"/>
+<circle cx="38" cy="38" r="3" fill="#ffd84a" stroke="#2a1a12" stroke-width="2"/>
+</svg>

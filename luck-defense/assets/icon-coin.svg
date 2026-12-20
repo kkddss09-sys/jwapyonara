@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id="i-coin-1" d="M24 3 a21 21 0 1 0 .1 0 Z"/><clipPath id="i-coin-1c"><use href="#i-coin-1"/></clipPath><path id="i-coin-2" d="M24.0 14.6 L26.6 21.0 L33.5 21.5 L28.2 26.0 L29.9 32.7 L24.0 29.0 L18.1 32.7 L19.8 26.0 L14.5 21.5 L21.4 21.0 Z"/><clipPath id="i-coin-2c"><use href="#i-coin-2"/></clipPath></defs>
+<use href="#i-coin-1" fill="#b8720e"/><g clip-path="url(#i-coin-1c)"><use href="#i-coin-1" fill="#ffc83a" transform="translate(-1.54 -2.2)"/><use href="#i-coin-1" fill="none" stroke="#fff2a0" stroke-width="3.08" transform="translate(1.1 1.54)" opacity=".9"/></g><use href="#i-coin-1" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<circle cx="24" cy="24" r="14.5" fill="none" stroke="#c88410" stroke-width="2"/>
+<use href="#i-coin-2" fill="#d08a10"/><g clip-path="url(#i-coin-2c)"><use href="#i-coin-2" fill="#ffe27a" transform="translate(-0.7 -1)"/></g><use href="#i-coin-2" fill="none" stroke="#2a1a12" stroke-width="2.2"/>
+<path d="M12 14 C14 10 18 8 22 7.4" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+</svg>

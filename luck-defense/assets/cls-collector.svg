@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="cls-collector-box" d="M7 22 L41 22 L39 42 L9 42 Z"/>
+<clipPath id="cls-collector-boxc"><use href="#cls-collector-box"/></clipPath>
+<path id="cls-collector-lid" d="M5 18 C5 10 13 7 24 7 C35 7 43 10 43 18 L43 22 L5 22 Z"/>
+<clipPath id="cls-collector-lidc"><use href="#cls-collector-lid"/></clipPath>
+</defs>
+<use href="#cls-collector-lid" fill="#8b4e24"/>
+<g clip-path="url(#cls-collector-lidc)">
+<use href="#cls-collector-lid" fill="#c97b3e" transform="translate(-1.2 -1.4)"/>
+<path d="M12 7 L17 7 L17 22 L12 22 Z M31 7 L36 7 L36 22 L31 22 Z" fill="#ffd23a" stroke="#2a1a12" stroke-width="1.8"/>
+</g>
+<use href="#cls-collector-lid" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<use href="#cls-collector-box" fill="#7a421d"/>
+<g clip-path="url(#cls-collector-boxc)">
+<use href="#cls-collector-box" fill="#b66b32" transform="translate(-1.2 -1.4)"/>
+<path d="M12 22 L17 22 L17 42 L12 42 Z M31 22 L36 22 L36 42 L31 42 Z" fill="#e6a81c" stroke="#2a1a12" stroke-width="1.8"/>
+</g>
+<use href="#cls-collector-box" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<path d="M16 14 L22 9 L28 14 L22 19 Z" fill="#3cd8ff" stroke="#2a1a12" stroke-width="2.2"/>
+<path d="M26 15 L32 10 L37 15 L32 20 Z" fill="#ff5888" stroke="#2a1a12" stroke-width="2.2"/>
+<rect x="20" y="19" width="8" height="8" rx="1.8" fill="#ffd84a" stroke="#2a1a12" stroke-width="2.4"/>
+<circle cx="24" cy="23" r="1.4" fill="#2a1a12"/>
+</svg>

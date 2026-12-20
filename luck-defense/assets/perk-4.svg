@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="perk-4-flame" d="M24 5 C28 12 37 14 35 23 C38 21 40 18 40 14 C44 21 43 32 35 37 L13 37 C5 32 4 21 8 14 C9 18 11 20 13 21 C12 13 18 11 24 5 Z"/>
+<clipPath id="perk-4-flamec"><use href="#perk-4-flame"/></clipPath>
+</defs>
+<use href="#perk-4-flame" fill="#e67e10"/>
+<g clip-path="url(#perk-4-flamec)">
+<use href="#perk-4-flame" fill="#ffd84a" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#perk-4-flame" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<rect x="21" y="21" width="6" height="22" rx="1.5" fill="#9c5a2b" stroke="#2a1a12" stroke-width="2.6"/>
+<rect x="13" y="13" width="22" height="10" rx="2" fill="#9bb0c4" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M15 15 L31 15 L31 17 L15 17 Z" fill="#eaf4fc"/>
+<path d="M40 7 L44.5 14 L35.5 14 Z" fill="#5ce066" stroke="#2a1a12" stroke-width="2"/>
+</svg>

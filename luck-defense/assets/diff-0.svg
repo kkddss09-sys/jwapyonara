@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="diff-0-l1" d="M24 27 C14 27 9 20 11 12 C18 11 23 16 24 27 Z"/>
+<clipPath id="diff-0-l1c"><use href="#diff-0-l1"/></clipPath>
+<path id="diff-0-l2" d="M24 25 C25 14 31 9 38 11 C39 19 34 25 24 25 Z"/>
+<clipPath id="diff-0-l2c"><use href="#diff-0-l2"/></clipPath>
+</defs>
+<ellipse cx="24" cy="40" rx="14" ry="4.5" fill="#7c4e28" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M24 25 L24 39" stroke="#2a1a12" stroke-width="4.5"/>
+<path d="M24 25 L24 39" stroke="#48c456" stroke-width="2"/>
+<use href="#diff-0-l1" fill="#2d9a44"/>
+<g clip-path="url(#diff-0-l1c)">
+<use href="#diff-0-l1" fill="#72ec7a" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#diff-0-l1" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<use href="#diff-0-l2" fill="#2d9a44"/>
+<g clip-path="url(#diff-0-l2c)">
+<use href="#diff-0-l2" fill="#72ec7a" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#diff-0-l2" fill="none" stroke="#2a1a12" stroke-width="3"/>
+</svg>

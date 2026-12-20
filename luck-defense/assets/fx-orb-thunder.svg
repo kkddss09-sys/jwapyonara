@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><filter id="fx-orb-thunder-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter><linearGradient id="fx-orb-thunder-tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ad8ff" stop-opacity="0"/><stop offset="1" stop-color="#7ad8ff" stop-opacity=".8"/></linearGradient></defs>
+<path d="M1 16 L8 13 L12 18 L18 14" fill="none" stroke="url(#fx-orb-thunder-tail)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 2 L11 17 L17 17 L13 30 L26 12 L19 12 L24 2 Z" fill="#7ad8ff" filter="url(#fx-orb-thunder-glow)"/>
+<path d="M20 2 L11 17 L17 17 L13 30 L26 12 L19 12 L24 2 Z" fill="#fff36a" stroke="#6a3c00" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M20.5 4 L14 16 L18 16" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></svg>

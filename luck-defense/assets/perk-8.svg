@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="perk-8-leaf" d="M24 30 C13 28 8 19 13 12 C17 7 22 10 24 15 C26 10 31 7 35 12 C40 19 35 28 24 30 Z"/>
+<clipPath id="perk-8-leafc"><use href="#perk-8-leaf"/></clipPath>
+</defs>
+<path d="M24 29 C24 35 26 40 30 43" fill="none" stroke="#2a1a12" stroke-width="4.5"/>
+<path d="M24 29 C24 35 26 40 30 43" fill="none" stroke="#5ce066" stroke-width="2"/>
+<use href="#perk-8-leaf" fill="#2d9a44"/>
+<g clip-path="url(#perk-8-leafc)">
+<use href="#perk-8-leaf" fill="#68f078" transform="translate(-1.2 -1.6)"/>
+<use href="#perk-8-leaf" fill="none" stroke="#d8ffd8" stroke-width="2" transform="translate(0.9 1.1)" opacity=".85"/>
+</g>
+<use href="#perk-8-leaf" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<path d="M40 7 L44.5 14 L35.5 14 Z" fill="#5ce066" stroke="#2a1a12" stroke-width="2"/>
+<path d="M11 8 L12.2 10.6 L14.8 11.8 L12.2 13 L11 15.6 L9.8 13 L7.2 11.8 L9.8 10.6 Z" fill="#ffe866" stroke="#2a1a12" stroke-width="1.3"/>
+</svg>

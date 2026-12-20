@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+  <title>건설 자리 표지판</title>
+  <defs>
+    <linearGradient id="gPlaque" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf3dc"/>
+      <stop offset="1" stop-color="#e3cfa2"/>
+    </linearGradient>
+    <linearGradient id="gPost" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a06a36"/>
+      <stop offset="1" stop-color="#6b4220"/>
+    </linearGradient>
+  </defs>
+  <!-- 바닥 그림자 -->
+  <ellipse cx="50" cy="98" rx="20" ry="6" fill="#1b1208" opacity="0.35"/>
+  <!-- 말뚝 -->
+  <path d="M44 56 L45 98 L55 98 L56 56 Z" fill="url(#gPost)" stroke="#2c1c0d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M46 70 L54 72 M46 84 L54 86" stroke="#4a2e14" stroke-width="2"/>
+  <!-- 판자 -->
+  <path d="M14 18 Q14 10 22 10 L78 10 Q86 10 86 18 L86 56 Q86 62 80 62 L20 62 Q14 62 14 56 Z" fill="#8a5a2b" stroke="#2c1c0d" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="21" y="16" width="58" height="40" rx="5" fill="url(#gPlaque)" stroke="#5a3a1c" stroke-width="2.5"/>
+  <path d="M25 20 L75 20" stroke="#ffffff" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
+  <!-- 못 -->
+  <circle cx="19" cy="15" r="2.6" fill="#d9d2bf" stroke="#2c1c0d" stroke-width="1.2"/>
+  <circle cx="81" cy="15" r="2.6" fill="#d9d2bf" stroke="#2c1c0d" stroke-width="1.2"/>
+  <circle cx="19" cy="57" r="2.6" fill="#d9d2bf" stroke="#2c1c0d" stroke-width="1.2"/>
+  <circle cx="81" cy="57" r="2.6" fill="#d9d2bf" stroke="#2c1c0d" stroke-width="1.2"/>
+  <!-- 풀 -->
+  <path d="M34 98 Q33 90 29 86 M38 98 Q38 89 36 84 M62 98 Q63 90 67 86 M66 98 Q68 92 72 90" fill="none" stroke="#3f6e22" stroke-width="3" stroke-linecap="round"/>
+</svg>

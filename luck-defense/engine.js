@@ -1,0 +1,1085 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./rules.json'));
+  } else {
+    root.LuckDefense = factory(root.LUCK_DEFENSE_RULES || null);
+  }
+}(typeof self !== 'undefined' ? self : this, function (defaultRules) {
+  'use strict';
+
+  function envelope(ok, payload, error, meta) {
+    return {
+      ok: Boolean(ok),
+      payload: payload === undefined ? null : payload,
+      error: error || null,
+      meta: meta || {}
+    };
+  }
+
+  function unwrapState(stateOrEnvelope) {
+    if (
+      stateOrEnvelope &&
+      typeof stateOrEnvelope === 'object' &&
+      Object.prototype.hasOwnProperty.call(stateOrEnvelope, 'ok') &&
+      Object.prototype.hasOwnProperty.call(stateOrEnvelope, 'payload')
+    ) {
+      return stateOrEnvelope.payload;
+    }
+    return stateOrEnvelope;
+  }
+
+  // ===== 32비트 정수 해시 (타워-대전-1206 방식 참고) =====
+  function hash32(seed, tag) {
+    var str = String(seed) + ':' + String(tag);
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    return h >>> 0;
+  }
+
+  // ===== 시드 고정 난수 (mulberry32) =====
+  function mulberry32Step(state) {
+    var t = (state + 0x6D2B79F5) | 0;
+    var nextState = t >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    var value = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return { state: nextState, value: value };
+  }
+
+  function nextEcoRand(state) {
+    var r = mulberry32Step(state.ecoRngState >>> 0);
+    state.ecoRngState = r.state;
+    return r.value;
+  }
+
+  function nextCombatRand(state) {
+    var r = mulberry32Step(state.combatRngState >>> 0);
+    state.combatRngState = r.state;
+    return r.value;
+  }
+
+  function normalizeSeed(seed, rules) {
+    var fallback = (rules && rules.defaultSeed) || 20261217;
+    if (typeof seed === 'number' && Number.isInteger(seed) && seed >= 1 && seed <= 99999999) {
+      return seed;
+    }
+    return fallback;
+  }
+
+  function clamp(val, min, max) {
+    if (val < min) return min;
+    if (val > max) return max;
+    return val;
+  }
+
+  // ===== 단일 길 계산 (타워-대전-1206 길 방식 참고) =====
+  var pathCache = new WeakMap();
+
+  function getPathInfo(rules) {
+    if (pathCache.has(rules)) {
+      return pathCache.get(rules);
+    }
+    var tileSize = rules.grid.tileSize;
+    var waypoints = rules.pathWaypoints;
+    var segments = [];
+    var totalLen = 0;
+    for (var i = 0; i < waypoints.length - 1; i++) {
+      var x0 = waypoints[i][0] * tileSize + tileSize / 2;
+      var y0 = waypoints[i][1] * tileSize + tileSize / 2;
+      var x1 = waypoints[i + 1][0] * tileSize + tileSize / 2;
+      var y1 = waypoints[i + 1][1] * tileSize + tileSize / 2;
+      var dx = x1 - x0;
+      var dy = y1 - y0;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      segments.push({
+        x0: x0,
+        y0: y0,
+        x1: x1,
+        y1: y1,
+        dx: dx,
+        dy: dy,
+        len: len,
+        startDist: totalLen,
+        endDist: totalLen + len
+      });
+      totalLen += len;
+    }
+    var slotPoints = [];
+    for (var s = 0; s < rules.slots.length; s++) {
+      slotPoints.push({
+        x: rules.slots[s][0] * tileSize + tileSize / 2,
+        y: rules.slots[s][1] * tileSize + tileSize / 2
+      });
+    }
+    var info = { segments: segments, totalLen: totalLen, slotPoints: slotPoints };
+    pathCache.set(rules, info);
+    return info;
+  }
+
+  function getPointAtProgress(pathInfo, progress) {
+    var segs = pathInfo.segments;
+    if (progress <= 0) {
+      return { x: segs[0].x0, y: segs[0].y0 };
+    }
+    if (progress >= pathInfo.totalLen) {
+      var last = segs[segs.length - 1];
+      return { x: last.x1, y: last.y1 };
+    }
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (progress <= seg.endDist) {
+        var t = seg.len > 0 ? (progress - seg.startDist) / seg.len : 0;
+        return {
+          x: seg.x0 + seg.dx * t,
+          y: seg.y0 + seg.dy * t
+        };
+      }
+    }
+    var tail = segs[segs.length - 1];
+    return { x: tail.x1, y: tail.y1 };
+  }
+
+  function buildUnitMap(rules) {
+    var map = Object.create(null);
+    for (var i = 0; i < rules.unitTypes.length; i++) {
+      map[rules.unitTypes[i].id] = rules.unitTypes[i];
+    }
+    return map;
+  }
+
+  function buildAbilityMap(rules) {
+    var map = Object.create(null);
+    if (!rules.abilities) return map;
+    for (var i = 0; i < rules.abilities.length; i++) {
+      map[rules.abilities[i].id] = rules.abilities[i];
+    }
+    return map;
+  }
+
+  function getAbilityModifiers(state, rules) {
+    var mods = {
+      damageMult: 1,
+      intervalMult: 1,
+      rangeMult: 1,
+      coinGainMult: 1,
+      pityReduce: 0,
+      upgradeSuccessAdd: 0,
+      bossDamageMult: 1
+    };
+    if (!state.abilities || !rules.abilities) return mods;
+    var abilityMap = buildAbilityMap(rules);
+    var dmgAdd = 0;
+    var intAdd = 0;
+    var rngAdd = 0;
+    var coinAdd = 0;
+    var bossAdd = 0;
+    for (var i = 0; i < state.abilities.length; i++) {
+      var def = abilityMap[state.abilities[i]];
+      if (!def) continue;
+      if (def.effect === 'damageMult') dmgAdd += def.value;
+      else if (def.effect === 'intervalMult') intAdd += def.value;
+      else if (def.effect === 'rangeMult') rngAdd += def.value;
+      else if (def.effect === 'coinGainMult') coinAdd += def.value;
+      else if (def.effect === 'pityReduce') mods.pityReduce += def.value;
+      else if (def.effect === 'upgradeSuccessAdd') mods.upgradeSuccessAdd += def.value;
+      else if (def.effect === 'bossDamageMult') bossAdd += def.value;
+    }
+    mods.damageMult = Math.max(0.1, 1 + dmgAdd);
+    mods.intervalMult = Math.max(0.5, 1 + intAdd);
+    mods.rangeMult = Math.max(0.5, 1 + rngAdd);
+    mods.coinGainMult = Math.max(1, 1 + coinAdd);
+    mods.bossDamageMult = Math.max(1, 1 + bossAdd);
+    return mods;
+  }
+
+  function getUnitStats(unit, rules, unitMap, mods) {
+    var def = unitMap[unit.typeId];
+    var rDef = rules.rarities[unit.rarity];
+    var enhanceMult = 1 + (unit.enhance || 0) * rules.upgrade.damagePerLevel;
+    var dmgMult = mods ? mods.damageMult : 1;
+    var rngMult = mods ? mods.rangeMult : 1;
+    var intMult = mods ? mods.intervalMult : 1;
+    var damage = Math.max(1, Math.round(def.damage * rDef.damageMult * enhanceMult * dmgMult));
+    var range = Math.round(def.range * rDef.rangeMult * rngMult);
+    var attackInterval = Math.max(4, Math.round(def.attackInterval * rDef.intervalMult * intMult));
+    return { damage: damage, range: range, attackInterval: attackInterval };
+  }
+
+  function buildWaveQueue(waveNum, rules) {
+    var def = rules.waves[waveNum - 1];
+    if (!def) return [];
+    var queue = [];
+    for (var g = 0; g < def.groups.length; g++) {
+      var grp = def.groups[g];
+      var eDef = rules.enemyTypes[grp.type];
+      for (var c = 0; c < grp.count; c++) {
+        queue.push({
+          type: grp.type,
+          hp: Math.max(1, Math.round(eDef.hp * def.hpMult)),
+          maxHp: Math.max(1, Math.round(eDef.hp * def.hpMult)),
+          speed: Number((eDef.speed * def.speedMult).toFixed(4)),
+          coins: Math.max(1, Math.round(eDef.coins * def.rewardMult)),
+          baseDamage: eDef.baseDamage,
+          score: eDef.score
+        });
+      }
+    }
+    return queue;
+  }
+
+  function addLuck(state, delta, rules) {
+    state.luck = clamp(state.luck + delta, rules.luck.min, rules.luck.max);
+  }
+
+  function findFreeSlotIndex(state, rules) {
+    var used = Object.create(null);
+    for (var i = 0; i < state.units.length; i++) {
+      used[state.units[i].slotIndex] = true;
+    }
+    for (var s = 0; s < rules.maxSlots; s++) {
+      if (!used[s]) return s;
+    }
+    return -1;
+  }
+
+  function resolveRules(customRules) {
+    return customRules || defaultRules;
+  }
+
+  function validateRules(rules) {
+    if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return false;
+    if (!Number.isInteger(rules.drawCost) || rules.drawCost <= 0) return false;
+    if (!Number.isInteger(rules.pityLimit) || rules.pityLimit < 1) return false;
+    if (!Number.isInteger(rules.mythicPityLimit) || rules.mythicPityLimit < 1) return false;
+    if (!rules.sell || typeof rules.sell !== 'object' || Array.isArray(rules.sell)) return false;
+    if (typeof rules.sell.enabled !== 'boolean') return false;
+    if (!Number.isInteger(rules.sell.refund) || rules.sell.refund < 0 || rules.sell.refund >= rules.drawCost) return false;
+    if (!Number.isInteger(rules.sell.perWaveLimit) || rules.sell.perWaveLimit < 0) return false;
+    if (!rules.exchange || typeof rules.exchange !== 'object' || Array.isArray(rules.exchange)) return false;
+    if (!Number.isInteger(rules.exchange.cost) || rules.exchange.cost < 0) return false;
+    if (!rules.bossReward || typeof rules.bossReward !== 'object' || Array.isArray(rules.bossReward)) return false;
+    if (!Array.isArray(rules.bossReward.waves)) return false;
+    if (!Number.isInteger(rules.bossReward.bonusCoins) || rules.bossReward.bonusCoins < 0) return false;
+    if (!Number.isInteger(rules.bossReward.freeDraws) || rules.bossReward.freeDraws < 0) return false;
+    if (rules.midBossReward !== undefined) {
+      var mb = rules.midBossReward;
+      if (!mb || typeof mb !== 'object' || Array.isArray(mb) || !Array.isArray(mb.waves)) return false;
+      if (!Number.isInteger(mb.bonusCoins) || mb.bonusCoins < 0) return false;
+    }
+    if (!Array.isArray(rules.abilityWaves) || !Array.isArray(rules.abilities) || rules.abilities.length < 3) return false;
+    return true;
+  }
+
+  function createGame(options) {
+    var opts = options || {};
+    var rules = resolveRules(opts.rules);
+    if (!rules) {
+      return envelope(false, null, 'RULES_NOT_LOADED', {});
+    }
+    if (!validateRules(rules)) {
+      return envelope(false, null, 'INVALID_RULES', {});
+    }
+    if (opts.rulesVersion !== undefined && opts.rulesVersion !== rules.rulesVersion) {
+      return envelope(false, null, 'RULES_VERSION_MISMATCH', {
+        expected: rules.rulesVersion,
+        got: opts.rulesVersion
+      });
+    }
+    var seed = normalizeSeed(opts.seed, rules);
+    var state = {
+      seed: seed,
+      rulesVersion: rules.rulesVersion,
+      ecoRngState: hash32(seed, 'eco'),
+      combatRngState: hash32(seed, 'combat'),
+      tick: 0,
+      wave: 1,
+      hp: rules.startHp,
+      maxHp: rules.maxHp,
+      coins: rules.startCoins,
+      luck: rules.luck.initial,
+      pityCount: 0,
+      mythicPityCount: 0,
+      freeDraws: 0,
+      bossRewardsGiven: 0,
+      freeDrawsUsed: 0,
+      bossRewardedWaves: [],
+      abilities: [],
+      pendingAbility: null,
+      waveSells: 0,
+      units: [],
+      enemies: [],
+      spawnQueue: buildWaveQueue(1, rules),
+      spawnCooldown: 0,
+      waveWaitTicks: 0,
+      ended: false,
+      victory: false,
+      finalBossKilled: false,
+      killScore: 0,
+      kills: 0,
+      nextUnitId: 1,
+      nextEnemyId: 1,
+      stats: {
+        draws: 0,
+        drawCommon: 0,
+        drawRare: 0,
+        drawLegend: 0,
+        drawMythic: 0,
+        pityTriggers: 0,
+        mythicPityTriggers: 0,
+        freeDrawsUsed: 0,
+        merges: 0,
+        exchanges: 0,
+        upgrades: 0,
+        allins: 0,
+        sells: 0
+      }
+    };
+    return envelope(true, state, null, { seed: seed, rulesVersion: rules.rulesVersion });
+  }
+
+  function handleDraw(state, action, rules) {
+    var count = action.count === undefined ? 1 : action.count;
+    if (!Number.isInteger(count) || count < 1) {
+      return envelope(false, state, 'INVALID_DRAW_COUNT', { count: count });
+    }
+    var useFree = false;
+    if (action.free === true) {
+      if (count !== 1) {
+        return envelope(false, state, 'INVALID_DRAW_COUNT', { count: count });
+      }
+      if ((state.freeDraws || 0) <= 0) {
+        return envelope(false, state, 'NO_FREE_DRAWS', { freeDraws: state.freeDraws || 0 });
+      }
+      useFree = true;
+    } else if (action.free !== false && count === 1 && (state.freeDraws || 0) > 0) {
+      useFree = true;
+    }
+
+    var totalCost = useFree ? 0 : rules.drawCost * count;
+    if (state.coins < totalCost) {
+      return envelope(false, state, 'INSUFFICIENT_COINS', { required: totalCost, coins: state.coins });
+    }
+    if (state.units.length + count > rules.maxSlots) {
+      return envelope(false, state, 'NO_FREE_SLOT', { free: rules.maxSlots - state.units.length, count: count });
+    }
+
+    state.coins -= totalCost;
+    if (useFree) {
+      state.freeDraws -= 1;
+      state.freeDrawsUsed = (state.freeDrawsUsed || 0) + 1;
+      if (!state.stats) state.stats = {};
+      state.stats.freeDrawsUsed = (state.stats.freeDrawsUsed || 0) + 1;
+    }
+
+    var mods = getAbilityModifiers(state, rules);
+    var effectivePityLimit = Math.max(1, rules.pityLimit - mods.pityReduce);
+    var mythicPityLimit = rules.mythicPityLimit;
+    var drawnUnits = [];
+    for (var i = 0; i < count; i++) {
+      var slotIdx = findFreeSlotIndex(state, rules);
+      var rarity;
+      if ((state.mythicPityCount || 0) >= mythicPityLimit - 1) {
+        rarity = 'mythic';
+        state.mythicPityCount = 0;
+        state.pityCount = 0;
+        state.stats.mythicPityTriggers = (state.stats.mythicPityTriggers || 0) + 1;
+        addLuck(state, rules.luck.events.pityTriggered, rules);
+      } else if (state.pityCount >= effectivePityLimit - 1) {
+        rarity = 'legend';
+        state.pityCount = 0;
+        state.mythicPityCount = (state.mythicPityCount || 0) + 1;
+        state.stats.pityTriggers += 1;
+        addLuck(state, rules.luck.events.pityTriggered, rules);
+      } else {
+        var mythicRate = clamp(
+          (rules.drawRates.mythic || 0) + state.luck * (rules.luck.drawMythicPerLuck || 0),
+          0.0005,
+          0.05
+        );
+        var legendRate = clamp(
+          rules.drawRates.legend + state.luck * rules.luck.drawLegendPerLuck,
+          0.005,
+          0.5
+        );
+        var rareRate = clamp(
+          rules.drawRates.rare + state.luck * rules.luck.drawRarePerLuck,
+          0.05,
+          0.95 - legendRate - mythicRate
+        );
+        var rRarity = nextEcoRand(state);
+        if (rRarity < mythicRate) {
+          rarity = 'mythic';
+          state.mythicPityCount = 0;
+          state.pityCount = 0;
+          addLuck(state, rules.luck.events.drawMythic !== undefined ? rules.luck.events.drawMythic : rules.luck.events.drawLegend, rules);
+        } else if (rRarity < mythicRate + legendRate) {
+          rarity = 'legend';
+          state.pityCount = 0;
+          state.mythicPityCount = (state.mythicPityCount || 0) + 1;
+          addLuck(state, rules.luck.events.drawLegend, rules);
+        } else if (rRarity < mythicRate + legendRate + rareRate) {
+          rarity = 'rare';
+          state.pityCount += 1;
+          state.mythicPityCount = (state.mythicPityCount || 0) + 1;
+        } else {
+          rarity = useFree ? 'rare' : 'common';
+          state.pityCount += 1;
+          state.mythicPityCount = (state.mythicPityCount || 0) + 1;
+        }
+      }
+
+      var rType = nextEcoRand(state);
+      var typeIdx = Math.floor(rType * rules.unitTypes.length);
+      if (typeIdx >= rules.unitTypes.length) typeIdx = rules.unitTypes.length - 1;
+      var typeId = rules.unitTypes[typeIdx].id;
+
+      var unit = {
+        id: state.nextUnitId++,
+        typeId: typeId,
+        rarity: rarity,
+        enhance: 0,
+        slotIndex: slotIdx,
+        cooldown: 0
+      };
+      state.units.push(unit);
+      drawnUnits.push(unit);
+      state.stats.draws += 1;
+      if (rarity === 'common') state.stats.drawCommon += 1;
+      else if (rarity === 'rare') state.stats.drawRare += 1;
+      else if (rarity === 'legend') state.stats.drawLegend += 1;
+      else if (rarity === 'mythic') state.stats.drawMythic = (state.stats.drawMythic || 0) + 1;
+    }
+
+    return envelope(true, state, null, {
+      drawn: drawnUnits,
+      pityCount: state.pityCount,
+      mythicPityCount: state.mythicPityCount,
+      freeUsed: useFree
+    });
+  }
+
+  function handleMerge(state, action, rules) {
+    var ids = action.unitIds;
+    if (!Array.isArray(ids) || ids.length !== rules.mergeCount) {
+      return envelope(false, state, 'INVALID_MERGE_COUNT', {});
+    }
+    var seen = Object.create(null);
+    var targets = [];
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (seen[id]) {
+        return envelope(false, state, 'DUPLICATE_UNIT_ID', { unitId: id });
+      }
+      seen[id] = true;
+      var found = null;
+      for (var u = 0; u < state.units.length; u++) {
+        if (state.units[u].id === id) {
+          found = state.units[u];
+          break;
+        }
+      }
+      if (!found) {
+        return envelope(false, state, 'UNIT_NOT_FOUND', { unitId: id });
+      }
+      targets.push(found);
+    }
+
+    var baseType = targets[0].typeId;
+    var baseRarity = targets[0].rarity;
+    for (var k = 1; k < targets.length; k++) {
+      if (targets[k].typeId !== baseType) {
+        return envelope(false, state, 'DIFFERENT_UNIT_TYPE', {});
+      }
+      if (targets[k].rarity !== baseRarity) {
+        return envelope(false, state, 'DIFFERENT_UNIT_RARITY', {});
+      }
+    }
+
+    var orderIdx = rules.mergeOrder.indexOf(baseRarity);
+    if (orderIdx < 0 || orderIdx >= rules.mergeOrder.length - 1) {
+      return envelope(false, state, 'MAX_RARITY_CANNOT_MERGE', { rarity: baseRarity });
+    }
+
+    var nextRarity = rules.mergeOrder[orderIdx + 1];
+    var targetSlot = targets[0].slotIndex;
+    var remaining = [];
+    for (var j = 0; j < state.units.length; j++) {
+      if (!seen[state.units[j].id]) {
+        remaining.push(state.units[j]);
+      }
+    }
+    var mergedUnit = {
+      id: state.nextUnitId++,
+      typeId: baseType,
+      rarity: nextRarity,
+      enhance: 0,
+      slotIndex: targetSlot,
+      cooldown: 0
+    };
+    remaining.push(mergedUnit);
+    state.units = remaining;
+    state.stats.merges += 1;
+
+    return envelope(true, state, null, { merged: mergedUnit });
+  }
+
+  function handleUpgrade(state, action, rules) {
+    var unitId = action.unitId;
+    var unit = null;
+    for (var i = 0; i < state.units.length; i++) {
+      if (state.units[i].id === unitId) {
+        unit = state.units[i];
+        break;
+      }
+    }
+    if (!unit) {
+      return envelope(false, state, 'UNIT_NOT_FOUND', { unitId: unitId });
+    }
+    if (unit.enhance >= rules.upgrade.maxLevel) {
+      return envelope(false, state, 'MAX_ENHANCE_REACHED', { enhance: unit.enhance });
+    }
+    var cost = rules.upgrade.cost;
+    if (state.coins < cost) {
+      return envelope(false, state, 'INSUFFICIENT_COINS', { required: cost, coins: state.coins });
+    }
+
+    state.coins -= cost;
+    state.stats.upgrades += 1;
+
+    var mods = getAbilityModifiers(state, rules);
+    var successRate = clamp(
+      rules.upgrade.successRate + state.luck * rules.luck.upgradeSuccessPerLuck + mods.upgradeSuccessAdd,
+      0.10,
+      0.90
+    );
+    var baseKeep = rules.upgrade.keepRate;
+    var baseDrop = rules.upgrade.dropRate;
+    var baseFail = baseKeep + baseDrop;
+    var rem = Math.max(0, 1 - successRate);
+    var keepRate = baseFail > 0 ? rem * (baseKeep / baseFail) : rem;
+    var dropRate = rem - keepRate;
+
+    var roll = nextEcoRand(state);
+    var outcome;
+    if (roll < successRate) {
+      unit.enhance += 1;
+      outcome = 'success';
+      addLuck(state, rules.luck.events.upgradeSuccess, rules);
+    } else if (roll < successRate + keepRate) {
+      outcome = 'keep';
+    } else {
+      unit.enhance = Math.max(rules.upgrade.minLevel, unit.enhance - rules.upgrade.dropAmount);
+      outcome = 'drop';
+      addLuck(state, rules.luck.events.upgradeDrop, rules);
+    }
+
+    return envelope(true, state, null, { outcome: outcome, unitId: unit.id, enhance: unit.enhance, dropRate: dropRate });
+  }
+
+  function handleAllin(state, rules) {
+    if (state.coins <= 0) {
+      return envelope(false, state, 'NO_COINS_FOR_ALLIN', { coins: state.coins });
+    }
+    var stake = state.coins;
+    state.stats.allins += 1;
+    var roll = nextEcoRand(state);
+    var won = roll < rules.allin.winRate;
+    if (won) {
+      state.coins = Math.floor(stake * rules.allin.winMultiplier);
+      addLuck(state, rules.luck.events.allinWin, rules);
+    } else {
+      state.coins = 0;
+      addLuck(state, rules.luck.events.allinLose, rules);
+    }
+    return envelope(true, state, null, { won: won, stake: stake, coins: state.coins });
+  }
+
+  function handleExchange(state, action, rules) {
+    var unitId = action.unitId;
+    var unit = null;
+    for (var i = 0; i < state.units.length; i++) {
+      if (state.units[i].id === unitId) {
+        unit = state.units[i];
+        break;
+      }
+    }
+    if (!unit) {
+      return envelope(false, state, 'UNIT_NOT_FOUND', { unitId: unitId });
+    }
+    if (unit.rarity === 'mythic') {
+      return envelope(false, state, 'MYTHIC_CANNOT_EXCHANGE', { unitId: unitId });
+    }
+    var cost = rules.exchange.cost;
+    if (state.coins < cost) {
+      return envelope(false, state, 'INSUFFICIENT_COINS', { required: cost, coins: state.coins });
+    }
+    var candidates = [];
+    for (var j = 0; j < rules.unitTypes.length; j++) {
+      if (rules.unitTypes[j].id !== unit.typeId) {
+        candidates.push(rules.unitTypes[j]);
+      }
+    }
+    if (candidates.length === 0) {
+      return envelope(false, state, 'NO_OTHER_UNIT_TYPE', {});
+    }
+    state.coins -= cost;
+    var r = nextEcoRand(state);
+    var idx = Math.floor(r * candidates.length);
+    if (idx >= candidates.length) idx = candidates.length - 1;
+    var oldTypeId = unit.typeId;
+    unit.typeId = candidates[idx].id;
+    if (!state.stats) state.stats = {};
+    state.stats.exchanges = (state.stats.exchanges || 0) + 1;
+    return envelope(true, state, null, {
+      unit: unit,
+      oldTypeId: oldTypeId,
+      newTypeId: unit.typeId,
+      cost: cost
+    });
+  }
+
+  function handleChooseAbility(state, action, rules) {
+    if (!state.pendingAbility || !Array.isArray(state.pendingAbility.choices)) {
+      return envelope(false, state, 'NO_PENDING_ABILITY', {});
+    }
+    var index = action.index;
+    if (!Number.isInteger(index) || index < 0 || index >= state.pendingAbility.choices.length) {
+      return envelope(false, state, 'INVALID_ABILITY_INDEX', { index: index });
+    }
+    var chosenId = state.pendingAbility.choices[index];
+    var abilityMap = buildAbilityMap(rules);
+    var def = abilityMap[chosenId];
+    if (!def) {
+      return envelope(false, state, 'UNKNOWN_ABILITY', { abilityId: chosenId });
+    }
+    if (!Array.isArray(state.abilities)) state.abilities = [];
+    state.abilities.push(chosenId);
+    state.pendingAbility = null;
+
+    if (def.effect === 'luckAdd') {
+      addLuck(state, def.value, rules);
+    } else if (def.effect === 'hpHeal') {
+      state.hp = Math.min(state.maxHp, state.hp + def.value);
+    }
+
+    return envelope(true, state, null, { chosen: chosenId, abilities: state.abilities });
+  }
+
+  function handleSell(state, action, rules) {
+    if (!rules.sell.enabled) {
+      return envelope(false, state, 'SELL_DISABLED', {});
+    }
+    if ((state.waveSells || 0) >= rules.sell.perWaveLimit) {
+      return envelope(false, state, 'SELL_WAVE_LIMIT_REACHED', { limit: rules.sell.perWaveLimit });
+    }
+    var unitId = action.unitId;
+    var idx = -1;
+    for (var i = 0; i < state.units.length; i++) {
+      if (state.units[i].id === unitId) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) {
+      return envelope(false, state, 'UNIT_NOT_FOUND', { unitId: unitId });
+    }
+    var sold = state.units.splice(idx, 1)[0];
+    var refund = rules.sell.refund;
+    state.coins += refund;
+    state.waveSells = (state.waveSells || 0) + 1;
+    if (!state.stats) state.stats = {};
+    state.stats.sells = (state.stats.sells || 0) + 1;
+    return envelope(true, state, null, { sold: sold, refund: refund, coins: state.coins, waveSells: state.waveSells });
+  }
+
+  function act(stateInput, action, customRules) {
+    var state = unwrapState(stateInput);
+    var rules = resolveRules(customRules);
+    if (!state || typeof state !== 'object') {
+      return envelope(false, null, 'INVALID_STATE', {});
+    }
+    if (!rules) {
+      return envelope(false, state, 'RULES_NOT_LOADED', {});
+    }
+    if (!validateRules(rules)) {
+      return envelope(false, state, 'INVALID_RULES', {});
+    }
+    if (state.ended) {
+      return envelope(false, state, 'GAME_ALREADY_ENDED', {});
+    }
+    if (!Number.isInteger(state.coins) || state.coins < 0) {
+      return envelope(false, state, 'INVALID_COINS', { coins: state.coins });
+    }
+    if (!action || typeof action !== 'object') {
+      return envelope(false, state, 'INVALID_ACTION', {});
+    }
+
+    if (action.type === 'draw') {
+      return handleDraw(state, action, rules);
+    }
+    if (action.type === 'merge') {
+      return handleMerge(state, action, rules);
+    }
+    if (action.type === 'upgrade') {
+      return handleUpgrade(state, action, rules);
+    }
+    if (action.type === 'allin') {
+      return handleAllin(state, rules);
+    }
+    if (action.type === 'sell') {
+      return handleSell(state, action, rules);
+    }
+    if (action.type === 'exchange') {
+      return handleExchange(state, action, rules);
+    }
+    if (action.type === 'chooseAbility') {
+      return handleChooseAbility(state, action, rules);
+    }
+    return envelope(false, state, 'UNKNOWN_ACTION_TYPE', { type: action.type });
+  }
+
+  function rollAbilityChoices(state, rules) {
+    var pool = [];
+    for (var i = 0; i < rules.abilities.length; i++) {
+      pool.push(rules.abilities[i].id);
+    }
+    var choices = [];
+    for (var k = 0; k < 3 && pool.length > 0; k++) {
+      var r = nextEcoRand(state);
+      var idx = Math.floor(r * pool.length);
+      if (idx >= pool.length) idx = pool.length - 1;
+      choices.push(pool.splice(idx, 1)[0]);
+    }
+    return choices;
+  }
+
+  function step(stateInput, customRules) {
+    var state = unwrapState(stateInput);
+    var rules = resolveRules(customRules);
+    if (!state || typeof state !== 'object') {
+      return envelope(false, null, 'INVALID_STATE', {});
+    }
+    if (!rules) {
+      return envelope(false, state, 'RULES_NOT_LOADED', {});
+    }
+    if (!validateRules(rules)) {
+      return envelope(false, state, 'INVALID_RULES', {});
+    }
+    if (state.ended) {
+      return envelope(true, state, null, { ended: true, victory: state.victory });
+    }
+    if (state.pendingAbility) {
+      return envelope(true, state, null, { pausedForAbility: true, pendingAbility: state.pendingAbility });
+    }
+
+    var pathInfo = getPathInfo(rules);
+    var unitMap = buildUnitMap(rules);
+    var mods = getAbilityModifiers(state, rules);
+
+    state.tick += 1;
+    // 전투 난수 1회 소비 (틱 동기화)
+    nextCombatRand(state);
+
+    // 1. 웨이브 대기 또는 스폰
+    if (state.waveWaitTicks > 0) {
+      state.waveWaitTicks -= 1;
+      if (state.waveWaitTicks === 0 && state.wave < rules.totalWaves) {
+        state.wave += 1;
+        state.waveSells = 0;
+        state.spawnQueue = buildWaveQueue(state.wave, rules);
+        state.spawnCooldown = 0;
+        if (rules.abilityWaves.indexOf(state.wave) >= 0) {
+          state.pendingAbility = {
+            wave: state.wave,
+            choices: rollAbilityChoices(state, rules)
+          };
+          return envelope(true, state, null, {
+            tick: state.tick,
+            wave: state.wave,
+            pausedForAbility: true,
+            pendingAbility: state.pendingAbility
+          });
+        }
+      }
+    } else if (state.spawnQueue.length > 0) {
+      if (state.spawnCooldown <= 0) {
+        var spec = state.spawnQueue.shift();
+        var startPt = getPointAtProgress(pathInfo, 0);
+        state.enemies.push({
+          id: state.nextEnemyId++,
+          type: spec.type,
+          hp: spec.hp,
+          maxHp: spec.maxHp,
+          speed: spec.speed,
+          coins: spec.coins,
+          baseDamage: spec.baseDamage,
+          score: spec.score,
+          progress: 0,
+          x: startPt.x,
+          y: startPt.y
+        });
+        state.spawnCooldown = state.spawnQueue.length > 0 ? rules.spawnIntervalTicks - 1 : 0;
+      } else {
+        state.spawnCooldown -= 1;
+      }
+    }
+
+    // 2. 적 이동 및 기지 도달 처리
+    var surviving = [];
+    for (var ei = 0; ei < state.enemies.length; ei++) {
+      var enemy = state.enemies[ei];
+      enemy.progress += enemy.speed;
+      if (enemy.progress >= pathInfo.totalLen) {
+        state.hp = Math.max(0, state.hp - enemy.baseDamage);
+        if (state.hp <= 0) {
+          state.hp = 0;
+          state.ended = true;
+          state.victory = false;
+          state.enemies = surviving;
+          return envelope(true, state, null, { ended: true, victory: false });
+        }
+      } else {
+        var pt = getPointAtProgress(pathInfo, enemy.progress);
+        enemy.x = pt.x;
+        enemy.y = pt.y;
+        surviving.push(enemy);
+      }
+    }
+    state.enemies = surviving;
+
+    // 3. 유닛 공격 처리
+    for (var ui = 0; ui < state.units.length; ui++) {
+      var unit = state.units[ui];
+      if (unit.cooldown > 0) {
+        unit.cooldown -= 1;
+      }
+      if (unit.cooldown === 0 && state.enemies.length > 0) {
+        var uPt = pathInfo.slotPoints[unit.slotIndex];
+        var stats = getUnitStats(unit, rules, unitMap, mods);
+        var rangeSq = stats.range * stats.range;
+        var target = null;
+        for (var ti = 0; ti < state.enemies.length; ti++) {
+          var cand = state.enemies[ti];
+          if (cand.hp <= 0) continue;
+          var dx = cand.x - uPt.x;
+          var dy = cand.y - uPt.y;
+          if (dx * dx + dy * dy <= rangeSq) {
+            if (
+              !target ||
+              cand.progress > target.progress ||
+              (cand.progress === target.progress && cand.id < target.id)
+            ) {
+              target = cand;
+            }
+          }
+        }
+        if (target) {
+          var finalDmg = (target.type === 'boss' || target.type === 'midboss')
+            ? Math.max(1, Math.round(stats.damage * mods.bossDamageMult))
+            : stats.damage;
+          target.hp -= finalDmg;
+          unit.cooldown = stats.attackInterval;
+        }
+      }
+    }
+
+    // 4. 적 처치 보상 및 웨이브 완료 확인
+    var aliveAfter = [];
+    for (var ai = 0; ai < state.enemies.length; ai++) {
+      var e = state.enemies[ai];
+      if (e.hp <= 0) {
+        state.coins += Math.max(0, Math.floor((e.coins || 0) * mods.coinGainMult));
+        state.kills += 1;
+        state.killScore += e.score;
+        if (e.type === 'midboss' && rules.midBossReward && Array.isArray(rules.midBossReward.waves) &&
+            rules.midBossReward.waves.indexOf(state.wave) >= 0) {
+          // 중간 보스: 한 웨이브에 한 마리라 처치당 한 번만 코인 보상(무료 뽑기는 대형 보스만)
+          state.coins += rules.midBossReward.bonusCoins;
+        }
+        if (e.type === 'boss') {
+          if (
+            rules.bossReward.waves.indexOf(state.wave) >= 0 &&
+            (!Array.isArray(state.bossRewardedWaves) || state.bossRewardedWaves.indexOf(state.wave) < 0)
+          ) {
+            if (!Array.isArray(state.bossRewardedWaves)) state.bossRewardedWaves = [];
+            state.bossRewardedWaves.push(state.wave);
+            state.coins += rules.bossReward.bonusCoins;
+            state.freeDraws = (state.freeDraws || 0) + rules.bossReward.freeDraws;
+            state.bossRewardsGiven = (state.bossRewardsGiven || 0) + rules.bossReward.freeDraws;
+          }
+          if (state.wave >= rules.totalWaves) {
+            state.finalBossKilled = true;
+          }
+        }
+      } else {
+        aliveAfter.push(e);
+      }
+    }
+    state.enemies = aliveAfter;
+
+    if (state.spawnQueue.length === 0 && state.enemies.length === 0) {
+      if (state.wave >= rules.totalWaves) {
+        if (state.finalBossKilled) {
+          state.ended = true;
+          state.victory = true;
+          return envelope(true, state, null, { ended: true, victory: true });
+        }
+        return envelope(true, state, null, { tick: state.tick, wave: state.wave });
+      }
+      if (state.waveWaitTicks === 0) {
+        state.waveWaitTicks = rules.waveWaitTicks;
+      }
+    }
+
+    return envelope(true, state, null, { tick: state.tick, wave: state.wave });
+  }
+
+  function isOver(stateInput) {
+    var state = unwrapState(stateInput);
+    return Boolean(state && state.ended);
+  }
+
+  function score(stateInput) {
+    var state = unwrapState(stateInput);
+    if (!state || typeof state !== 'object') return 0;
+    var base = (state.killScore || 0) + (state.wave || 1) * 100;
+    var bonus = state.victory ? 5000 + (state.hp || 0) * 50 : 0;
+    return Math.max(0, Math.floor(base + bonus));
+  }
+
+  function serialize(stateInput) {
+    var state = unwrapState(stateInput);
+    if (!state || typeof state !== 'object') {
+      return envelope(false, null, 'INVALID_STATE', {});
+    }
+    try {
+      var json = JSON.stringify(state);
+      return envelope(true, json, null, { tick: state.tick, wave: state.wave });
+    } catch (err) {
+      return envelope(false, null, 'SERIALIZE_ERROR', { message: String(err) });
+    }
+  }
+
+  function isValidRestoredState(obj, rules) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    if (!Number.isInteger(obj.seed) || obj.seed < 1 || obj.seed > 99999999) return false;
+    if (obj.rulesVersion !== rules.rulesVersion) return false;
+    if (typeof obj.ecoRngState !== 'number' || !Number.isFinite(obj.ecoRngState)) return false;
+    if (typeof obj.combatRngState !== 'number' || !Number.isFinite(obj.combatRngState)) return false;
+    if (!Number.isInteger(obj.tick) || obj.tick < 0) return false;
+    if (!Number.isInteger(obj.wave) || obj.wave < 1 || obj.wave > rules.totalWaves) return false;
+    if (!Number.isInteger(obj.hp) || obj.hp < 0 || obj.hp > rules.maxHp) return false;
+    if (!Number.isInteger(obj.coins) || obj.coins < 0) return false;
+    if (typeof obj.luck !== 'number' || !Number.isFinite(obj.luck) || obj.luck < rules.luck.min || obj.luck > rules.luck.max) return false;
+    if (!Number.isInteger(obj.pityCount) || obj.pityCount < 0 || obj.pityCount > rules.pityLimit - 1) return false;
+    if (!Number.isInteger(obj.mythicPityCount) || obj.mythicPityCount < 0 || obj.mythicPityCount > rules.mythicPityLimit - 1) return false;
+    var maxFreeDraws = rules.bossReward.waves.length * rules.bossReward.freeDraws;
+    if (!Number.isInteger(obj.freeDraws) || obj.freeDraws < 0 || obj.freeDraws > maxFreeDraws) return false;
+    if (!Number.isInteger(obj.waveSells) || obj.waveSells < 0 || obj.waveSells > rules.sell.perWaveLimit) return false;
+    if (!Array.isArray(obj.bossRewardedWaves)) return false;
+    var seenBossWaves = Object.create(null);
+    for (var bw = 0; bw < obj.bossRewardedWaves.length; bw++) {
+      var bWave = obj.bossRewardedWaves[bw];
+      if (!Number.isInteger(bWave) || rules.bossReward.waves.indexOf(bWave) < 0 || bWave > obj.wave || seenBossWaves[bWave]) {
+        return false;
+      }
+      seenBossWaves[bWave] = true;
+    }
+    var maxGivenByWaves = obj.bossRewardedWaves.length * rules.bossReward.freeDraws;
+    if (!Number.isInteger(obj.bossRewardsGiven) || obj.bossRewardsGiven < 0 || obj.bossRewardsGiven > maxGivenByWaves) return false;
+    if (!Number.isInteger(obj.freeDrawsUsed) || obj.freeDrawsUsed < 0 || obj.freeDrawsUsed > obj.bossRewardsGiven) return false;
+    if (obj.freeDraws > obj.bossRewardsGiven - obj.freeDrawsUsed) return false;
+
+    var abilityMap = buildAbilityMap(rules);
+    if (!Array.isArray(obj.abilities) || obj.abilities.length > rules.abilityWaves.length) return false;
+    for (var ab = 0; ab < obj.abilities.length; ab++) {
+      if (typeof obj.abilities[ab] !== 'string' || !abilityMap[obj.abilities[ab]]) return false;
+    }
+    if (obj.pendingAbility !== null) {
+      var pa = obj.pendingAbility;
+      if (!pa || typeof pa !== 'object' || Array.isArray(pa)) return false;
+      if (!Number.isInteger(pa.wave) || rules.abilityWaves.indexOf(pa.wave) < 0 || pa.wave > obj.wave) return false;
+      if (!Array.isArray(pa.choices) || pa.choices.length !== 3) return false;
+      var seenChoices = Object.create(null);
+      for (var pc = 0; pc < pa.choices.length; pc++) {
+        var cid = pa.choices[pc];
+        if (typeof cid !== 'string' || !abilityMap[cid] || seenChoices[cid]) return false;
+        seenChoices[cid] = true;
+      }
+    }
+    var passedAbilityWaves = 0;
+    for (var aw = 0; aw < rules.abilityWaves.length; aw++) {
+      if (rules.abilityWaves[aw] <= obj.wave) passedAbilityWaves += 1;
+    }
+    if (obj.abilities.length > passedAbilityWaves) return false;
+    if (obj.abilities.length < passedAbilityWaves) {
+      if (obj.pendingAbility === null || obj.abilities.length + 1 < passedAbilityWaves) return false;
+    }
+    if (typeof obj.ended !== 'boolean' || typeof obj.victory !== 'boolean' || typeof obj.finalBossKilled !== 'boolean') return false;
+    if (!Array.isArray(obj.units) || !Array.isArray(obj.enemies) || !Array.isArray(obj.spawnQueue)) return false;
+    if (obj.units.length > rules.maxSlots) return false;
+
+    // 최종 보스를 먼저 잡고 남은 적이 아직 있는 중간 상태도 정상이다(승리는 남은 적까지 전부 정리돼야 확정)
+    if (obj.finalBossKilled && (obj.wave !== rules.totalWaves || obj.hp <= 0)) {
+      return false;
+    }
+
+    var unitMap = buildUnitMap(rules);
+    var usedSlots = Object.create(null);
+    var usedIds = Object.create(null);
+    var maxUnitId = 0;
+    for (var i = 0; i < obj.units.length; i++) {
+      var u = obj.units[i];
+      if (!u || typeof u !== 'object' || Array.isArray(u)) return false;
+      if (!Number.isInteger(u.id) || u.id < 1 || usedIds[u.id]) return false;
+      usedIds[u.id] = true;
+      if (u.id > maxUnitId) maxUnitId = u.id;
+      if (typeof u.typeId !== 'string' || !unitMap[u.typeId]) return false;
+      if (typeof u.rarity !== 'string' || !Object.prototype.hasOwnProperty.call(rules.rarities, u.rarity)) return false;
+      if (!Number.isInteger(u.enhance) || u.enhance < rules.upgrade.minLevel || u.enhance > rules.upgrade.maxLevel) return false;
+      if (!Number.isInteger(u.slotIndex) || u.slotIndex < 0 || u.slotIndex >= rules.maxSlots) return false;
+      if (usedSlots[u.slotIndex]) return false;
+      usedSlots[u.slotIndex] = true;
+      if (!Number.isInteger(u.cooldown) || u.cooldown < 0) return false;
+    }
+    if (!Number.isInteger(obj.nextUnitId) || obj.nextUnitId < 1 || obj.nextUnitId <= maxUnitId) return false;
+    return true;
+  }
+
+  function restore(raw, customRules) {
+    var rules = resolveRules(customRules);
+    if (!rules) {
+      return envelope(false, null, 'RULES_NOT_LOADED', {});
+    }
+    if (!validateRules(rules)) {
+      return envelope(false, null, 'INVALID_RULES', {});
+    }
+    try {
+      var parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!isValidRestoredState(parsed, rules)) {
+        var fb1 = createGame({ rules: rules });
+        return envelope(true, fb1.payload, null, { restored: false, fallback: true, reason: 'INVALID_SCHEMA' });
+      }
+      var cloned = JSON.parse(JSON.stringify(parsed));
+      return envelope(true, cloned, null, { restored: true, fallback: false });
+    } catch (_) {
+      var fb2 = createGame({ rules: rules });
+      return envelope(true, fb2.payload, null, { restored: false, fallback: true, reason: 'PARSE_ERROR' });
+    }
+  }
+
+  return {
+    createGame: createGame,
+    act: act,
+    step: step,
+    isOver: isOver,
+    score: score,
+    serialize: serialize,
+    restore: restore
+  };
+}));

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="flaw-0-bag" d="M16 17 C10 22 9 31 11 39 C13 43 33 43 35 39 C37 31 36 22 30 17 Z"/>
+<clipPath id="flaw-0-bagc"><use href="#flaw-0-bag"/></clipPath>
+</defs>
+<path d="M17 10 L29 10 L27 17 L19 17 Z" fill="#6b344a" stroke="#2a1a12" stroke-width="2.8"/>
+<use href="#flaw-0-bag" fill="#522645"/>
+<g clip-path="url(#flaw-0-bagc)">
+<use href="#flaw-0-bag" fill="#823c62" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#flaw-0-bag" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<path d="M18 17 L28 17" stroke="#b03a48" stroke-width="2.8"/>
+<ellipse cx="23" cy="31" rx="6" ry="5" fill="#1e1018" stroke="#2a1a12" stroke-width="2.2"/>
+<path d="M19 27 L27 35 M27 27 L19 35" stroke="#d94452" stroke-width="2"/>
+<path d="M39 15 L44 8 L34 8 Z" fill="#e03a4e" stroke="#2a1a12" stroke-width="2"/>
+</svg>

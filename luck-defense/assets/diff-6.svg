@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="diff-6-aura" d="M24 2 L30 10 L39 7 L38 17 L46 22 L40 31 L43 40 L32 39 L24 46 L16 39 L5 40 L8 31 L2 22 L10 17 L9 7 L18 10 Z"/>
+<clipPath id="diff-6-aurac"><use href="#diff-6-aura"/></clipPath>
+<path id="diff-6-skull" d="M14 27 C14 19 18 15 24 15 C30 15 34 19 34 27 C34 31 31 33 30 34 L30 40 L18 40 L18 34 C17 33 14 31 14 27 Z"/>
+<clipPath id="diff-6-skullc"><use href="#diff-6-skull"/></clipPath>
+</defs>
+<use href="#diff-6-aura" fill="#820e1a"/>
+<g clip-path="url(#diff-6-aurac)">
+<use href="#diff-6-aura" fill="#d9242e" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#diff-6-aura" fill="none" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M14 17 L16 8 L21 13 L24 6 L27 13 L32 8 L34 17 Z" fill="#ffd23a" stroke="#2a1a12" stroke-width="2.4"/>
+<use href="#diff-6-skull" fill="#b81b28"/>
+<g clip-path="url(#diff-6-skullc)">
+<use href="#diff-6-skull" fill="#ff4d4d" transform="translate(-1.2 -1.4)"/>
+</g>
+<use href="#diff-6-skull" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<circle cx="20" cy="26" r="2.6" fill="#ffd84a" stroke="#2a1a12" stroke-width="1.4"/>
+<circle cx="28" cy="26" r="2.6" fill="#ffd84a" stroke="#2a1a12" stroke-width="1.4"/>
+<path d="M24 30 L22 33 L26 33 Z" fill="#2a1a12"/>
+<path d="M21 36 L21 40 M24 36 L24 40 M27 36 L27 40" stroke="#2a1a12" stroke-width="2"/>
+</svg>

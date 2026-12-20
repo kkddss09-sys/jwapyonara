@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>슬라임 파수꾼</title>
+<defs><style>.u-slimeguard-o{fill:none;stroke:#2a1a12}</style><radialGradient id="u-slimeguard-1g"><stop offset="0" stop-color="#1a0f08" stop-opacity=".42"/><stop offset=".6" stop-color="#1a0f08" stop-opacity=".25"/><stop offset="1" stop-color="#1a0f08" stop-opacity="0"/></radialGradient><path id="u-slimeguard-2d" d="M17 24 L23 21 L30 50 L25 52 Z"/><clipPath id="u-slimeguard-2c"><use href="#u-slimeguard-2d"/></clipPath><clipPath id="u-slimeguard-2l"><use href="#u-slimeguard-2d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-3d" d="M19 50 L34 46 L35 50 L20 54 Z"/><clipPath id="u-slimeguard-3c"><use href="#u-slimeguard-3d"/></clipPath><clipPath id="u-slimeguard-3l"><use href="#u-slimeguard-3d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-4d" d="M24.5 53 L29 52 L31 60 L26.5 61 Z"/><clipPath id="u-slimeguard-4c"><use href="#u-slimeguard-4d"/></clipPath><path id="u-slimeguard-5d" d="M17 76 C14 58 24 33 48 31 C70 29 84 48 84 70 C85 79 82 84 79 85 C79 89 74 90 73 86 C66 89 40 90 30 87 C28 91 22 91 22 86 C18 84 17 80 17 76 Z"/><clipPath id="u-slimeguard-5c"><use href="#u-slimeguard-5d"/></clipPath><clipPath id="u-slimeguard-5l"><use href="#u-slimeguard-5d" transform="translate(3 3)"/></clipPath><path id="u-slimeguard-6d" d="M33 38 C32 24 41 17 51 17 C62 17 70 25 69 38 C58 34 44 34 33 38 Z"/><clipPath id="u-slimeguard-6c"><use href="#u-slimeguard-6d"/></clipPath><clipPath id="u-slimeguard-6l"><use href="#u-slimeguard-6d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-7d" d="M30 39 C43 33 58 33 72 39 L71 44 C58 39 44 39 31 44 Z"/><clipPath id="u-slimeguard-7c"><use href="#u-slimeguard-7d"/></clipPath><clipPath id="u-slimeguard-7l"><use href="#u-slimeguard-7d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-8d" d="M46 18 C44 10 50 4 58 5 C55 8 56 11 60 12 C56 13 55 16 56 19 Z"/><clipPath id="u-slimeguard-8c"><use href="#u-slimeguard-8d"/></clipPath><clipPath id="u-slimeguard-8l"><use href="#u-slimeguard-8d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-9d" d="M40 64 C45 68 52 68 57 63 C56 72 42 73 40 64 Z"/><clipPath id="u-slimeguard-9c"><use href="#u-slimeguard-9d"/></clipPath><path id="u-slimeguard-10d" d="M71 50 a17 17 0 1 0 .1 0 Z"/><clipPath id="u-slimeguard-10c"><use href="#u-slimeguard-10d"/></clipPath><clipPath id="u-slimeguard-10l"><use href="#u-slimeguard-10d" transform="translate(2.2 2.2)"/></clipPath><path id="u-slimeguard-11d" d="M71 61 a6 6 0 1 0 .1 0 Z"/><clipPath id="u-slimeguard-11c"><use href="#u-slimeguard-11d"/></clipPath><clipPath id="u-slimeguard-11l"><use href="#u-slimeguard-11d" transform="translate(2.2 2.2)"/></clipPath></defs>
+<g id="shadow"><ellipse cx="50" cy="89" rx="33" ry="6.5" fill="url(#u-slimeguard-1g)"/></g>
+<g>
+<g id="weapon">
+<use href="#u-slimeguard-2d" fill="#8f9aa4"/><g clip-path="url(#u-slimeguard-2c)"><use href="#u-slimeguard-2d" fill="#ffffff" transform="translate(-1.6 -2)"/><g clip-path="url(#u-slimeguard-2l)"><use href="#u-slimeguard-2d" fill="#d7dde2" transform="translate(-1.6 -2)"/></g></g><use href="#u-slimeguard-2d" class="u-slimeguard-o" stroke-width="2.83"/>
+<path d="M20.5 25 L27 50" fill="none" stroke="#6c7680" stroke-width="1" opacity="0.7"/>
+<use href="#u-slimeguard-3d" fill="#8a5a1a"/><g clip-path="url(#u-slimeguard-3c)"><use href="#u-slimeguard-3d" fill="#f2c25a" transform="translate(-1.2 -1.5)"/><g clip-path="url(#u-slimeguard-3l)"><use href="#u-slimeguard-3d" fill="#c9902e" transform="translate(-1.2 -1.5)"/></g></g><use href="#u-slimeguard-3d" class="u-slimeguard-o" stroke-width="2.6"/>
+<use href="#u-slimeguard-4d" fill="#4e2c14"/><g clip-path="url(#u-slimeguard-4c)"><use href="#u-slimeguard-4d" fill="#7a4a26" transform="translate(-1.2 -1.5)"/></g><use href="#u-slimeguard-4d" class="u-slimeguard-o" stroke-width="2.36"/>
+</g>
+<g id="body">
+<g fill="#2a1a12" stroke="#2a1a12"><use href="#u-slimeguard-5d" stroke-width="6.74"/></g>
+<use href="#u-slimeguard-5d" fill="#a6e06a"/><g clip-path="url(#u-slimeguard-5c)"><use href="#u-slimeguard-5d" fill="#2f7d2a" transform="translate(-1.6 -1.6)"/><use href="#u-slimeguard-5d" fill="#8fd862" transform="translate(-4.8 -6)"/><g clip-path="url(#u-slimeguard-5l)"><use href="#u-slimeguard-5d" fill="#5cb53c" transform="translate(-4.8 -6)"/></g><path d="M27 50 C28 42 34 37 40 36 C36 40 32 45 31 52 Z" fill="#fff" opacity="0.6"/><path d="M26 58 a2.2 2.2 0 1 0 .1 0 Z" fill="#fff" opacity="0.55"/></g><use href="#u-slimeguard-5d" class="u-slimeguard-o" stroke-width="3.54"/>
+<circle cx="66" cy="44" r="2.2" fill="#a6e06a" opacity=".7"/><circle cx="30" cy="74" r="1.6" fill="#2f7d2a" opacity=".5"/><circle cx="35" cy="79" r="1" fill="#2f7d2a" opacity=".5"/>
+</g>
+<g id="head">
+<g fill="#2a1a12" stroke="#2a1a12"><use href="#u-slimeguard-6d" stroke-width="6.74"/></g>
+<path d="M31 43 C44 38 58 38 71 43 C66 48 60 47 52 46 C44 46 37 48 31 43 Z" fill="#2f7d2a" opacity=".75"/>
+<use href="#u-slimeguard-6d" fill="#b9a77a"/><g clip-path="url(#u-slimeguard-6c)"><use href="#u-slimeguard-6d" fill="#56616c" transform="translate(-1.6 -1.6)"/><use href="#u-slimeguard-6d" fill="#c2ccd3" transform="translate(-3.2 -4)"/><g clip-path="url(#u-slimeguard-6l)"><use href="#u-slimeguard-6d" fill="#8d99a3" transform="translate(-3.2 -4)"/></g><path d="M38 26 C41 21 46 19 50 19 C45 22 42 25 40 30 Z" fill="#fff" opacity="0.55"/></g><use href="#u-slimeguard-6d" class="u-slimeguard-o" stroke-width="3.54"/>
+<use href="#u-slimeguard-7d" fill="#6e4720"/><g clip-path="url(#u-slimeguard-7c)"><use href="#u-slimeguard-7d" fill="#d9a65a" transform="translate(-1.6 -2)"/><g clip-path="url(#u-slimeguard-7l)"><use href="#u-slimeguard-7d" fill="#a9773a" transform="translate(-1.6 -2)"/></g></g><use href="#u-slimeguard-7d" class="u-slimeguard-o" stroke-width="2.83"/>
+<circle cx="38" cy="39.5" r="1.1" fill="#f0d89a"/><circle cx="51" cy="37.6" r="1.1" fill="#f0d89a"/><circle cx="64" cy="39.5" r="1.1" fill="#f0d89a"/>
+<use href="#u-slimeguard-8d" fill="#952a1c"/><g clip-path="url(#u-slimeguard-8c)"><use href="#u-slimeguard-8d" fill="#f27a4a" transform="translate(-1.76 -2.2)"/><g clip-path="url(#u-slimeguard-8l)"><use href="#u-slimeguard-8d" fill="#d9452b" transform="translate(-1.76 -2.2)"/></g></g><use href="#u-slimeguard-8d" class="u-slimeguard-o" stroke-width="2.83"/>
+<path d="M50 15 C51 11 53 9 56 8" fill="none" stroke="#952a1c" stroke-width="1"/>
+</g>
+<g id="face">
+<ellipse cx="39" cy="54" rx="7" ry="8" fill="#fffaf0" stroke="#2a1a12" stroke-width="2.2"/>
+<circle cx="40.2" cy="54.6" r="5.04" fill="#4a7a1a"/>
+<circle cx="40.2" cy="54.8" r="2.772" fill="#160d08"/>
+<circle cx="38.184" cy="52.332" r="1.6128" fill="#fff"/>
+<circle cx="41.964" cy="56.616" r="0.8064" fill="#fff" opacity=".8"/>
+<ellipse cx="58" cy="54" rx="7" ry="8" fill="#fffaf0" stroke="#2a1a12" stroke-width="2.2"/>
+<circle cx="58.4" cy="54.6" r="5.04" fill="#4a7a1a"/>
+<circle cx="58.4" cy="54.8" r="2.772" fill="#160d08"/>
+<circle cx="56.384" cy="52.332" r="1.6128" fill="#fff"/>
+<circle cx="60.164" cy="56.616" r="0.8064" fill="#fff" opacity=".8"/>
+<path d="M32.5 44.5 L45 47.5" fill="none" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M65.5 44.5 L53 47.5" fill="none" stroke="#2a1a12" stroke-width="2.8"/>
+<use href="#u-slimeguard-9d" fill="#3a0e08"/><g clip-path="url(#u-slimeguard-9c)"><use href="#u-slimeguard-9d" fill="#5a1a12" transform="translate(-3.2 -4)"/></g><use href="#u-slimeguard-9d" class="u-slimeguard-o" stroke-width="2.36"/>
+<path d="M44.5 66 L46.3 69 L48 66.6 Z" fill="#fff"/>
+<ellipse cx="34" cy="61" rx="3.2" ry="1.8" fill="#ff8a7a" opacity=".55"/><ellipse cx="64" cy="61" rx="3.2" ry="1.8" fill="#ff8a7a" opacity=".55"/>
+</g>
+<g id="shield">
+<g fill="#2a1a12" stroke="#2a1a12"><g transform="translate(76 72) scale(.88) translate(-71 -67)"><use href="#u-slimeguard-10d" stroke-width="6.74"/></g></g>
+<g transform="translate(76 72) scale(.88) translate(-71 -67)">
+<use href="#u-slimeguard-10d" fill="#d6a868"/><g clip-path="url(#u-slimeguard-10c)"><use href="#u-slimeguard-10d" fill="#6b4220" transform="translate(-1.6 -1.6)"/><use href="#u-slimeguard-10d" fill="#cf9a58" transform="translate(-3.2 -4)"/><g clip-path="url(#u-slimeguard-10l)"><use href="#u-slimeguard-10d" fill="#a8743c" transform="translate(-3.2 -4)"/></g></g><use href="#u-slimeguard-10d" class="u-slimeguard-o" stroke-width="3.54"/>
+<path d="M58 60 C64 58 79 58 86 61 M56 69 C66 67 78 67 88 70 M58 77 C64 76 78 76 86 78" fill="none" stroke="#5a3418" stroke-width="1.1" opacity="0.8"/>
+<circle cx="71" cy="67" r="15.3" fill="none" stroke="#8d99a3" stroke-width="3.4"/><path d="M60 57 A15.3 15.3 0 0 1 75 52.2" fill="none" stroke="#d3dbe0" stroke-width="1.4"/>
+<path d="M71 50 a17 17 0 1 0 .1 0 Z" fill="none" stroke="#2a1a12" stroke-width="2.6" transform="translate(0 0)" stroke-dasharray="0"/>
+<path d="M71 53.6 a13.4 13.4 0 1 0 .1 0 Z" fill="none" stroke="#2a1a12" stroke-width="1.4"/>
+<use href="#u-slimeguard-11d" fill="#6a7680"/><g clip-path="url(#u-slimeguard-11c)"><use href="#u-slimeguard-11d" fill="#e8eef2" transform="translate(-1.6 -2)"/><g clip-path="url(#u-slimeguard-11l)"><use href="#u-slimeguard-11d" fill="#b7c2ca" transform="translate(-1.6 -2)"/></g><path d="M68 64 a1.6 1.6 0 1 0 .1 0 Z" fill="#fff" opacity="0.8"/></g><use href="#u-slimeguard-11d" class="u-slimeguard-o" stroke-width="2.36"/>
+<circle cx="71" cy="52.5" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="71" cy="83.5" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="55.5" cy="67" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="86.5" cy="67" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="60" cy="56" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="82" cy="56" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="60" cy="78" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+<circle cx="82" cy="78" r="1.1" fill="#e6ecef" stroke="#2a1a12" stroke-width=".7"/>
+</g>
+</g>
+</g>
+</svg>

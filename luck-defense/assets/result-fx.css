@@ -1,0 +1,170 @@
+/* 결과 화면 연출 (Claude Opus, 지시30) — #resultFxLayer 안 장식 + 점수 겹쳐 그리기 */
+
+/* ---------- 점수 카운트업 겹쳐 그리기 ---------- */
+#resultScore { position: relative; }
+#resultScore.rfx-counting { color: transparent !important; text-shadow: none !important; }
+#resultScore.rfx-counting::after {
+  content: attr(data-rfx-count);
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  color: #5a2e0c;
+  text-shadow: 0 1px 0 rgba(255, 245, 215, .7);
+  white-space: nowrap;
+}
+#resultScore.rfx-bump::after { animation: rfxBump .42s cubic-bezier(.3, 1.9, .5, 1); }
+#resultScore.rfx-bump { animation: rfxGlow 1s ease-out; }
+#resultScore.rfx-quiet::after { color: #4a3a2c; }
+@keyframes rfxBump {
+  0% { transform: translateX(-50%) scale(1); }
+  45% { transform: translateX(-50%) scale(1.22); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@keyframes rfxGlow {
+  0% { filter: drop-shadow(0 0 0 rgba(242, 193, 78, 0)); }
+  30% { filter: drop-shadow(0 0 10px rgba(242, 193, 78, .9)); }
+  100% { filter: drop-shadow(0 0 0 rgba(242, 193, 78, 0)); }
+}
+
+/* ---------- 승리 ---------- */
+.rfx-rays {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 226, 140, .55) 0deg 9deg, rgba(255, 226, 140, 0) 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, rgba(0,0,0,.6) 30%, transparent 62%);
+          mask: radial-gradient(circle, #000 8%, rgba(0,0,0,.6) 30%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: rfxRays 1.8s ease-out forwards;
+}
+@keyframes rfxRays {
+  0% { opacity: 0; transform: rotate(0) scale(.4); }
+  20% { opacity: 1; }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: rotate(40deg) scale(1.1); }
+}
+
+.rfx-medal {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  width: 54px;
+  height: 64px;
+  filter: drop-shadow(0 4px 4px rgba(60, 30, 0, .45));
+  animation: rfxMedal .7s cubic-bezier(.2, 1.5, .4, 1) .35s both, rfxSway 3s ease-in-out 1.7s infinite;
+  transform-origin: 50% 0;
+}
+.rfx-medal svg { width: 100%; height: 100%; display: block; }
+.rfx-medal.rfx-still { animation: none; }
+@keyframes rfxMedal {
+  0% { opacity: 0; transform: translateY(-30px) scale(.2) rotate(-40deg); }
+  60% { opacity: 1; transform: translateY(4px) scale(1.25) rotate(8deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rfxSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.rfx-p {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  margin: -5px 0 0 -3px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: rfxFly 1.15s cubic-bezier(.15, .7, .4, 1) forwards;
+}
+.rfx-p-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px 2px rgba(255, 230, 150, .9);
+}
+@keyframes rfxFly {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+}
+
+/* 승리 문구 글자 반짝 (기존 리본 모양 유지, 빛만 지나감) */
+#resultOverlay.rfx-win-on #resultTitle {
+  background-image:
+    linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #ffe7a0 0%, #f2c14e 50%, #c4841f 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 170% 0, 0 0;
+  animation: rfxTitleShine 2.6s ease-in-out .9s infinite;
+}
+@keyframes rfxTitleShine {
+  0% { background-position: 170% 0, 0 0; }
+  40%, 100% { background-position: -70% 0, 0 0; }
+}
+
+/* ---------- 패배 ---------- */
+.rfx-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, rgba(40, 28, 20, 0) 30%, rgba(30, 20, 14, .28) 100%);
+  animation: rfxFade .8s ease-out both;
+}
+@keyframes rfxFade { from { opacity: 0; } to { opacity: 1; } }
+.rfx-ash {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 6px 2px rgba(255, 140, 40, .7);
+  opacity: 0;
+  animation: rfxAsh 1.1s ease-out forwards;
+}
+@keyframes rfxAsh {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  25% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--dx), -90px) scale(.3); }
+}
+
+/* "다시 도전!" 부드러운 강조: 다시 하기 단추 맥박 + 작은 말풍선 */
+#resultOverlay.rfx-lose-on #btnRestart {
+  position: relative;
+  overflow: visible;
+  animation: rfxRetry 1.8s ease-in-out 1s infinite;
+}
+#resultOverlay.rfx-lose-on #btnRestart::before {
+  content: "다시 도전!";
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 16px;
+  white-space: nowrap;
+  color: #3a2006;
+  background: #ffe39a;
+  border: 1px solid #7a4a0c;
+  animation: rfxTag .5s cubic-bezier(.2, 1.6, .4, 1) .8s both;
+  pointer-events: none;
+}
+@keyframes rfxRetry {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes rfxTag {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
+/* 패배 시 채도 낮춘 창 안에서도 단추와 말풍선은 또렷하게 보이도록은 기존 ui.css 를 따름 */
+
+@media (prefers-reduced-motion: reduce) {
+  .rfx-rays, .rfx-p, .rfx-ash { display: none !important; }
+  .rfx-medal, #resultOverlay.rfx-win-on #resultTitle,
+  #resultOverlay.rfx-lose-on #btnRestart, #resultOverlay.rfx-lose-on #btnRestart::before,
+  #resultScore.rfx-bump, #resultScore.rfx-bump::after { animation: none !important; }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <title>적 입구 — 바위 동굴</title>
+  <defs>
+    <radialGradient id="gStone" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#c9c2ae"/><stop offset="0.6" stop-color="#8d8572"/><stop offset="1" stop-color="#565042"/>
+    </radialGradient>
+    <radialGradient id="gHole" cx="0.5" cy="0.75" r="0.7">
+      <stop offset="0" stop-color="#7a1d14"/><stop offset="0.45" stop-color="#2a0d0a"/><stop offset="1" stop-color="#0c0605"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="110" rx="46" ry="9" fill="#1b1208" opacity="0.4"/>
+  <!-- 바위 덩어리 -->
+  <path d="M4 108 L6 70 Q8 40 28 26 Q50 12 72 24 Q94 38 96 72 L96 108 Z" fill="url(#gStone)" stroke="#2a241b" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M14 52 Q22 34 40 28 M70 30 Q84 40 88 58" fill="none" stroke="#efe9d8" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
+  <path d="M30 30 L36 46 L28 60 M74 34 L66 50 L74 64 M12 86 L22 80 M88 86 L78 80" fill="none" stroke="#4a4234" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 입구 -->
+  <path d="M24 108 L24 76 Q26 50 50 48 Q74 50 76 76 L76 108 Z" fill="url(#gHole)" stroke="#2a241b" stroke-width="4"/>
+  <!-- 붉은 눈빛 -->
+  <ellipse cx="42" cy="80" rx="3.2" ry="2" fill="#ff6b4a"/><ellipse cx="58" cy="80" rx="3.2" ry="2" fill="#ff6b4a"/>
+  <!-- 이끼 / 덩굴 -->
+  <path d="M24 60 Q30 50 40 50 Q44 56 38 62 M76 60 Q70 50 60 50" fill="none" stroke="#4f8a2e" stroke-width="4" stroke-linecap="round"/>
+  <!-- 말뚝 -->
+  <path d="M10 108 L12 86 L16 82 L20 86 L20 108 Z M82 108 L82 86 L86 82 L90 86 L90 108 Z" fill="#8a5a2b" stroke="#2c1c0d" stroke-width="3"/>
+  <circle cx="15" cy="78" r="5" fill="#efe6cf" stroke="#5a4a30" stroke-width="2"/>
+  <circle cx="13.5" cy="77" r="1.2" fill="#3b2a1a"/><circle cx="16.5" cy="77" r="1.2" fill="#3b2a1a"/>
+</svg>

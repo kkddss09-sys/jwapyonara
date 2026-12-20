@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="cls-guide-map" d="M5 12 L17 8 L29 12 L41 8 L41 36 L29 40 L17 36 L5 40 Z"/>
+<clipPath id="cls-guide-mapc"><use href="#cls-guide-map"/></clipPath>
+<circle id="cls-guide-ring" cx="29" cy="26" r="13"/>
+<clipPath id="cls-guide-ringc"><use href="#cls-guide-ring"/></clipPath>
+</defs>
+<use href="#cls-guide-map" fill="#c99f62"/>
+<g clip-path="url(#cls-guide-mapc)">
+<use href="#cls-guide-map" fill="#f3dcb2" transform="translate(-1.2 -1.6)"/>
+<path d="M17 8 L17 36 M29 12 L29 40" stroke="#b08448" stroke-width="2"/>
+<path d="M9 20 Q14 16 19 22 T28 19" fill="none" stroke="#9b4b2a" stroke-width="2" stroke-dasharray="2.5 2"/>
+</g>
+<use href="#cls-guide-map" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<use href="#cls-guide-ring" fill="#b47514"/>
+<g clip-path="url(#cls-guide-ringc)">
+<use href="#cls-guide-ring" fill="#ffd24c" transform="translate(-1 -1.4)"/>
+<use href="#cls-guide-ring" fill="none" stroke="#fff6b8" stroke-width="2" transform="translate(0.8 1)" opacity=".85"/>
+</g>
+<use href="#cls-guide-ring" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<circle cx="29" cy="26" r="9" fill="#fdf6e2" stroke="#2a1a12" stroke-width="2"/>
+<path d="M29 18 L32.2 26 L29 24.5 L25.8 26 Z" fill="#e03a3a" stroke="#2a1a12" stroke-width="1.6"/>
+<path d="M29 34 L32.2 26 L29 27.5 L25.8 26 Z" fill="#3a7ad8" stroke="#2a1a12" stroke-width="1.6"/>
+<circle cx="29" cy="26" r="2.2" fill="#ffd24c" stroke="#2a1a12" stroke-width="1.4"/>
+</svg>

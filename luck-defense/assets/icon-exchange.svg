@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id="i-exchange-1" d="M6 18 L30 18 L30 11 L43 21 L30 31 L30 24 L6 24 Z"/><clipPath id="i-exchange-1c"><use href="#i-exchange-1"/></clipPath><path id="i-exchange-2" d="M42 32 L18 32 L18 25 L5 35 L18 45 L18 38 L42 38 Z"/><clipPath id="i-exchange-2c"><use href="#i-exchange-2"/></clipPath></defs>
+<use href="#i-exchange-1" fill="#1a7ab0"/><g clip-path="url(#i-exchange-1c)"><use href="#i-exchange-1" fill="#6ad0ff" transform="translate(-1.12 -1.6)"/><use href="#i-exchange-1" fill="none" stroke="#e0f8ff" stroke-width="2.24" transform="translate(0.8 1.12)" opacity=".9"/></g><use href="#i-exchange-1" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+<use href="#i-exchange-2" fill="#c0500e"/><g clip-path="url(#i-exchange-2c)"><use href="#i-exchange-2" fill="#ff9a3a" transform="translate(-1.12 -1.6)"/><use href="#i-exchange-2" fill="none" stroke="#ffe0a0" stroke-width="2.24" transform="translate(0.8 1.12)" opacity=".9"/></g><use href="#i-exchange-2" fill="none" stroke="#2a1a12" stroke-width="3.2"/>
+</svg>

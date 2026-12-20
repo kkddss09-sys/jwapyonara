@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <title>아군 기지 — 돌 성채</title>
+  <defs>
+    <linearGradient id="gWallS" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#efe6d0"/><stop offset="0.7" stop-color="#cdbf9e"/><stop offset="1" stop-color="#a89a7a"/>
+    </linearGradient>
+    <linearGradient id="gRoofS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b8fd1"/><stop offset="1" stop-color="#244c86"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="112" rx="46" ry="8" fill="#1b1208" opacity="0.4"/>
+  <!-- 좌우 탑 -->
+  <rect x="6" y="46" width="22" height="64" fill="url(#gWallS)" stroke="#2c1c0d" stroke-width="4"/>
+  <rect x="72" y="46" width="22" height="64" fill="url(#gWallS)" stroke="#2c1c0d" stroke-width="4"/>
+  <path d="M2 48 L17 22 L32 48 Z M68 48 L83 22 L98 48 Z" fill="url(#gRoofS)" stroke="#2c1c0d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M8 46 L17 28 M74 46 L83 28" stroke="#9cc0ee" stroke-width="2.4" opacity="0.8"/>
+  <!-- 가운데 성벽 -->
+  <rect x="24" y="60" width="52" height="50" fill="url(#gWallS)" stroke="#2c1c0d" stroke-width="4"/>
+  <path d="M24 60 L24 52 L32 52 L32 58 L40 58 L40 52 L48 52 L48 58 L56 58 L56 52 L64 52 L64 58 L72 58 L72 52 L76 52 L76 60" fill="url(#gWallS)" stroke="#2c1c0d" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 돌 줄눈 -->
+  <path d="M24 74 L76 74 M24 90 L76 90 M36 60 L36 74 M60 60 L60 74 M48 74 L48 90 M6 66 L28 66 M6 86 L28 86 M72 66 L94 66 M72 86 L94 86" stroke="#8a7d60" stroke-width="1.6"/>
+  <!-- 성문 -->
+  <path d="M38 110 L38 86 Q50 72 62 86 L62 110 Z" fill="#6b4220" stroke="#2c1c0d" stroke-width="3.5"/>
+  <path d="M44 110 L44 84 M50 110 L50 80 M56 110 L56 84" stroke="#3d2610" stroke-width="2"/>
+  <!-- 창 -->
+  <rect x="13" y="56" width="8" height="10" rx="4" fill="#ffd77a" stroke="#2c1c0d" stroke-width="2"/>
+  <rect x="79" y="56" width="8" height="10" rx="4" fill="#ffd77a" stroke="#2c1c0d" stroke-width="2"/>
+  <!-- 깃발 -->
+  <path d="M17 22 L17 6 M83 22 L83 6" stroke="#2c1c0d" stroke-width="2.6"/>
+  <path d="M17 6 L31 10 L17 15 Z M83 6 L97 10 L83 15 Z" fill="#d6402c" stroke="#2c1c0d" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 방패 문장 -->
+  <path d="M50 62 L58 64 L57 72 Q50 78 43 72 L42 64 Z" fill="#2f6fd6" stroke="#2c1c0d" stroke-width="2"/>
+  <path d="M50 65 L50 74" stroke="#f2c14e" stroke-width="2"/>
+</svg>

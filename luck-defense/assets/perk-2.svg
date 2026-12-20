@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<path id="perk-2-glass" d="M13 10 L35 10 C35 19 28 22 26 24 C28 26 35 29 35 38 L13 38 C13 29 20 26 22 24 C20 22 13 19 13 10 Z"/>
+<clipPath id="perk-2-glassc"><use href="#perk-2-glass"/></clipPath>
+</defs>
+<use href="#perk-2-glass" fill="#8fd6c8"/>
+<g clip-path="url(#perk-2-glassc)">
+<use href="#perk-2-glass" fill="#d9fff4" transform="translate(-1.2 -1.4)"/>
+<path d="M15 38 L33 38 L24 27 Z" fill="#ffd24c"/>
+<path d="M16 14 L32 14 L24 22 Z" fill="#ffd24c"/>
+</g>
+<use href="#perk-2-glass" fill="none" stroke="#2a1a12" stroke-width="3"/>
+<rect x="10" y="6" width="28" height="5" rx="2" fill="#46c958" stroke="#2a1a12" stroke-width="2.8"/>
+<rect x="10" y="37" width="28" height="5" rx="2" fill="#46c958" stroke="#2a1a12" stroke-width="2.8"/>
+<path d="M40 8 L44.5 15 L35.5 15 Z" fill="#5ce066" stroke="#2a1a12" stroke-width="2"/>
+</svg>

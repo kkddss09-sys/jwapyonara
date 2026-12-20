@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>운빨 디펜스 — 합성·강화·올인 30웨이브</title>
+  <meta name="description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 30웨이브 보스를 막는 운빨 디펜스!">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="운빨 디펜스 — 합성·강화·올인 30웨이브">
+  <meta property="og:description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 30웨이브 보스를 막는 1인 디펜스!">
+  <meta property="og:url" content="https://jwapyonara.com/luck-defense/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jwapyonara.com/luck-defense/og.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222a3a'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='38'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+  <style>
+    /* 색 체계: 짙은 남색 바탕 + 청동 테두리 / 포인트 금색(주요) · 청록(보조) */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0a0f1a;
+      color: #ece4d2;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 6px 0;
+      background: radial-gradient(ellipse at 50% 0%, #1b2436 0%, #0a0f1a 70%);
+    }
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      max-height: 700px;
+      background: linear-gradient(180deg, #161d2b 0%, #121826 55%, #17130f 100%);
+      border: 1px solid #4a3c28;
+      border-radius: 14px;
+      padding: 6px 8px 7px;
+      box-shadow: 0 0 0 1px #0a0d14, inset 0 1px 0 rgba(255, 233, 190, 0.08), 0 14px 34px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    button {
+      min-height: 44px;
+      min-width: 44px;
+      border: 1px solid #0b0e15;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #3a4356 0%, #2a3142 100%);
+      color: #ece4d2;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.32), 0 2px 0 rgba(0, 0, 0, 0.45);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+      transition: filter 0.1s ease, transform 0.06s ease;
+    }
+    button:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.32), 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+    button:disabled {
+      opacity: 0.38;
+      filter: saturate(0.4);
+      cursor: not-allowed;
+    }
+
+    /* 공통 패널: 가는 청동 테두리 */
+    .topbar, .hud-item, .unit-bar, .ability-bar {
+      background: linear-gradient(180deg, rgba(36, 44, 60, 0.95) 0%, rgba(24, 30, 42, 0.95) 100%);
+      border: 1px solid #5a4a30;
+      box-shadow: inset 0 1px 0 rgba(255, 228, 170, 0.08), 0 1px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 44px;
+      border-radius: 9px;
+      padding: 0 0 0 10px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #f2d48a;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 0 #4a2f0c, 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    .sub-meta {
+      font-size: 10.5px;
+      color: #8b93a5;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .top-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .btn-top {
+      font-size: 12px;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .hud-item {
+      border-radius: 7px;
+      padding: 3px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+    .hud-label {
+      font-size: 9.5px;
+      color: #8b93a5;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+    .hud-val {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ece4d2;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+    }
+    .hud-val.wave { color: #7fd3e6; }
+    .hud-val.hp { color: #f2827a; }
+    .hud-val.coins { color: #f2c14e; }
+    .hud-val.luck-pos { color: #8fd694; }
+    .hud-val.luck-neg { color: #f2827a; }
+    .hud-val.luck-zero { color: #a3aab8; }
+
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      padding: 3px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #6b5434 0%, #3e2f1c 100%);
+      box-shadow: 0 0 0 1px #0b0e15, inset 0 1px 0 rgba(255, 226, 160, 0.35), 0 4px 10px rgba(0, 0, 0, 0.5);
+      align-self: center;
+    }
+    canvas {
+      width: 320px;
+      height: 340px;
+      max-width: 100%;
+      background: #6f9a45;
+      border-radius: 7px;
+      border: 1px solid #1b140b;
+      display: block;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .unit-bar {
+      border-radius: 7px;
+      padding: 3px 8px;
+      min-height: 38px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    .unit-thumb {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: radial-gradient(circle at 50% 40%, #3a4356 0%, #151a25 100%);
+      border: 1px solid #7a6440;
+      object-fit: contain;
+      display: none;
+    }
+    .unit-info-text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+    }
+    .unit-main {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ece4d2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unit-sub {
+      font-size: 10.5px;
+      color: #8b93a5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unit-sub.warn { color: #f2c14e; font-weight: 700; }
+    .unit-sub.ok { color: #8fd694; font-weight: 700; }
+    .unit-sub.err { color: #f2827a; font-weight: 700; }
+    .unit-sub.mythic { color: #f0a6d8; font-weight: 800; }
+
+    .ability-bar {
+      border-radius: 6px;
+      padding: 2px 8px;
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: #8b93a5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(20, 25, 36, 0.8);
+      border-color: #3a3122;
+    }
+    .ability-chip {
+      color: #7fd3e6;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-row-1 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .ctrl-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 5px;
+    }
+    .ctrl-row-2-split {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .ctrl-row-1 button {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .ctrl-row-2-split button {
+      font-size: 11.5px;
+      padding: 0 2px;
+      white-space: nowrap;
+    }
+    /* 주요 포인트 1: 금색 */
+    .btn-draw, .btn-primary {
+      background: linear-gradient(180deg, #e9b84f 0%, #b97f22 100%);
+      border-color: #3d2608;
+      color: #2a1804;
+      text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+    }
+    /* 주요 포인트 2: 청록 */
+    .btn-upgrade {
+      background: linear-gradient(180deg, #3f9fb8 0%, #23677e 100%);
+      border-color: #0b2630;
+    }
+    .btn-allin, .btn-danger {
+      background: linear-gradient(180deg, #4a3a2a 0%, #33281d 100%);
+      color: #f2c14e;
+      border-color: #120c06;
+    }
+    .btn-merge, .btn-sell, .btn-exchange, .btn-speed, .btn-pause {
+      background: linear-gradient(180deg, #3a4356 0%, #2a3142 100%);
+    }
+    .btn-merge.active {
+      background: linear-gradient(180deg, #3f9fb8 0%, #23677e 100%);
+      box-shadow: 0 0 0 2px #f2c14e, inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+    }
+    .btn-pause.paused {
+      background: linear-gradient(180deg, #e9b84f 0%, #b97f22 100%);
+      color: #2a1804;
+      text-shadow: none;
+    }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #6b7280;
+      padding: 0 3px;
+      line-height: 1.2;
+    }
+    #pityNote {
+      color: #a08b62;
+      font-weight: 700;
+    }
+
+    /* 오버레이 — 두루마리(양피지) 공통 스타일 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 45%, rgba(10, 14, 24, 0.55) 0%, rgba(6, 8, 14, 0.85) 100%);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px;
+      z-index: 20;
+    }
+    .overlay.show {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 330px;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(255, 250, 230, 0.55) 0%, rgba(255, 250, 230, 0) 70%),
+        linear-gradient(180deg, #f1e2bd 0%, #e6d09f 100%);
+      border: 2px solid #6b4a22;
+      border-radius: 6px;
+      padding: 20px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      color: #3b2814;
+      box-shadow: inset 0 0 0 3px #f6ebcf, inset 0 0 0 4px rgba(107, 74, 34, 0.45), inset 0 0 24px rgba(140, 95, 40, 0.35), 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .modal::before, .modal::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 11px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #9a6a36 0%, #6b4220 55%, #3e2410 100%);
+      border: 1px solid #24150a;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .modal::before { top: -7px; }
+    .modal::after { bottom: -7px; }
+    .modal h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #5a2e0c;
+      letter-spacing: -0.3px;
+      text-shadow: 0 1px 0 rgba(255, 248, 225, 0.8);
+    }
+    .modal h2::after {
+      content: "";
+      display: block;
+      width: 64%;
+      height: 1px;
+      margin: 7px auto 0;
+      background: linear-gradient(90deg, rgba(107, 74, 34, 0) 0%, rgba(107, 74, 34, 0.7) 50%, rgba(107, 74, 34, 0) 100%);
+    }
+    .modal p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #4a3520;
+      line-height: 1.5;
+    }
+    .modal strong {
+      color: #7a3a0c;
+    }
+    .modal .notice-box {
+      background: rgba(120, 82, 36, 0.1);
+      border: 1px solid rgba(107, 74, 34, 0.4);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      color: #3b2814;
+      line-height: 1.5;
+    }
+    .modal button {
+      color: #3b2814;
+      background: linear-gradient(180deg, #d9c08a 0%, #b89a62 100%);
+      border-color: #4a3216;
+      text-shadow: 0 1px 0 rgba(255, 245, 215, 0.5);
+    }
+    .modal .btn-primary {
+      background: linear-gradient(180deg, #e9b84f 0%, #b97f22 100%);
+      color: #2a1804;
+    }
+    .modal .btn-danger {
+      background: linear-gradient(180deg, #b5513a 0%, #7f2f1e 100%);
+      color: #fff2dc;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    }
+    .seed-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .seed-input {
+      width: 130px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid #6b4a22;
+      background: #fbf4e1;
+      color: #3b2814;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 8px;
+      box-shadow: inset 0 2px 3px rgba(90, 60, 20, 0.25);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .modal-actions button {
+      flex: 1;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      text-align: left;
+    }
+    .stat-cell {
+      background: rgba(120, 82, 36, 0.1);
+      border: 1px solid rgba(107, 74, 34, 0.4);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .stat-cell .k {
+      font-size: 11px;
+      color: #7a5a34;
+      font-weight: 700;
+    }
+    .stat-cell .v {
+      font-size: 16px;
+      font-weight: 900;
+      color: #3b2814;
+    }
+    .ability-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal .ability-choice-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #fbf4e1 0%, #ead7aa 100%);
+      border: 1px solid #6b4a22;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+      color: #3b2814;
+      text-shadow: none;
+    }
+    .modal .ability-choice-btn:hover {
+      border-color: #b97f22;
+      box-shadow: 0 0 0 2px rgba(233, 184, 79, 0.6), inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+    }
+    .ability-choice-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #6b2f08;
+    }
+    .ability-choice-desc {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4a3520;
+    }
+    .rates-box {
+      background: rgba(120, 82, 36, 0.08);
+      border: 1px solid rgba(107, 74, 34, 0.4);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      color: #3b2814;
+      line-height: 1.5;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .rates-section-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #8a4a10;
+      margin-top: 2px;
+    }
+    .rates-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(107, 74, 34, 0.35);
+      padding-bottom: 3px;
+    }
+    .rates-row strong {
+      color: #3b2814;
+      text-align: right;
+    }
+    .rates-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/ui.css">
+  <link rel="stylesheet" href="assets/launch.css">
+  <link rel="stylesheet" href="assets/fx-launch.css">
+  <link rel="stylesheet" href="assets/result-fx.css">
+  <link rel="stylesheet" href="assets/launch-art.css">
+</head>
+<body>
+  <div class="phone" id="phoneRoot">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="title-row">
+          <h1 class="title">운빨 디펜스</h1>
+          <div class="setup-chips" id="setupChips" aria-label="현재 설정"></div>
+        </div>
+        <div class="sub-meta" id="topMeta">최고 0 · 시드 -</div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-top btn-sfx" id="btnSfx" aria-label="효과음 켜기/끄기">🔊</button>
+        <button type="button" class="btn-top" id="btnRates">확률</button>
+        <button type="button" class="btn-top" id="btnNewMenu">새 판</button>
+      </div>
+    </div>
+
+    <div class="hud" aria-label="게임 상태">
+      <div class="hud-item">
+        <img class="hud-ico" src="assets/icon-heart.svg" alt="" onerror="this.style.display='none'">
+        <div class="hud-txt"><div class="hud-label">체력</div><div class="hud-val hp" id="hudHp">20</div></div>
+      </div>
+      <div class="hud-item">
+        <img class="hud-ico" src="assets/icon-coin.svg" alt="" onerror="this.style.display='none'">
+        <div class="hud-txt"><div class="hud-label">게임 코인</div><div class="hud-val coins" id="hudCoins">150</div></div>
+      </div>
+      <div class="hud-item">
+        <img class="hud-ico" src="assets/icon-wave.svg" alt="" onerror="this.style.display='none'">
+        <div class="hud-txt"><div class="hud-label">웨이브</div><div class="hud-val wave" id="hudWave">1/30</div></div>
+      </div>
+      <div class="hud-item">
+        <img class="hud-ico" src="assets/icon-luck.svg" alt="" onerror="this.style.display='none'">
+        <div class="hud-txt"><div class="hud-label">운 수치</div><div class="hud-val luck-zero" id="hudLuck">0</div></div>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <canvas id="gameCanvas" width="320" height="340" aria-label="운빨 디펜스 전투 화면"></canvas>
+    </div>
+
+    <div class="unit-bar" id="unitBar">
+      <img id="unitThumb" class="unit-thumb" alt="선택 유닛" onerror="this.style.display='none'">
+      <div class="unit-info-text">
+        <div class="unit-main" id="unitMain">슬롯(1~12)을 눌러 유닛을 선택하세요</div>
+        <div class="unit-sub" id="statusMsg">게임 코인으로 유닛을 뽑아 30웨이브를 막으세요</div>
+      </div>
+    </div>
+
+    <div class="ability-bar" id="abilityBar">
+      <span>✨ 선택 능력: 없음</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-row-1">
+        <button type="button" class="btn-draw" id="btnDraw">뽑기 (50)</button>
+        <button type="button" class="btn-upgrade" id="btnUpgrade">강화 (40)</button>
+        <button type="button" class="btn-allin" id="btnAllin">올인</button>
+      </div>
+      <div class="ctrl-row-2-split">
+        <button type="button" class="btn-merge" id="btnMerge">합성</button>
+        <button type="button" class="btn-sell" id="btnSell">판매(3)</button>
+        <button type="button" class="btn-exchange" id="btnExchange">교환(30)</button>
+        <button type="button" class="btn-speed" id="btnSpeed">1배속</button>
+        <button type="button" class="btn-pause" id="btnPause">일시정지</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>현금·상품 없는 게임 코인 전용</span>
+      <span id="pityNote">전설 천장 0/20</span>
+    </div>
+
+    <!-- 시작 화면 -->
+    <div class="overlay show" id="startOverlay">
+      <div class="start-logo" aria-hidden="true">
+        <svg viewBox="0 0 300 92">
+          <defs>
+            <linearGradient id="uiLogoBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset="1" stop-color="#3e2210"/></linearGradient>
+            <linearGradient id="uiLogoText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#c47e1c"/></linearGradient>
+          </defs>
+          <path d="M10 22 L290 22 L282 46 L290 70 L10 70 L18 46 Z" fill="url(#uiLogoBoard)" stroke="#1e1006" stroke-width="2.5"/>
+          <path d="M18 27 L282 27 L276 46 L282 65 L18 65 L24 46 Z" fill="none" stroke="#c99a5a" stroke-width="1.2" opacity=".7"/>
+          <circle cx="34" cy="46" r="4" fill="#e9b84f" stroke="#1e1006"/><circle cx="266" cy="46" r="4" fill="#e9b84f" stroke="#1e1006"/>
+          <text x="150" y="60" text-anchor="middle" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="900" font-size="38" letter-spacing="2" stroke="#2a1404" stroke-width="7" stroke-linejoin="round" fill="#2a1404">운빨 디펜스</text>
+          <text x="150" y="60" text-anchor="middle" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="900" font-size="38" letter-spacing="2" fill="url(#uiLogoText)">운빨 디펜스</text>
+          <text x="150" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#ffe7a8" stroke="#1a0e04" stroke-width="3" paint-order="stroke">30 웨이브 · 1인 디펜스</text>
+        </svg>
+      </div>
+      <div class="start-poster" aria-hidden="true">
+        <img class="p-cleric" src="assets/unit-sun_cleric.svg" alt="" onerror="this.style.display='none'">
+        <img class="p-mage" src="assets/unit-thunder_mage.svg" alt="" onerror="this.style.display='none'">
+        <img class="p-dragon" src="assets/unit-star_dragon.svg" alt="" onerror="this.style.display='none'">
+      </div>
+      <div class="modal">
+        <h2>운빨 디펜스</h2>
+        <div class="notice-box onboarding-box">
+          <strong>처음 오셨나요?</strong><br>
+          가입 없이 바로 시작돼요<br>
+          기록은 이 폰에만 저장돼요<br>
+          직업과 특성으로 다르게 풀어 보세요
+        </div>
+        <p class="coin-notice">
+          게임 안 <strong>게임 코인</strong>과 점수만 사용하며 현금·상품과 무관합니다.<br>
+          최고 기록(봄): <strong id="startBestVal">0</strong>점
+        </p>
+        <div class="start-menu">
+          <button type="button" class="btn-primary" id="btnStartNew">새 판 시작</button>
+          <button type="button" id="btnResume" style="display:none;">이어하기</button>
+          <div class="start-sub-actions launch-sub-grid">
+            <button type="button" id="btnStartRank">🏆 순위</button>
+            <button type="button" id="btnStartHelp">❔ 도움말</button>
+            <button type="button" id="btnStartRates">확률 보기</button>
+          </div>
+          <div class="start-sub-links">
+            <a class="btn-link" href="/games/" id="btnOtherGames">🎮 다른 게임 보기</a>
+            <a class="btn-link" href="/" id="btnHome">좌표나라 홈</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 새 판 설정 팝업 -->
+    <div class="overlay" id="modal-new-game">
+      <div class="modal modal-new-game">
+        <button type="button" class="modal-x" data-close-for="btnNewGameBack" aria-label="닫기"><span>×</span></button>
+        <h2>새 판</h2>
+        <div class="new-game-scroll">
+          <div class="ng-section">
+            <div class="ng-label">이름 <span class="ng-hint" id="nickHint">한글·영문·숫자 2~8자</span></div>
+            <div class="nick-row">
+              <input type="text" class="nick-input" id="newGameNick" maxlength="8" placeholder="지휘관 이름" aria-label="지휘관 이름">
+              <button type="button" id="btnNickRandom">랜덤</button>
+            </div>
+          </div>
+
+          <div class="ng-section">
+            <div class="ng-label">난이도</div>
+            <div class="ng-grid diff-grid" id="diffGrid"></div>
+            <div class="ng-info" id="diffInfo">적 체력 ×1 · 시작 코인 +0 · 점수 ×1</div>
+          </div>
+
+          <div class="ng-section">
+            <div class="ng-label">직업</div>
+            <div class="ng-grid class-grid" id="classGrid"></div>
+            <div class="ng-info" id="classInfo">규칙 변화 없음 (기본 지휘관)</div>
+          </div>
+
+          <div class="ng-section">
+            <div class="ng-label">장점</div>
+            <div class="ng-chips" id="perkGrid"></div>
+          </div>
+
+          <div class="ng-section">
+            <div class="ng-label">약점 <span class="ng-hint">장점과 같은 번호는 선택 불가</span></div>
+            <div class="ng-chips" id="flawGrid"></div>
+          </div>
+
+          <div class="ng-summary-box">
+            <div class="ng-summary-main" id="setupSummary">보통 · 길잡이 · 장점 없음 · 약점 없음</div>
+            <div class="ng-summary-diff" id="setupDiffSummary">기본 규칙과 동일</div>
+          </div>
+
+          <details class="ng-advanced" id="advancedSetup">
+            <summary>고급 설정(접기)</summary>
+            <div class="seed-row">
+              <input type="number" class="seed-input" id="seedInput" min="1" max="99999999" aria-label="시드 번호">
+              <button type="button" id="btnTodaySeed">오늘 시드</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="ng-error" id="setupError" role="alert" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnNewGameBack">뒤로가기</button>
+          <button type="button" class="btn-primary" id="btnNewGameConfirm">시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 올인 확인 창 -->
+    <div class="overlay" id="allinOverlay">
+      <div class="modal">
+        <h2>올인 확인</h2>
+        <div class="notice-box">
+          현재 보유한 <strong id="allinStakeText">0</strong> 코인 전부가 걸립니다.<br>
+          성공 시 2배, 실패 시 0 코인이 됩니다.<br>
+          (현금·상품이 아닌 <strong>게임 코인</strong>뿐입니다)
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnAllinCancel">취소</button>
+          <button type="button" class="btn-danger" id="btnAllinConfirm">올인 실행</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 능력 선택 창 -->
+    <div class="overlay" id="abilityOverlay">
+      <div class="modal">
+        <h2 id="abilityModalTitle">능력 선택</h2>
+        <p id="abilityModalSub">웨이브 보상으로 능력 1개를 고르세요.</p>
+        <div class="ability-list" id="abilityChoices"></div>
+      </div>
+    </div>
+
+    <!-- 확률 및 규칙 보기 창 -->
+    <div class="overlay" id="ratesOverlay">
+      <div class="modal">
+        <button type="button" class="modal-x" data-close-for="btnRatesClose" aria-label="닫기"><span>×</span></button>
+        <h2>확률 및 규칙</h2>
+        <div class="rates-box" id="ratesContent"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnRatesClose">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 창 -->
+    <div class="overlay" id="resultOverlay">
+      <div class="modal">
+        <div id="resultFxLayer" class="result-fx-layer" aria-hidden="true"></div>
+        <div class="result-stars" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#f2c14e" stroke="#7a4a0c" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffd86b" stroke="#7a4a0c" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#f2c14e" stroke="#7a4a0c" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+        </div>
+        <h2 id="resultTitle">전투 종료</h2>
+        <div class="new-record">🏅 최고 기록!</div>
+        <div class="res-hero-box">
+          <div class="res-hero-label">최종 점수</div>
+          <div class="res-hero-score" id="resultScore">0</div>
+          <div class="res-score-sub" id="resScoreDetail"></div>
+        </div>
+        <div class="res-setup-line" id="resSetupLine"></div>
+        <div class="stat-grid stat-grid-3">
+          <div class="stat-cell">
+            <div class="k">도달 웨이브</div>
+            <div class="v" id="resWave">1 / 30</div>
+          </div>
+          <div class="stat-cell">
+            <div class="k">최고 기록</div>
+            <div class="v" id="resBest">0</div>
+          </div>
+          <div class="stat-cell">
+            <div class="k">처치 수</div>
+            <div class="v" id="resKills">0</div>
+          </div>
+        </div>
+        <div class="rank-upload-box" id="rankUploadBox" style="display:none;">
+          <div class="rank-upload-row">
+            <span id="rankUploadStatus">순위 등록 준비 중...</span>
+            <button type="button" class="btn-mini-retry" id="btnRankRetry" style="display:none;">다시 올리기</button>
+          </div>
+          <div class="rank-rename-box" id="rankRenameBox" style="display:none;">
+            <input type="text" id="rankRenameInput" maxlength="8" placeholder="새 닉네임 (2~8자)" aria-label="순위 등록용 닉네임">
+            <button type="button" class="btn-mini-retry" id="btnRankRenameSubmit">올리기</button>
+          </div>
+        </div>
+        <div class="share-manual-box" id="shareManualBox" style="display:none;">
+          <span>아래 문구를 길게 눌러 복사해 주세요:</span>
+          <textarea class="share-manual-input" id="shareManualInput" rows="2" readonly></textarea>
+        </div>
+        <div class="modal-actions result-actions-grid">
+          <button type="button" class="btn-share" id="btnShareResult">📋 카톡방에 자랑(결과 복사)</button>
+          <button type="button" id="btnResultRank">🏆 순위 보기</button>
+          <button type="button" class="btn-primary" id="btnRestart">다시 하기</button>
+          <button type="button" id="btnResultHome">시작 화면</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 순위표 창 -->
+    <div class="overlay" id="rankOverlay">
+      <div class="modal modal-rank">
+        <button type="button" class="modal-x" data-close-for="btnRankClose" aria-label="닫기"><span>×</span></button>
+        <h2>🏆 순위표</h2>
+        <div class="rank-tabs">
+          <button type="button" class="rank-tab-btn active" id="btnRankTabAll">전체</button>
+          <button type="button" class="rank-tab-btn" id="btnRankTabToday">오늘</button>
+        </div>
+        <div class="rank-list-scroll" id="rankListArea"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnRankClose">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 처음 안내 3단계 창 -->
+    <div class="overlay" id="tutOverlay">
+      <div class="modal modal-tut">
+        <button type="button" class="modal-x" data-close-for="btnTutSkip" aria-label="닫기"><span>×</span></button>
+        <h2>운빨 디펜스 안내</h2>
+        <div class="tut-dots" id="tutDots">
+          <span class="tut-dot active"></span>
+          <span class="tut-dot"></span>
+          <span class="tut-dot"></span>
+        </div>
+        <div class="tut-card">
+          <div class="tut-icon" id="tutIconWrap"><img id="tutIconImg" src="assets/icon-draw.svg" alt=""></div>
+          <div class="tut-step-badge" id="tutStepBadge">1 / 3</div>
+          <div class="tut-text" id="tutText">코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnTutSkip">건너뛰기</button>
+          <button type="button" class="btn-primary" id="btnTutNext">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/ext-open.js"></script>
+  <script src="assets/bus.js"></script>
+  <script src="rules.js"></script>
+  <script src="engine.js"></script>
+  <script src="setup.js"></script>
+  <script src="assets/sprites.js"></script>
+  <script src="assets/fx.js"></script>
+  <script src="assets/share.js"></script>
+  <script src="assets/rank.js"></script>
+  <script src="assets/fx-launch.js"></script>
+  <script src="assets/sfx.js"></script>
+  <script src="assets/result-fx.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_MAP_ID = 'spring';
+      var SAVE_KEY = 'zw_luck_defense_save_v2';
+      var SETUP_LAST_KEY = 'zw_luck_defense_setup_last';
+      var NICK_KEY = 'zw_luck_defense_nick';
+      var TUT_KEY = 'zw_luck_defense_tut_v1';
+      var BASE_RULES = window.LUCK_DEFENSE_RULES || window.LUCK_RULES;
+      var LS = window.LuckSetup;
+      var LG = window.LuckGame;
+      var LD = window.LD;
+      var LDRank = window.LDRank;
+      var LDShare = window.LDShare;
+      var RULES = BASE_RULES;
+      var game = null;
+      var state = null;
+      window.LUCK_ACTIVE_RULES = RULES;
+
+      function emitBus(type, payload) {
+        if (LD && typeof LD.emit === 'function') {
+          LD.emit(type, payload);
+        }
+      }
+
+      function getBestKey(mapId) {
+        return 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
+      }
+
+      function syncGameRefs() {
+        state = game ? game.state : null;
+        RULES = (game && game.rules) ? game.rules : BASE_RULES;
+        window.LUCK_ACTIVE_RULES = RULES;
+      }
+
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      // 고해상도 화면에서 흐려지지 않게 내부 해상도만 키움(보이는 크기 320×340은 그대로)
+      var CANVAS_DPR = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      canvas.width = 320 * CANVAS_DPR;
+      canvas.height = 340 * CANVAS_DPR;
+
+      var WORLD_W = RULES ? RULES.grid.width : 324;
+      var WORLD_H = RULES ? RULES.grid.height : 396;
+      var SCALE_X = canvas.width / WORLD_W;
+      var SCALE_Y = canvas.height / WORLD_H;
+
+      var unitMap = {};
+      if (RULES && RULES.unitTypes) {
+        for (var ui = 0; ui < RULES.unitTypes.length; ui++) {
+          unitMap[RULES.unitTypes[ui].id] = RULES.unitTypes[ui];
+        }
+      }
+      var abilityMap = {};
+      if (RULES && RULES.abilities) {
+        for (var abi = 0; abi < RULES.abilities.length; abi++) {
+          abilityMap[RULES.abilities[abi].id] = RULES.abilities[abi];
+        }
+      }
+
+      var RARITY_COLOR = {
+        common: '#f8fafc',
+        rare: '#8b5cf6',
+        legend: '#f59e0b',
+        mythic: '#ec4899'
+      };
+      var ENEMY_COLOR = {
+        normal: '#ff4d6d',
+        fast: '#7b2cbf',
+        tank: '#6366f1',
+        midboss: '#7aa83a',
+        boss: '#d90429'
+      };
+      var UNIT_FX_COLOR = {
+        slime_guard: '#22c55e',
+        pebble_thrower: '#b45309',
+        spark_sprite: '#ff6b00',
+        frost_wisp: '#0ea5e9',
+        iron_golem: '#64748b',
+        wind_archer: '#16a34a',
+        thunder_mage: '#eab308',
+        thorn_sentinel: '#65a30d',
+        shadow_blade: '#7c3aed',
+        sun_cleric: '#f59e0b',
+        crystal_cannon: '#ec4899',
+        star_dragon: '#4f46e5'
+      };
+
+      function getSprite(name) {
+        var map = window.LD_SPRITES;
+        var img = map ? map[name] : null;
+        if (img && img.complete && img.naturalWidth > 0) return img;
+        return null;
+      }
+
+      var state = null;
+      var selectedSlot = -1;
+      var mergeMode = false;
+      var mergeUnitIds = [];
+      var speed = 1;
+      var paused = false;
+      var tickTimer = null;
+      var rafId = null;
+      var tickSaveCounter = 0;
+      var shots = [];
+      var impacts = [];
+      var coinPops = [];
+      var sparkleBursts = [];
+      var prevEnemyPos = {};
+      var enemyHitFlash = {};
+      var lastTickTime = performance.now();
+      var resultShown = false;
+      var lastEmittedCoins = 0;
+      var lastEmittedHp = 0;
+      var lastEmittedWave = 1;
+      var seenBossIds = Object.create(null);
+      var lastResultInfo = null;
+      var activeRankPeriod = 'all';
+      var tutStepIdx = 0;
+      var tutAfterClose = null;
+
+      function initEventTrackers() {
+        if (!state) return;
+        lastEmittedCoins = state.coins || 0;
+        lastEmittedHp = state.hp || 0;
+        lastEmittedWave = state.wave || 1;
+        seenBossIds = Object.create(null);
+        if (Array.isArray(state.enemies)) {
+          for (var i = 0; i < state.enemies.length; i++) {
+            if (state.enemies[i] && (state.enemies[i].type === 'boss' || state.enemies[i].type === 'midboss')) {
+              seenBossIds[state.enemies[i].id] = true;
+            }
+          }
+        }
+      }
+
+      function checkResourceDiff() {
+        if (!state) return;
+        var curCoins = state.coins || 0;
+        if (curCoins !== lastEmittedCoins) {
+          emitBus('coin', { delta: curCoins - lastEmittedCoins });
+          lastEmittedCoins = curCoins;
+        }
+        var curHp = state.hp || 0;
+        if (curHp < lastEmittedHp) {
+          emitBus('hpLoss', { amount: lastEmittedHp - curHp, hp: curHp });
+        }
+        lastEmittedHp = curHp;
+      }
+
+      function spawnSlotSparkle(slotIdx, rarity) {
+        return; // 연출은 assets/fx.js 가 유닛 변화를 보고 직접 그림
+        if (slotIdx < 0 || (rarity !== 'legend' && rarity !== 'mythic')) return;
+        var p = getSlotPos(slotIdx);
+        sparkleBursts.push({
+          x: p.x,
+          y: p.y,
+          rarity: rarity,
+          createdAt: performance.now(),
+          duration: 600
+        });
+      }
+
+      // DOM 요소
+      var elTopMeta = document.getElementById('topMeta');
+      var elSetupChips = document.getElementById('setupChips');
+      var elHudWave = document.getElementById('hudWave');
+      var elHudHp = document.getElementById('hudHp');
+      var elHudCoins = document.getElementById('hudCoins');
+      var elHudLuck = document.getElementById('hudLuck');
+      var elUnitThumb = document.getElementById('unitThumb');
+      var elUnitMain = document.getElementById('unitMain');
+      var elStatusMsg = document.getElementById('statusMsg');
+      var elAbilityBar = document.getElementById('abilityBar');
+      var elPityNote = document.getElementById('pityNote');
+
+      var btnDraw = document.getElementById('btnDraw');
+      var btnUpgrade = document.getElementById('btnUpgrade');
+      var btnAllin = document.getElementById('btnAllin');
+      var btnMerge = document.getElementById('btnMerge');
+      var btnSell = document.getElementById('btnSell');
+      var btnExchange = document.getElementById('btnExchange');
+      var btnSpeed = document.getElementById('btnSpeed');
+      var btnPause = document.getElementById('btnPause');
+      var btnRates = document.getElementById('btnRates');
+      var btnNewMenu = document.getElementById('btnNewMenu');
+      var btnSfx = document.getElementById('btnSfx');
+
+      var abilityOverlay = document.getElementById('abilityOverlay');
+      var abilityModalTitle = document.getElementById('abilityModalTitle');
+      var abilityChoices = document.getElementById('abilityChoices');
+
+      var ratesOverlay = document.getElementById('ratesOverlay');
+      var ratesContent = document.getElementById('ratesContent');
+      var btnRatesClose = document.getElementById('btnRatesClose');
+      var pausedBeforeRates = false;
+
+      var startOverlay = document.getElementById('startOverlay');
+      var startBestVal = document.getElementById('startBestVal');
+      var seedInput = document.getElementById('seedInput');
+      var btnTodaySeed = document.getElementById('btnTodaySeed');
+      var btnStartNew = document.getElementById('btnStartNew');
+      var btnResume = document.getElementById('btnResume');
+      var btnStartRates = document.getElementById('btnStartRates');
+      var btnStartRank = document.getElementById('btnStartRank');
+      var btnStartHelp = document.getElementById('btnStartHelp');
+
+      var modalNewGame = document.getElementById('modal-new-game');
+      var newGameNick = document.getElementById('newGameNick');
+      var nickHint = document.getElementById('nickHint');
+      var btnNickRandom = document.getElementById('btnNickRandom');
+      var diffGrid = document.getElementById('diffGrid');
+      var diffInfo = document.getElementById('diffInfo');
+      var classGrid = document.getElementById('classGrid');
+      var classInfo = document.getElementById('classInfo');
+      var perkGrid = document.getElementById('perkGrid');
+      var flawGrid = document.getElementById('flawGrid');
+      var setupSummary = document.getElementById('setupSummary');
+      var setupDiffSummary = document.getElementById('setupDiffSummary');
+      var advancedSetup = document.getElementById('advancedSetup');
+      var setupError = document.getElementById('setupError');
+      var btnNewGameBack = document.getElementById('btnNewGameBack');
+      var btnNewGameConfirm = document.getElementById('btnNewGameConfirm');
+
+      var allinOverlay = document.getElementById('allinOverlay');
+      var allinStakeText = document.getElementById('allinStakeText');
+      var btnAllinCancel = document.getElementById('btnAllinCancel');
+      var btnAllinConfirm = document.getElementById('btnAllinConfirm');
+
+      var resultOverlay = document.getElementById('resultOverlay');
+      var resultTitle = document.getElementById('resultTitle');
+      var resWave = document.getElementById('resWave');
+      var resScore = document.getElementById('resultScore');
+      var resScoreDetail = document.getElementById('resScoreDetail');
+      var resSetupLine = document.getElementById('resSetupLine');
+      var resBest = document.getElementById('resBest');
+      var resKills = document.getElementById('resKills');
+      var rankUploadBox = document.getElementById('rankUploadBox');
+      var rankUploadStatus = document.getElementById('rankUploadStatus');
+      var btnRankRetry = document.getElementById('btnRankRetry');
+      var rankRenameBox = document.getElementById('rankRenameBox');
+      var rankRenameInput = document.getElementById('rankRenameInput');
+      var btnRankRenameSubmit = document.getElementById('btnRankRenameSubmit');
+      var shareManualBox = document.getElementById('shareManualBox');
+      var shareManualInput = document.getElementById('shareManualInput');
+      var btnShareResult = document.getElementById('btnShareResult');
+      var btnResultRank = document.getElementById('btnResultRank');
+      var btnRestart = document.getElementById('btnRestart');
+      var btnResultHome = document.getElementById('btnResultHome');
+
+      var rankOverlay = document.getElementById('rankOverlay');
+      var btnRankTabAll = document.getElementById('btnRankTabAll');
+      var btnRankTabToday = document.getElementById('btnRankTabToday');
+      var rankListArea = document.getElementById('rankListArea');
+      var btnRankClose = document.getElementById('btnRankClose');
+
+      var tutOverlay = document.getElementById('tutOverlay');
+      var tutDots = document.getElementById('tutDots');
+      var tutIconImg = document.getElementById('tutIconImg');
+      var tutStepBadge = document.getElementById('tutStepBadge');
+      var tutText = document.getElementById('tutText');
+      var btnTutSkip = document.getElementById('btnTutSkip');
+      var btnTutNext = document.getElementById('btnTutNext');
+
+      function getTodaySeed() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return Number(String(y) + m + day);
+      }
+
+      function readBestScore(mapId) {
+        try {
+          var raw = localStorage.getItem(getBestKey(mapId));
+          if (raw === null) return 0;
+          var n = Number(raw);
+          if (!Number.isInteger(n) || n < 0) {
+            localStorage.setItem(getBestKey(mapId), '0');
+            return 0;
+          }
+          return n;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function writeBestScore(val, mapId) {
+        var best = readBestScore(mapId);
+        var next = Math.max(best, Math.max(0, Math.floor(val || 0)));
+        try {
+          localStorage.setItem(getBestKey(mapId), String(next));
+        } catch (_) {}
+        return next;
+      }
+
+      function saveGame() {
+        if (!game) return;
+        try {
+          var res = game.serialize();
+          if (res && res.ok && res.payload) {
+            localStorage.setItem(SAVE_KEY, res.payload);
+          }
+        } catch (_) {}
+      }
+
+      function clearSave() {
+        try {
+          localStorage.removeItem(SAVE_KEY);
+        } catch (_) {}
+      }
+
+      function hasSavedGame() {
+        if (!LG) return false;
+        try {
+          var raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return false;
+          var res = LG.restore(raw);
+          return Boolean(res && res.ok && res.payload && res.payload.state && !res.payload.state.ended);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function setStatus(msg, tone) {
+        elStatusMsg.textContent = msg;
+        elStatusMsg.className = 'unit-sub' + (tone ? ' ' + tone : '');
+      }
+
+      function getSlotPos(slotIdx) {
+        var pt = RULES.slots[slotIdx];
+        var ts = RULES.grid.tileSize;
+        return { x: pt[0] * ts + ts / 2, y: pt[1] * ts + ts / 2 };
+      }
+
+      function getUnitAtSlot(slotIdx) {
+        if (!state) return null;
+        for (var i = 0; i < state.units.length; i++) {
+          if (state.units[i].slotIndex === slotIdx) return state.units[i];
+        }
+        return null;
+      }
+
+      function getUnitById(id) {
+        if (!state) return null;
+        for (var i = 0; i < state.units.length; i++) {
+          if (state.units[i].id === id) return state.units[i];
+        }
+        return null;
+      }
+
+      function getAbilityModifiers() {
+        var mods = {
+          damageMult: 1,
+          intervalMult: 1,
+          rangeMult: 1,
+          pityReduce: 0
+        };
+        if (!state || !state.abilities) return mods;
+        var dmgAdd = 0;
+        var intAdd = 0;
+        var rngAdd = 0;
+        for (var i = 0; i < state.abilities.length; i++) {
+          var def = abilityMap[state.abilities[i]];
+          if (!def) continue;
+          if (def.effect === 'damageMult') dmgAdd += def.value;
+          else if (def.effect === 'intervalMult') intAdd += def.value;
+          else if (def.effect === 'rangeMult') rngAdd += def.value;
+          else if (def.effect === 'pityReduce') mods.pityReduce += def.value;
+        }
+        mods.damageMult = Math.max(0.1, 1 + dmgAdd);
+        mods.intervalMult = Math.max(0.5, 1 + intAdd);
+        mods.rangeMult = Math.max(0.5, 1 + rngAdd);
+        return mods;
+      }
+
+      function calcUnitStats(unit) {
+        var def = unitMap[unit.typeId];
+        var rDef = RULES.rarities[unit.rarity];
+        var mods = getAbilityModifiers();
+        var enhanceMult = 1 + (unit.enhance || 0) * RULES.upgrade.damagePerLevel;
+        var damage = Math.max(1, Math.round(def.damage * rDef.damageMult * enhanceMult * mods.damageMult));
+        var range = Math.round(def.range * rDef.rangeMult * mods.rangeMult);
+        var attackInterval = Math.max(4, Math.round(def.attackInterval * rDef.intervalMult * mods.intervalMult));
+        return { def: def, rDef: rDef, damage: damage, range: range, attackInterval: attackInterval };
+      }
+
+      function findMergeGroupFor(unit) {
+        var maxRarity = RULES.mergeOrder[RULES.mergeOrder.length - 1];
+        if (!state || !unit || unit.rarity === maxRarity) return null;
+        var matches = [];
+        for (var i = 0; i < state.units.length; i++) {
+          var u = state.units[i];
+          if (u.typeId === unit.typeId && u.rarity === unit.rarity) {
+            matches.push(u.id);
+          }
+        }
+        if (matches.length >= RULES.mergeCount) {
+          return matches.slice(0, RULES.mergeCount);
+        }
+        return null;
+      }
+
+      function findAnyMergeGroup() {
+        if (!state) return null;
+        for (var i = 0; i < state.units.length; i++) {
+          var grp = findMergeGroupFor(state.units[i]);
+          if (grp) return grp;
+        }
+        return null;
+      }
+
+      function renderAbilityBar() {
+        if (!elAbilityBar) return;
+        if (!state || !state.abilities || state.abilities.length === 0) {
+          elAbilityBar.innerHTML = '<span>✨ 선택 능력: 없음</span>';
+          elAbilityBar.removeAttribute('title');
+          return;
+        }
+        var names = [];
+        for (var i = 0; i < state.abilities.length; i++) {
+          var def = abilityMap[state.abilities[i]];
+          names.push(def ? def.nameKo : state.abilities[i]);
+        }
+        var text = names.join(' · ');
+        elAbilityBar.innerHTML = '<span>✨ 능력:</span><span class="ability-chip"></span>';
+        elAbilityBar.querySelector('.ability-chip').textContent = text;
+        elAbilityBar.setAttribute('title', text);
+      }
+
+      function renderAbilityModal() {
+        if (!abilityOverlay || !abilityChoices) return;
+        if (!state || !state.pendingAbility || !Array.isArray(state.pendingAbility.choices) || state.ended) {
+          abilityOverlay.classList.remove('show');
+          return;
+        }
+        abilityModalTitle.textContent = '웨이브 ' + state.pendingAbility.wave + ' 능력 선택';
+        abilityChoices.innerHTML = '';
+        var choices = state.pendingAbility.choices;
+        for (var i = 0; i < choices.length; i++) {
+          (function (idx, abilityId) {
+            var def = abilityMap[abilityId] || { nameKo: abilityId, desc: '' };
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ability-choice-btn';
+
+            var nameEl = document.createElement('span');
+            nameEl.className = 'ability-choice-name';
+            nameEl.textContent = def.nameKo;
+
+            var descEl = document.createElement('span');
+            descEl.className = 'ability-choice-desc';
+            descEl.textContent = def.desc;
+
+            btn.appendChild(nameEl);
+            btn.appendChild(descEl);
+            btn.addEventListener('click', function () {
+              if (!game || !state || state.ended) return;
+              var res = game.act({ type: 'chooseAbility', index: idx });
+              syncGameRefs();
+              if (res.ok) {
+                emitBus('abilityPicked', { id: abilityId });
+                checkResourceDiff();
+                lastTickTime = performance.now();
+                abilityOverlay.classList.remove('show');
+                setStatus('능력 적용: ' + def.nameKo, 'ok');
+                saveGame();
+                updateUI();
+                drawCanvas();
+              } else {
+                setStatus('능력 선택 오류: ' + res.error, 'err');
+              }
+            });
+            abilityChoices.appendChild(btn);
+          })(i, choices[i]);
+        }
+        abilityOverlay.classList.add('show');
+      }
+
+      function fmtPct(rate) {
+        return Number(((rate || 0) * 100).toFixed(2)) + '%';
+      }
+
+      function openRatesModal() {
+        if (!ratesOverlay || !ratesContent) return;
+        pausedBeforeRates = paused;
+        paused = true;
+
+        var rateRules = RULES;
+        if (!game && LS && BASE_RULES) {
+          var preview = LS.buildRules(BASE_RULES, draftSetup);
+          if (preview && preview.ok && preview.payload) rateRules = preview.payload;
+        }
+        window.LUCK_ACTIVE_RULES = rateRules;
+
+        var rows = [];
+        rows.push('<div class="rates-section-title">뽑기 확률 (1회 ' + rateRules.drawCost + ' 게임 코인)</div>');
+        for (var i = 0; i < rateRules.mergeOrder.length; i++) {
+          var rKey = rateRules.mergeOrder[i];
+          var rInfo = rateRules.rarities[rKey];
+          var rName = rInfo ? rInfo.nameKo : rKey;
+          rows.push('<div class="rates-row"><span>' + rName + '</span><strong>' + fmtPct(rateRules.drawRates[rKey]) + '</strong></div>');
+        }
+
+        var mods = getAbilityModifiers();
+        var effPity = Math.max(1, rateRules.pityLimit - mods.pityReduce);
+        rows.push('<div class="rates-section-title">천장 기준</div>');
+        rows.push('<div class="rates-row"><span>전설 천장</span><strong>' + rateRules.pityLimit + '회' + (effPity !== rateRules.pityLimit ? ' (현재 ' + effPity + '회)' : '') + '</strong></div>');
+        rows.push('<div class="rates-row"><span>신화 천장</span><strong>' + rateRules.mythicPityLimit + '회</strong></div>');
+
+        var orderNames = [];
+        for (var m = 0; m < rateRules.mergeOrder.length; m++) {
+          var rk = rateRules.mergeOrder[m];
+          orderNames.push(rateRules.rarities[rk] ? rateRules.rarities[rk].nameKo : rk);
+        }
+        var maxName = orderNames[orderNames.length - 1];
+
+        rows.push('<div class="rates-section-title">합성 · 교환 · 판매 규칙</div>');
+        rows.push('<div class="rates-row"><span>합성</span><strong>같은 종류·등급 ' + rateRules.mergeCount + '개 → 다음 등급</strong></div>');
+        rows.push('<div class="rates-row"><span>등급 단계</span><strong>' + orderNames.join(' → ') + ' (' + maxName + ' 합성 불가)</strong></div>');
+        rows.push('<div class="rates-row"><span>교환</span><strong>' + rateRules.exchange.cost + ' 코인 · 같은 등급 다른 종류 (' + maxName + ' 불가)</strong></div>');
+        rows.push('<div class="rates-row"><span>판매</span><strong>환급 ' + rateRules.sell.refund + ' 코인 · 웨이브당 최대 ' + rateRules.sell.perWaveLimit + '회</strong></div>');
+        rows.push('<div class="rates-row"><span>보스 보상 (' + rateRules.bossReward.waves.join('·') + 'W)</span><strong>+' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회 (희귀 이상)</strong></div>');
+        if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스 (' + rateRules.midBossReward.waves.join('·') + 'W)</span><strong>처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
+
+        ratesContent.innerHTML = rows.join('');
+        ratesOverlay.classList.add('show');
+        drawCanvas();
+      }
+
+      function renderSetupChips() {
+        if (!elSetupChips || !LS) return;
+        if (!game || !game.setup) {
+          elSetupChips.innerHTML = '';
+          return;
+        }
+        var s = game.setup;
+        var diff = LS.DIFFICULTIES[s.diffId];
+        var cls = LS.CLASSES[s.classId];
+        var perk = s.perkId !== null ? LS.PERKS[s.perkId] : null;
+        var flaw = s.flawId !== null ? LS.FLAWS[s.flawId] : null;
+        var html = '<span class="setup-chip">';
+        if (diff) html += '<img class="setup-chip-ico" src="assets/diff-' + diff.id + '.svg" alt="' + diff.nameKo + '" title="' + diff.nameKo + '">';
+        if (cls) html += '<img class="setup-chip-ico" src="assets/cls-' + cls.key + '.svg" alt="' + cls.nameKo + '" title="' + cls.nameKo + '">';
+        html += '<span>' + (diff ? diff.nameKo : '') + '·' + (cls ? cls.nameKo : '') + '</span></span>';
+        if (perk) html += '<img class="setup-chip-ico" src="assets/perk-' + perk.id + '.svg" alt="장점 ' + perk.nameKo + '" title="장점: ' + perk.nameKo + '">';
+        if (flaw) html += '<img class="setup-chip-ico" src="assets/flaw-' + flaw.id + '.svg" alt="약점 ' + flaw.nameKo + '" title="약점: ' + flaw.nameKo + '">';
+        elSetupChips.innerHTML = html;
+      }
+
+      function updateUI() {
+        if (!state) return;
+        var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
+        var best = readBestScore(mapId);
+        elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
+        renderSetupChips();
+        elHudWave.textContent = state.wave + '/' + RULES.totalWaves;
+        elHudHp.textContent = String(state.hp);
+        elHudCoins.textContent = String(state.coins);
+
+        var luckStr = state.luck > 0 ? '+' + state.luck : String(state.luck);
+        elHudLuck.textContent = luckStr;
+        elHudLuck.className = 'hud-val ' + (state.luck > 0 ? 'luck-pos' : state.luck < 0 ? 'luck-neg' : 'luck-zero');
+
+        var mods = getAbilityModifiers();
+        var effPity = Math.max(1, RULES.pityLimit - mods.pityReduce);
+        elPityNote.textContent = '전설 ' + state.pityCount + '/' + effPity + ' · 신화 ' + (state.mythicPityCount || 0) + '/' + RULES.mythicPityLimit;
+
+        var freeDraws = state.freeDraws || 0;
+        btnDraw.textContent = freeDraws > 0 ? ('무료 ' + freeDraws) : ('뽑기 (' + RULES.drawCost + ')');
+        btnUpgrade.textContent = '강화 (' + RULES.upgrade.cost + ')';
+        var sellRemain = Math.max(0, RULES.sell.perWaveLimit - (state.waveSells || 0));
+        btnSell.textContent = '판매(' + sellRemain + ')';
+        btnExchange.textContent = '교환(' + RULES.exchange.cost + ')';
+        btnSpeed.textContent = speed + '배속';
+        btnPause.textContent = paused ? '계속' : '일시정지';
+        btnPause.className = 'btn-pause' + (paused ? ' paused' : '');
+        btnMerge.className = 'btn-merge' + (mergeMode ? ' active' : '');
+
+        var selUnit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
+        if (selUnit) {
+          var st = calcUnitStats(selUnit);
+          elUnitMain.textContent =
+            '[' + (selectedSlot + 1) + '번] ' + st.def.nameKo +
+            ' · ' + st.rDef.nameKo +
+            ' · +' + selUnit.enhance +
+            ' · 공격력 ' + st.damage;
+          if (elUnitThumb) {
+            elUnitThumb.src = 'assets/unit-' + selUnit.typeId + '.svg';
+            elUnitThumb.style.display = 'block';
+          }
+        } else if (selectedSlot >= 0) {
+          elUnitMain.textContent = '[' + (selectedSlot + 1) + '번 슬롯] 비어 있음';
+          if (elUnitThumb) elUnitThumb.style.display = 'none';
+        } else {
+          elUnitMain.textContent = '슬롯(1~12)을 눌러 유닛을 선택하세요 (' + state.units.length + '/' + RULES.maxSlots + ')';
+          if (elUnitThumb) elUnitThumb.style.display = 'none';
+        }
+
+        var disabledAll = state.ended;
+        btnDraw.disabled = disabledAll || (freeDraws <= 0 && state.coins < RULES.drawCost) || state.units.length >= RULES.maxSlots;
+        btnUpgrade.disabled = disabledAll || !selUnit || selUnit.enhance >= RULES.upgrade.maxLevel || state.coins < RULES.upgrade.cost;
+        btnAllin.disabled = disabledAll || state.coins <= 0;
+        btnSell.disabled = disabledAll || !selUnit || sellRemain <= 0;
+        btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || state.coins < RULES.exchange.cost;
+        btnMerge.disabled = disabledAll || state.units.length < RULES.mergeCount;
+
+        renderAbilityBar();
+        renderAbilityModal();
+      }
+
+      // ===== 캔버스 그리기 =====
+      // 세로가 눌려 보이는 비율(320/324 : 340/396)을 그림마다 되돌려 주는 값
+      var ASPECT_FIX = SCALE_X / SCALE_Y;
+      var ORB_KIND = {
+        spark_sprite: 'fire',
+        sun_cleric: 'fire',
+        frost_wisp: 'ice',
+        thunder_mage: 'thunder',
+        pebble_thrower: 'arrow',
+        wind_archer: 'arrow',
+        thorn_sentinel: 'arrow'
+      };
+      var ORB_COLOR = {
+        fire: { core: '#fff4c2', glow: '#ff7a1a' },
+        ice: { core: '#f0fbff', glow: '#5cc8f5' },
+        thunder: { core: '#fffbe0', glow: '#f5d020' },
+        arrow: { core: '#fdf6e3', glow: '#b7d86a' }
+      };
+      var RING_STYLE = {
+        common: { stroke: '#c7ccd6', glow: 'rgba(199, 204, 214, 0.25)' },
+        rare: { stroke: '#8f7bff', glow: 'rgba(110, 120, 255, 0.35)' },
+        legend: { stroke: '#f5c443', glow: 'rgba(245, 180, 40, 0.45)' }
+      };
+      var bgLayer = null;
+      var bgLayerKey = '';
+      var whiteSpriteCache = {};
+      var bossSeen = {};
+      var bossSeenState = null;
+      var bossPulseStart = -1e9;
+      var bossEdgeGrad = null;
+      var MAX_SHOTS = 60;
+      var FX = window.LDFX || null;
+      var fxPt = {};
+      if (FX && RULES) {
+        FX.setup({
+          ctx: ctx,
+          RULES: RULES,
+          ASPECT_FIX: ASPECT_FIX,
+          WORLD_W: WORLD_W,
+          getSprite: getSprite,
+          getSlotPos: getSlotPos,
+          getWhite: function (name, img) { return getWhiteSprite(name, img); },
+          coinTarget: function () {
+            var el = document.getElementById('hudCoins');
+            if (!el) return { x: WORLD_W * 0.6, y: -20 };
+            var r = el.getBoundingClientRect();
+            var c = canvas.getBoundingClientRect();
+            if (!c.width) return { x: WORLD_W * 0.6, y: -20 };
+            return {
+              x: (r.left + r.width / 2 - c.left) * (WORLD_W / c.width),
+              y: (r.top + r.height / 2 - c.top) * (WORLD_H / c.height)
+            };
+          }
+        });
+      }
+
+      function buildBgLayer() {
+        var bgImg = getSprite('bg-map');
+        var startImg = getSprite('marker-start');
+        var baseImg = getSprite('marker-base');
+        var key = (bgImg ? 'b' : '-') + (startImg ? 's' : '-') + (baseImg ? 'c' : '-');
+        if (bgLayer && key === bgLayerKey) return bgLayer;
+        var layer = document.createElement('canvas');
+        layer.width = canvas.width;
+        layer.height = canvas.height;
+        var g = layer.getContext('2d');
+        g.scale(SCALE_X, SCALE_Y);
+        var ts = RULES.grid.tileSize;
+        var wps = RULES.pathWaypoints;
+        if (bgImg) {
+          g.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
+        } else {
+          g.fillStyle = '#7aa64a';
+          g.fillRect(0, 0, WORLD_W, WORLD_H);
+          g.lineCap = 'round';
+          g.lineJoin = 'round';
+          g.beginPath();
+          for (var wi0 = 0; wi0 < wps.length; wi0++) {
+            var wx0 = wps[wi0][0] * ts + ts / 2;
+            var wy0 = wps[wi0][1] * ts + ts / 2;
+            if (wi0 === 0) g.moveTo(0, wy0);
+            else g.lineTo(wx0, wy0);
+          }
+          g.strokeStyle = '#6b4220';
+          g.lineWidth = 32;
+          g.stroke();
+          g.strokeStyle = '#dcbf86';
+          g.lineWidth = 26;
+          g.stroke();
+          for (var fs = 0; fs < RULES.slots.length; fs++) {
+            var fp = getSlotPos(fs);
+            g.beginPath();
+            g.ellipse(fp.x, fp.y + 1, 15, 13, 0, 0, Math.PI * 2);
+            g.fillStyle = '#b38652';
+            g.fill();
+          }
+        }
+        var s0 = wps[0];
+        var sLast = wps[wps.length - 1];
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.font = 'bold 10px sans-serif';
+        if (startImg) {
+          var sw = 40;
+          var sh = sw * 1.2 * ASPECT_FIX;
+          g.drawImage(startImg, s0[0] * ts + ts / 2 - sw / 2 - 4, s0[1] * ts + ts / 2 + 15 - sh, sw, sh);
+        } else {
+          g.fillStyle = '#9a3412';
+          g.fillText('입구', s0[0] * ts + ts / 2, s0[1] * ts + ts / 2);
+        }
+        if (baseImg) {
+          var cw = 46;
+          var ch = cw * 1.2 * ASPECT_FIX;
+          g.drawImage(baseImg, sLast[0] * ts + ts / 2 - cw / 2, sLast[1] * ts + ts / 2 + 20 - ch, cw, ch);
+        } else {
+          g.fillStyle = '#b91c1c';
+          g.fillText('기지', sLast[0] * ts + ts / 2, sLast[1] * ts + ts / 2);
+        }
+        bgLayer = layer;
+        bgLayerKey = key;
+        return layer;
+      }
+
+      // 적 그림의 흰 실루엣(피격 깜빡임용)을 한 번만 만들어 둔다
+      function getWhiteSprite(name, img) {
+        var c = whiteSpriteCache[name];
+        if (c) return c;
+        c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var g = c.getContext('2d');
+        g.drawImage(img, 0, 0, 64, 64);
+        g.globalCompositeOperation = 'source-in';
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, 64, 64);
+        whiteSpriteCache[name] = c;
+        return c;
+      }
+
+      // 세로 눌림을 되돌린 글씨
+      function drawLabel(text, x, y, font, fill, stroke) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, ASPECT_FIX);
+        ctx.font = font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (stroke) {
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = stroke;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(text, 0, 0);
+        }
+        ctx.fillStyle = fill;
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+
+      function drawStar(x, y, r, alpha, color) {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y - r);
+        ctx.quadraticCurveTo(x, y, x + r * 0.8, y);
+        ctx.quadraticCurveTo(x, y, x, y + r);
+        ctx.quadraticCurveTo(x, y, x - r * 0.8, y);
+        ctx.quadraticCurveTo(x, y, x, y - r);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 유닛 발밑 등급 링 (fx-ring-*.svg 가 있으면 그 그림, 없으면 코드로 그림)
+      function drawRarityRing(unit, x, y, now, highlight) {
+        var ry = 6.5 * ASPECT_FIX;
+        var cy = y + 6;
+        var ringImg = unit.rarity !== 'common' ? getSprite('fx-ring-' + unit.rarity) : null;
+        if (ringImg) {
+          ctx.save();
+          if (unit.rarity === 'mythic') {
+            // 신화: 바닥에 누운 링이 천천히 돈다
+            ctx.translate(x, cy);
+            ctx.scale(1, (ry + 3) / 17);
+            ctx.rotate(now / 900);
+            ctx.globalAlpha = 0.85 + 0.15 * Math.sin(now / 200);
+            ctx.drawImage(ringImg, -17, -17, 34, 34);
+          } else {
+            if (unit.rarity === 'legend') {
+              // 전설: 금빛 맥동
+              var lp = 0.5 + 0.5 * Math.sin(now / 280);
+              ctx.beginPath();
+              ctx.ellipse(x, cy, 17 + lp * 2, ry + 2 + lp * 1.5, 0, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255, 200, 60, ' + (0.18 + lp * 0.22).toFixed(3) + ')';
+              ctx.fill();
+            }
+            ctx.drawImage(ringImg, x - 17, cy - ry - 3, 34, ry * 2 + 6);
+          }
+          ctx.restore();
+        } else if (unit.rarity === 'mythic') {
+          var shift = (now / 8) % 360;
+          ctx.lineWidth = 2.6;
+          for (var k = 0; k < 6; k++) {
+            ctx.beginPath();
+            ctx.ellipse(x, cy, 15, ry, 0, (k / 6) * Math.PI * 2, ((k + 1) / 6) * Math.PI * 2 + 0.05);
+            ctx.strokeStyle = 'hsl(' + ((shift + k * 60) % 360) + ', 90%, 62%)';
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 180);
+          ctx.beginPath();
+          ctx.ellipse(x, cy, 17, ry + 2, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'hsl(' + ((shift + 30) % 360) + ', 90%, 70%)';
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        } else {
+          var rs = RING_STYLE[unit.rarity] || RING_STYLE.common;
+          var pulse = unit.rarity === 'legend' ? 0.5 + 0.5 * Math.sin(now / 260) : 0;
+          ctx.beginPath();
+          ctx.ellipse(x, cy, 16.5 + pulse, ry + 1.5 + pulse, 0, 0, Math.PI * 2);
+          ctx.fillStyle = rs.glow;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(x, cy, 14.5, ry, 0, 0, Math.PI * 2);
+          ctx.lineWidth = unit.rarity === 'common' ? 1.6 : 2.4;
+          ctx.strokeStyle = rs.stroke;
+          ctx.stroke();
+        }
+        if (highlight) {
+          ctx.beginPath();
+          ctx.ellipse(x, cy, 17.5, ry + 2.5, 0, 0, Math.PI * 2);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = highlight;
+          ctx.setLineDash([4, 3]);
+          ctx.lineDashOffset = -now / 60;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        // 신화: 별 반짝임
+        if (unit.rarity === 'mythic') {
+          var t = now / 380;
+          drawStar(x - 13 + Math.sin(t) * 2, y - 12, 3.2, 0.5 + 0.5 * Math.sin(t * 2.3), '#fff6c2');
+          drawStar(x + 13, y - 4 + Math.cos(t) * 2, 2.6, 0.5 + 0.5 * Math.sin(t * 2.3 + 2), '#ffd1f0');
+          drawStar(x + 2, y - 19, 2.2, 0.5 + 0.5 * Math.sin(t * 2.3 + 4), '#c9f3ff');
+        }
+      }
+
+      function drawCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!RULES) return;
+
+        var now = performance.now();
+        var ts = RULES.grid.tileSize;
+        var wps = RULES.pathWaypoints;
+
+        // 1. 정적인 배경(맵·입구·기지)은 한 번 그려 둔 그림을 복사
+        ctx.drawImage(buildBgLayer(), 0, 0);
+
+        ctx.save();
+        var shk = FX ? FX.shakeOffset(now) : null;
+        if (shk) ctx.translate(shk.x * CANVAS_DPR, shk.y * CANVAS_DPR);
+        ctx.scale(SCALE_X, SCALE_Y);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (FX && state) {
+          FX.observeUnits(state, now);
+          FX.drawWorldBack(now);
+        }
+
+        // 기지 체력 막대 (얇게)
+        var sLast = wps[wps.length - 1];
+        if (state) {
+          var hpRatio = Math.max(0, Math.min(1, state.hp / RULES.maxHp));
+          var hbx = sLast[0] * ts + ts / 2 - 16;
+          var hby = sLast[1] * ts + ts / 2 + 22;
+          ctx.fillStyle = 'rgba(12, 10, 8, 0.85)';
+          ctx.fillRect(hbx - 1, hby - 1, 34, 5);
+          ctx.fillStyle = hpRatio > 0.5 ? '#5fd068' : hpRatio > 0.25 ? '#f2c14e' : '#ef5a4a';
+          ctx.fillRect(hbx, hby, 32 * hpRatio, 3);
+        }
+
+        // 선택된 유닛 사거리 표시
+        if (state && selectedSlot >= 0) {
+          var selU = getUnitAtSlot(selectedSlot);
+          if (selU) {
+            var sp = getSlotPos(selectedSlot);
+            var st = calcUnitStats(selU);
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, st.range, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(127, 211, 230, 0.12)';
+            ctx.fill();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = 'rgba(190, 240, 250, 0.85)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        // 2. 슬롯 12칸 및 유닛
+        var slotImg = getSprite('tile-slot');
+        for (var si = 0; si < RULES.slots.length; si++) {
+          var pos = getSlotPos(si);
+          var unit = getUnitAtSlot(si);
+          var isSelected = si === selectedSlot;
+          var inMerge = unit && mergeUnitIds.indexOf(unit.id) >= 0;
+
+          if (!unit) {
+            if (isSelected) {
+              ctx.beginPath();
+              ctx.ellipse(pos.x, pos.y + 1, 17, 14.5, 0, 0, Math.PI * 2);
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = 'rgba(242, 193, 78, ' + (0.65 + 0.35 * Math.sin(now / 160)).toFixed(2) + ')';
+              ctx.stroke();
+            }
+            var signW = 22;
+            var signH = signW * 1.1 * ASPECT_FIX;
+            var signTop = pos.y + 6 - signH * (98 / 110);
+            if (slotImg) {
+              ctx.drawImage(slotImg, pos.x - signW / 2, signTop, signW, signH);
+            } else {
+              ctx.fillStyle = '#e9d6a8';
+              ctx.fillRect(pos.x - 9, signTop + 2, 18, 12);
+            }
+            drawLabel(String(si + 1), pos.x, signTop + signH * (36 / 110) + 0.3, 'bold 9px sans-serif', '#4a2a0e', null);
+          } else {
+            var hl = inMerge ? '#c9a8ff' : isSelected ? '#f2c14e' : null;
+            // 발밑 그림자
+            ctx.beginPath();
+            ctx.ellipse(pos.x, pos.y + 7, 11, 4.5, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(20, 12, 4, 0.35)';
+            ctx.fill();
+            drawRarityRing(unit, pos.x, pos.y, now, hl);
+
+            var unitImg = getSprite('unit-' + unit.typeId);
+            var uw = 28;
+            var uh = uw * ASPECT_FIX;
+            if (unitImg && FX) {
+              var pose = FX.unitPose(unit, si, now, isSelected);
+              ctx.save();
+              ctx.translate(pos.x + pose.ox, pos.y + 8 + pose.oy);
+              ctx.rotate(pose.rot);
+              ctx.scale(pose.sx * pose.flip, pose.sy);
+              ctx.drawImage(unitImg, -uw / 2, -uh, uw, uh);
+              ctx.restore();
+            } else if (unitImg) {
+              ctx.drawImage(unitImg, pos.x - uw / 2, pos.y + 8 - uh, uw, uh);
+            } else {
+              var color = RARITY_COLOR[unit.rarity] || '#60a5fa';
+              ctx.beginPath();
+              ctx.arc(pos.x, pos.y - 4, 10, 0, Math.PI * 2);
+              ctx.fillStyle = color;
+              ctx.fill();
+              var def = unitMap[unit.typeId];
+              drawLabel(def ? def.nameKo.slice(0, 1) : '?', pos.x, pos.y - 4, 'bold 11px sans-serif', '#0f172a', null);
+            }
+
+            if (unit.enhance > 0) {
+              var bxE = pos.x + 9;
+              var byE = pos.y - 18;
+              ctx.beginPath();
+              ctx.roundRect(bxE - 7, byE - 5, 14, 10, 4);
+              ctx.fillStyle = 'rgba(20, 16, 10, 0.88)';
+              ctx.fill();
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = '#c99a3a';
+              ctx.stroke();
+              drawLabel('+' + unit.enhance, bxE, byE + 0.3, 'bold 8px sans-serif', '#f7d774', null);
+            }
+          }
+        }
+
+        // 3. 적 (보간 이동 + 피격 흰 깜빡임 + 얇은 체력 막대)
+        var bossOnField = false;
+        if (state && state.enemies) {
+          if (bossSeenState !== state) {
+            bossSeen = {};
+            bossSeenState = state;
+          }
+          var tickInterval = (RULES.tickMs || 50) / Math.max(1, speed);
+          var isFrozen = paused || state.ended || Boolean(state.pendingAbility);
+          var interp = isFrozen ? 1 : Math.max(0, Math.min(1, (now - lastTickTime) / tickInterval));
+          for (var ei = 0; ei < state.enemies.length; ei++) {
+            var en = state.enemies[ei];
+            var prevP = prevEnemyPos[en.id];
+            var ex, ey, dirX = 1, dirY = 0;
+            if (FX && typeof en.progress === 'number') {
+              // 그리는 위치만 둥근 길 중심선 위로(엔진 좌표는 그대로)
+              var prg = prevP && typeof prevP.p === 'number' ? prevP.p + (en.progress - prevP.p) * interp : en.progress;
+              FX.pathPoint(prg, fxPt);
+              ex = fxPt.x; ey = fxPt.y; dirX = fxPt.dx; dirY = fxPt.dy;
+            } else {
+              ex = prevP ? prevP.x + (en.x - prevP.x) * interp : en.x;
+              ey = prevP ? prevP.y + (en.y - prevP.y) * interp : en.y;
+            }
+            en.drawX = ex;
+            en.drawY = ey;
+            var isBigBoss = en.type === 'boss';
+            var isBoss = isBigBoss || en.type === 'midboss';
+            if (isBoss) {
+              bossOnField = true;
+              if (!bossSeen[en.id]) {
+                bossSeen[en.id] = true;
+                bossPulseStart = now;
+                if (FX && !isFrozen) FX.onBossAppear(now);
+              }
+            }
+
+            var radius = isBigBoss ? 16 : isBoss ? 12 : en.type === 'tank' ? 10 : 8;
+            var eSize = isBigBoss ? 42 : isBoss ? 30 : en.type === 'tank' ? 25 : 21;
+            var eH = eSize * ASPECT_FIX;
+            var footY = ey + radius * 0.75;
+            var ep = FX ? FX.enemyPose(en, dirX, dirY, now) : null;
+            var dX = ex + (ep ? ep.kx : 0);
+            var dY = footY + (ep ? ep.ky : 0);
+            // 발밑 그림자 (통통 뛸 때 살짝 작아짐)
+            var shK = ep ? 1 + ep.bob * 0.03 : 1;
+            ctx.beginPath();
+            ctx.ellipse(dX, dY, eSize * 0.34 * shK, eSize * 0.13 * shK, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(30, 18, 6, 0.32)';
+            ctx.fill();
+
+            var enemyImg = getSprite('enemy-' + en.type);
+            var flashing = enemyHitFlash[en.id] && enemyHitFlash[en.id] > now;
+            var topY = footY + 1 - eH + (ep ? ep.bob : 0);
+            if (enemyImg) {
+              ctx.save();
+              ctx.translate(dX, dY + 1 + (ep ? ep.bob : 0));
+              if (ep) {
+                ctx.rotate(ep.tilt);
+                ctx.scale(ep.sx * ep.flip, ep.sy);
+              }
+              ctx.drawImage(enemyImg, -eSize / 2, -eH, eSize, eH);
+              if (flashing) {
+                ctx.globalAlpha = 0.8;
+                ctx.drawImage(getWhiteSprite(en.type, enemyImg), -eSize / 2, -eH, eSize, eH);
+              }
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(ex, ey, radius, 0, Math.PI * 2);
+              ctx.fillStyle = flashing ? '#ffffff' : (ENEMY_COLOR[en.type] || '#ef4444');
+              ctx.fill();
+              ctx.strokeStyle = '#1e293b';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+
+            // 체력 막대: 피해 입은 적만, 얇고 선명하게
+            var ratio = Math.max(0, Math.min(1, en.hp / en.maxHp));
+            if (ratio < 1) {
+              var bw = isBoss ? 30 : eSize * 0.9;
+              var bh = isBoss ? 3 : 2.2;
+              var barY = topY - 3.5;
+              ctx.fillStyle = 'rgba(10, 8, 6, 0.9)';
+              ctx.fillRect(ex - bw / 2 - 0.8, barY - 0.8, bw + 1.6, bh + 1.6);
+              ctx.fillStyle = isBoss ? '#ff5a3c' : ratio > 0.5 ? '#6ee06a' : ratio > 0.25 ? '#f2c14e' : '#ef5a4a';
+              ctx.fillRect(ex - bw / 2, barY, bw * ratio, bh);
+            }
+          }
+        }
+
+        // 4. 투사체·착탄·처치·팝·파티클·데미지 숫자 (assets/fx.js)
+        if (FX) FX.drawWorld(now, state ? state.enemies : null);
+
+        ctx.restore();
+
+        // 8. 화면 전체 연출(보스 등장 붉은 맥박·신화 섬광)
+        if (FX) FX.drawScreen(now, canvas);
+
+        // 일시정지 표시
+        if (paused && state && !state.ended) {
+          ctx.fillStyle = 'rgba(14, 10, 6, 0.55)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.font = '900 ' + (20 * CANVAS_DPR) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 4 * CANVAS_DPR;
+          ctx.strokeStyle = '#2a1804';
+          ctx.strokeText('일시정지', canvas.width / 2, canvas.height / 2);
+          ctx.fillStyle = '#f2d48a';
+          ctx.fillText('일시정지', canvas.width / 2, canvas.height / 2);
+        }
+      }
+
+      function collectShotEffects(prevCooldowns) {
+        if (!state || !state.enemies || state.enemies.length === 0) return;
+        var now = performance.now();
+        for (var i = 0; i < state.units.length; i++) {
+          var u = state.units[i];
+          var prevCd = prevCooldowns[u.id] || 0;
+          if (prevCd === 0 && u.cooldown > 0) {
+            var pos = getSlotPos(u.slotIndex);
+            var st = calcUnitStats(u);
+            var rSq = st.range * st.range;
+            var bestTarget = null;
+            for (var e = 0; e < state.enemies.length; e++) {
+              var en = state.enemies[e];
+              var dx = en.x - pos.x;
+              var dy = en.y - pos.y;
+              if (dx * dx + dy * dy <= rSq) {
+                if (!bestTarget || en.progress > bestTarget.progress) {
+                  bestTarget = en;
+                }
+              }
+            }
+            if (bestTarget && FX) {
+              var tProg = typeof bestTarget.progress === 'number' ? bestTarget.progress : FX.projectProgress(bestTarget.x, bestTarget.y);
+              var tPt = FX.pathPoint(tProg, {});
+              FX.onAttack(u, pos.x, pos.y, { id: bestTarget.id, drawX: tPt.x, drawY: tPt.y },
+                ORB_KIND[u.typeId] || 'magic', UNIT_FX_COLOR[u.typeId] || RARITY_COLOR[u.rarity] || '#93c5fd', now);
+            } else if (bestTarget && shots.length < MAX_SHOTS) {
+              var ddx = bestTarget.x - pos.x;
+              var ddy = bestTarget.y - pos.y;
+              var dist = Math.sqrt(ddx * ddx + ddy * ddy);
+              shots.push({
+                x1: pos.x,
+                y1: pos.y - 8,
+                x2: bestTarget.x,
+                y2: bestTarget.y - 4,
+                color: UNIT_FX_COLOR[u.typeId] || RARITY_COLOR[u.rarity] || '#93c5fd',
+                kind: ORB_KIND[u.typeId] || 'magic',
+                createdAt: now,
+                duration: Math.max(110, Math.min(240, dist * 1.6))
+              });
+            }
+          }
+        }
+      }
+
+      function formatSetupLine(setup) {
+        if (!LS || !setup) return '보통 · 길잡이 · 장점 없음 · 약점 없음';
+        var diff = LS.DIFFICULTIES[setup.diffId] ? LS.DIFFICULTIES[setup.diffId].nameKo : '보통';
+        var cls = LS.CLASSES[setup.classId] ? LS.CLASSES[setup.classId].nameKo : '길잡이';
+        var perk = (setup.perkId !== null && setup.perkId !== undefined && LS.PERKS[setup.perkId]) ? LS.PERKS[setup.perkId].nameKo : '장점 없음';
+        var flaw = (setup.flawId !== null && setup.flawId !== undefined && LS.FLAWS[setup.flawId]) ? LS.FLAWS[setup.flawId].nameKo : '약점 없음';
+        return diff + ' · ' + cls + ' · ' + perk + ' · ' + flaw;
+      }
+
+      function uploadRankRecord(nickOverride) {
+        if (!LDRank || !lastResultInfo || lastResultInfo.score <= 0) return;
+        var nick = LDRank.normalizeName(nickOverride !== undefined ? nickOverride : (loadSavedNick() || ''));
+        if (rankUploadBox) rankUploadBox.style.display = 'flex';
+        if (!LDRank.isValidName(nick)) {
+          if (rankUploadStatus) rankUploadStatus.textContent = '닉네임 규칙(한글·영문·숫자·_ 2~8자)에 맞춰 이름을 입력해 주세요.';
+          if (btnRankRetry) btnRankRetry.style.display = 'none';
+          if (rankRenameBox) rankRenameBox.style.display = 'flex';
+          if (rankRenameInput && !rankRenameInput.value) rankRenameInput.value = nick.slice(0, 8);
+          return;
+        }
+        try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
+        if (rankRenameBox) rankRenameBox.style.display = 'none';
+        if (btnRankRetry) btnRankRetry.style.display = 'none';
+        if (rankUploadStatus) rankUploadStatus.textContent = '순위에 기록을 올리는 중...';
+        LDRank.submit({
+          mapId: lastResultInfo.mapId,
+          name: nick,
+          score: lastResultInfo.score,
+          turns: lastResultInfo.wave,
+          kills: lastResultInfo.kills
+        }).then(function (res) {
+          if (res.ok) {
+            LDRank.markSent(lastResultInfo.dedupKey, res);
+            if (res.dayRank) lastResultInfo.todayRank = res.dayRank;
+            var rankMsg = res.dayRank
+              ? ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위 · 오늘 ' + res.dayRank + '위)')
+              : ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위)');
+            if (rankUploadStatus) rankUploadStatus.textContent = rankMsg;
+            if (btnRankRetry) btnRankRetry.style.display = 'none';
+          } else {
+            if (rankUploadStatus) rankUploadStatus.textContent = res.error || '순위 등록에 실패했어요.';
+            if (res.kind === 'bad_request' && res.error && res.error.indexOf('닉네임') >= 0) {
+              if (rankRenameBox) rankRenameBox.style.display = 'flex';
+              if (btnRankRetry) btnRankRetry.style.display = 'none';
+            } else {
+              if (btnRankRetry) btnRankRetry.style.display = 'inline-flex';
+            }
+          }
+        });
+      }
+
+      function showResultModal() {
+        if (!game || !state || resultShown) return;
+        resultShown = true;
+        clearSave();
+        var rawScore = game.score();
+        var wScore = game.weightedScore();
+        var mapId = (game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
+        var diffObj = LS ? LS.DIFFICULTIES[game.setup.diffId] : null;
+        var clsObj = LS ? LS.CLASSES[game.setup.classId] : null;
+        var weight = diffObj ? diffObj.scoreWeight : 1;
+        var best = writeBestScore(wScore, mapId);
+        resultTitle.textContent = state.victory ? '승리! 30웨이브 돌파' : '패배 · 기지 체력 0';
+        resWave.textContent = state.wave + ' / ' + RULES.totalWaves;
+        resScore.textContent = String(wScore);
+        if (resScoreDetail) {
+          resScoreDetail.textContent = '원점수 ' + rawScore + ' · 난이도 ×' + weight;
+        }
+        if (resSetupLine) {
+          resSetupLine.textContent = formatSetupLine(game.setup);
+        }
+        resBest.textContent = String(best);
+        resKills.textContent = String(state.kills || 0);
+        if (shareManualBox) shareManualBox.style.display = 'none';
+        if (btnShareResult) btnShareResult.textContent = '📋 카톡방에 자랑(결과 복사)';
+
+        var setupKey = (function (su) {
+          // 설정(난이도·직업·장점·약점·맵)을 한 줄 열쇠로 — 같은 판 중복 올리기 방지용
+          if (!su) return '';
+          if (LS && typeof LS.formatSetupKey === 'function') return LS.formatSetupKey(su);
+          return [su.diffId, su.classId, su.perkId, su.flawId, su.mapId].join('-');
+        })(game.setup);
+        var dedupKey = LDRank ? LDRank.makeDedupKey(state.seed, setupKey, wScore) : '';
+        var sentInfo = (LDRank && dedupKey) ? LDRank.getSentInfo(dedupKey) : null;
+
+        lastResultInfo = {
+          mapId: mapId,
+          difficulty: diffObj ? diffObj.nameKo : '보통',
+          className: clsObj ? clsObj.nameKo : '길잡이',
+          victory: !!state.victory,
+          wave: state.wave,
+          score: wScore,
+          rawScore: rawScore,
+          kills: state.kills || 0,
+          todayRank: sentInfo ? sentInfo.dayRank : null,
+          dedupKey: dedupKey
+        };
+
+        emitBus('gameOver', {
+          victory: !!state.victory,
+          wave: state.wave,
+          score: rawScore,
+          weightedScore: wScore,
+          kills: state.kills || 0,
+          setup: game.setup
+        });
+
+        if (wScore > 0 && LDRank) {
+          if (sentInfo) {
+            if (rankUploadBox) rankUploadBox.style.display = 'flex';
+            if (rankRenameBox) rankRenameBox.style.display = 'none';
+            if (btnRankRetry) btnRankRetry.style.display = 'none';
+            if (rankUploadStatus) {
+              rankUploadStatus.textContent = sentInfo.dayRank
+                ? ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위 · 오늘 ' + sentInfo.dayRank + '위)')
+                : ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위)');
+            }
+          } else {
+            uploadRankRecord();
+          }
+        } else if (rankUploadBox) {
+          rankUploadBox.style.display = 'none';
+        }
+
+        resultOverlay.classList.add('show');
+        updateUI();
+      }
+
+      function runTick() {
+        if (!game || !state || paused || state.ended || state.pendingAbility) return;
+        var prevHpMap = {};
+        var nextPrevPos = {};
+        var prevKills = state.kills || 0;
+        for (var i = 0; i < speed; i++) {
+          if (state.ended || state.pendingAbility) break;
+          var prevCd = {};
+          for (var u = 0; u < state.units.length; u++) {
+            prevCd[state.units[u].id] = state.units[u].cooldown;
+          }
+          if (i === 0 && state.enemies) {
+            for (var pe = 0; pe < state.enemies.length; pe++) {
+              var pen = state.enemies[pe];
+              nextPrevPos[pen.id] = { x: pen.x, y: pen.y, p: pen.progress, t: pen.type };
+              prevHpMap[pen.id] = pen.hp;
+            }
+          }
+          var prevBossCount = (state.bossRewardedWaves && state.bossRewardedWaves.length) || 0;
+          var stepRes = game.step();
+          syncGameRefs();
+          if (state.wave !== lastEmittedWave) {
+            lastEmittedWave = state.wave;
+            var hasBossQ = Array.isArray(state.spawnQueue) && state.spawnQueue.some(function (q) { return q && (q.type === 'boss' || q.type === 'midboss'); });
+            var isBossW = hasBossQ || (RULES.bossReward && Array.isArray(RULES.bossReward.waves) && RULES.bossReward.waves.indexOf(state.wave) >= 0);
+            emitBus('waveStart', { wave: state.wave, isBoss: !!isBossW });
+          }
+          if (Array.isArray(state.enemies)) {
+            for (var be = 0; be < state.enemies.length; be++) {
+              var ben = state.enemies[be];
+              if (ben && (ben.type === 'boss' || ben.type === 'midboss') && !seenBossIds[ben.id]) {
+                seenBossIds[ben.id] = true;
+                emitBus('bossSpawn', { wave: state.wave });
+              }
+            }
+          }
+          collectShotEffects(prevCd);
+          var curBossCount = (state.bossRewardedWaves && state.bossRewardedWaves.length) || 0;
+          if (curBossCount > prevBossCount) {
+            setStatus(
+              '보스 처치 보상! +' + RULES.bossReward.bonusCoins +
+              ' 게임 코인 · 무료 뽑기 +' + RULES.bossReward.freeDraws + ' (희귀 이상)',
+              'ok'
+            );
+          }
+          if (state.pendingAbility || (stepRes && stepRes.meta && stepRes.meta.pausedForAbility)) {
+            saveGame();
+            break;
+          }
+        }
+        prevEnemyPos = nextPrevPos;
+        lastTickTime = performance.now();
+        var aliveMap = {};
+        if (state.enemies) {
+          for (var ce = 0; ce < state.enemies.length; ce++) {
+            var cen = state.enemies[ce];
+            aliveMap[cen.id] = true;
+            if (prevHpMap[cen.id] !== undefined && cen.hp < prevHpMap[cen.id]) {
+              enemyHitFlash[cen.id] = lastTickTime + 90;
+              if (FX) {
+                var hp0 = FX.pathPoint(cen.progress, {});
+                FX.onDamage(cen.id, prevHpMap[cen.id] - cen.hp, hp0.x, hp0.y - 14, lastTickTime);
+              }
+            }
+          }
+        }
+        if ((state.kills || 0) > prevKills) {
+          for (var kid in nextPrevPos) {
+            if (!aliveMap[kid]) {
+              var kp = nextPrevPos[kid];
+              if (FX && typeof kp.p === 'number' && FX.nearEnd(kp.p)) continue;
+              var kpt = FX ? FX.pathPoint(typeof kp.p === 'number' ? kp.p : FX.projectProgress(kp.x, kp.y), {}) : { x: kp.x, y: kp.y };
+              emitBus('enemyDeath', { type: kp.t, x: Math.round(kpt.x * SCALE_X), y: Math.round(kpt.y * SCALE_Y) });
+              if (FX) {
+                FX.onKill(kpt.x, kpt.y, kp.t, lastTickTime, getSprite('enemy-' + kp.t));
+              } else if (coinPops.length < 24) {
+                coinPops.push({
+                  x: kp.x,
+                  y: kp.y,
+                  createdAt: lastTickTime,
+                  duration: 500
+                });
+              }
+            }
+          }
+        }
+        checkResourceDiff();
+        tickSaveCounter += 1;
+        if (tickSaveCounter >= 20) {
+          tickSaveCounter = 0;
+          saveGame();
+        }
+        updateUI();
+        if (game.isOver()) {
+          showResultModal();
+        }
+      }
+
+      function renderLoop() {
+        rafId = null;
+        if (document.hidden) return;
+        drawCanvas();
+        rafId = requestAnimationFrame(renderLoop);
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!rafId && tickTimer) {
+          lastTickTime = performance.now();
+          rafId = requestAnimationFrame(renderLoop);
+        }
+      });
+
+      function startLoop() {
+        if (tickTimer) clearInterval(tickTimer);
+        tickTimer = setInterval(runTick, RULES ? RULES.tickMs : 50);
+        if (!rafId) {
+          rafId = requestAnimationFrame(renderLoop);
+        }
+      }
+
+      var NICK_ADJ = ['행운의', '황금', '용감한', '신속한', '빛나는', '튼튼한', '지혜로운', '별빛'];
+      var NICK_NOUN = ['길잡이', '지휘관', '수호자', '별용', '탐험가', '성기사', '마도사', '모험가'];
+      function randomNick() {
+        var a = NICK_ADJ[Math.floor(Math.random() * NICK_ADJ.length)];
+        var b = NICK_NOUN[Math.floor(Math.random() * NICK_NOUN.length)];
+        var s = a + b;
+        return s.length > 8 ? s.slice(0, 8) : s;
+      }
+      function isValidNick(nick) {
+        return /^[가-힣A-Za-z0-9_]{2,8}$/.test(String(nick || '').trim());
+      }
+      function loadSavedNick() {
+        try {
+          var n = localStorage.getItem(NICK_KEY);
+          if (n && isValidNick(n)) return n;
+        } catch (_) {}
+        return randomNick();
+      }
+      function loadSavedSetup() {
+        var def = { mapId: DEFAULT_MAP_ID, diffId: 1, classId: 0, perkId: null, flawId: null };
+        try {
+          var raw = localStorage.getItem(SETUP_LAST_KEY);
+          if (!raw) return def;
+          var parsed = JSON.parse(raw);
+          if (parsed && LS && LS.validateSetup(parsed).ok) {
+            return {
+              mapId: DEFAULT_MAP_ID,
+              diffId: parsed.diffId,
+              classId: parsed.classId,
+              perkId: parsed.perkId,
+              flawId: parsed.flawId
+            };
+          }
+        } catch (_) {}
+        return def;
+      }
+      var draftSetup = loadSavedSetup();
+
+      function showSetupError(msg) {
+        if (!setupError) return;
+        if (!msg) {
+          setupError.style.display = 'none';
+          setupError.textContent = '';
+        } else {
+          setupError.textContent = msg;
+          setupError.style.display = 'block';
+        }
+      }
+
+      function computeRuleDiffSummary(setup) {
+        if (!LS || !BASE_RULES) return '기본 규칙과 동일';
+        var built = LS.buildRules(BASE_RULES, setup);
+        if (!built || !built.ok || !built.payload) return '설정 확인 필요';
+        var r = built.payload;
+        var b = BASE_RULES;
+        var diffs = [];
+        var fmtSign = function (v, unit) {
+          return (v > 0 ? '+' : '') + v + (unit || '');
+        };
+        if (r.startCoins !== b.startCoins) diffs.push('시작 코인 ' + fmtSign(r.startCoins - b.startCoins));
+        if (r.startHp !== b.startHp) diffs.push('체력 ' + fmtSign(r.startHp - b.startHp));
+        var dAllin = Math.round((r.allin.winRate - b.allin.winRate) * 100);
+        if (dAllin !== 0) diffs.push('올인 ' + fmtSign(dAllin, '%p'));
+        var dLegend = Number(((r.drawRates.legend - b.drawRates.legend) * 100).toFixed(1));
+        if (dLegend !== 0) diffs.push('전설 확률 ' + fmtSign(dLegend, '%p'));
+        if (r.pityLimit !== b.pityLimit) diffs.push('전설 천장 ' + fmtSign(r.pityLimit - b.pityLimit));
+        if (r.drawCost !== b.drawCost) diffs.push('뽑기 비용 ' + fmtSign(r.drawCost - b.drawCost));
+        if (r.upgrade.cost !== b.upgrade.cost) diffs.push('강화 비용 ' + fmtSign(r.upgrade.cost - b.upgrade.cost));
+        var dUpSucc = Math.round((r.upgrade.successRate - b.upgrade.successRate) * 100);
+        if (dUpSucc !== 0) diffs.push('강화 성공 ' + fmtSign(dUpSucc, '%p'));
+        var dUpDrop = Math.round((r.upgrade.dropRate - b.upgrade.dropRate) * 100);
+        if (dUpDrop !== 0) diffs.push('강화 하락 ' + fmtSign(dUpDrop, '%p'));
+        if (r.sell.refund !== b.sell.refund) diffs.push('판매 환급 ' + fmtSign(r.sell.refund - b.sell.refund));
+        if (r.sell.perWaveLimit !== b.sell.perWaveLimit) diffs.push('판매 한도 ' + fmtSign(r.sell.perWaveLimit - b.sell.perWaveLimit));
+        if (r.exchange.cost !== b.exchange.cost) diffs.push('교환 비용 ' + fmtSign(r.exchange.cost - b.exchange.cost));
+        if (r.bossReward.bonusCoins !== b.bossReward.bonusCoins) diffs.push('보스 코인 ' + fmtSign(r.bossReward.bonusCoins - b.bossReward.bonusCoins));
+        if (r.bossReward.freeDraws !== b.bossReward.freeDraws) diffs.push('보스 무료뽑기 ' + fmtSign(r.bossReward.freeDraws - b.bossReward.freeDraws));
+        if (r.luck.initial !== b.luck.initial) diffs.push('시작 운 ' + fmtSign(r.luck.initial - b.luck.initial));
+        var diffObj = LS.DIFFICULTIES[setup.diffId];
+        if (diffObj && diffObj.hpMult !== 1) diffs.push('적 체력 ×' + diffObj.hpMult);
+        return diffs.length > 0 ? diffs.slice(0, 4).join(' · ') : '기본 규칙과 동일';
+      }
+
+      function getDiffCoinDelta(diff) {
+        if (!diff || !diff.ops) return 0;
+        for (var i = 0; i < diff.ops.length; i++) {
+          if (diff.ops[i].path === 'startCoins') return diff.ops[i].value || 0;
+        }
+        return 0;
+      }
+
+      function renderNewGameModal() {
+        if (!LS || !modalNewGame) return;
+        showSetupError('');
+
+        // 난이도 7단
+        diffGrid.innerHTML = '';
+        for (var di = 0; di < LS.DIFFICULTIES.length; di++) {
+          (function (d) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ng-card' + (draftSetup.diffId === d.id ? ' selected' : '');
+            btn.innerHTML = '<img src="assets/diff-' + d.id + '.svg" alt=""><span>' + d.nameKo + '</span>';
+            btn.addEventListener('click', function () {
+              draftSetup.diffId = d.id;
+              renderNewGameModal();
+            });
+            diffGrid.appendChild(btn);
+          })(LS.DIFFICULTIES[di]);
+        }
+        var curDiff = LS.DIFFICULTIES[draftSetup.diffId] || LS.DIFFICULTIES[1];
+        var dCoin = getDiffCoinDelta(curDiff);
+        diffInfo.textContent = '적 체력 ×' + curDiff.hpMult + ' · 시작 코인 ' + (dCoin >= 0 ? '+' + dCoin : dCoin) + ' · 점수 ×' + curDiff.scoreWeight;
+
+        // 직업 7종
+        classGrid.innerHTML = '';
+        for (var ci = 0; ci < LS.CLASSES.length; ci++) {
+          (function (c) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ng-card' + (draftSetup.classId === c.id ? ' selected' : '');
+            btn.innerHTML = '<img src="assets/cls-' + c.key + '.svg" alt=""><span>' + c.nameKo + '</span>';
+            btn.addEventListener('click', function () {
+              draftSetup.classId = c.id;
+              renderNewGameModal();
+            });
+            classGrid.appendChild(btn);
+          })(LS.CLASSES[ci]);
+        }
+        var curCls = LS.CLASSES[draftSetup.classId] || LS.CLASSES[0];
+        classInfo.textContent = curCls.descKo;
+
+        // 장점 (없음 + 9)
+        perkGrid.innerHTML = '';
+        var pNone = document.createElement('button');
+        pNone.type = 'button';
+        pNone.className = 'ng-chip' + (draftSetup.perkId === null ? ' selected' : '');
+        pNone.textContent = '없음';
+        pNone.addEventListener('click', function () {
+          draftSetup.perkId = null;
+          renderNewGameModal();
+        });
+        perkGrid.appendChild(pNone);
+        for (var pi = 0; pi < LS.PERKS.length; pi++) {
+          (function (p) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ng-chip' + (draftSetup.perkId === p.id ? ' selected' : '');
+            btn.title = p.descKo;
+            btn.innerHTML = '<img src="assets/perk-' + p.id + '.svg" alt=""><span>' + p.nameKo + '</span>';
+            btn.addEventListener('click', function () {
+              draftSetup.perkId = p.id;
+              if (draftSetup.flawId === p.id) draftSetup.flawId = null;
+              renderNewGameModal();
+            });
+            perkGrid.appendChild(btn);
+          })(LS.PERKS[pi]);
+        }
+
+        // 약점 (없음 + 9, 장점과 같은 번호 비활성)
+        flawGrid.innerHTML = '';
+        var fNone = document.createElement('button');
+        fNone.type = 'button';
+        fNone.className = 'ng-chip' + (draftSetup.flawId === null ? ' selected' : '');
+        fNone.textContent = '없음';
+        fNone.addEventListener('click', function () {
+          draftSetup.flawId = null;
+          renderNewGameModal();
+        });
+        flawGrid.appendChild(fNone);
+        for (var fi = 0; fi < LS.FLAWS.length; fi++) {
+          (function (f) {
+            var conflict = draftSetup.perkId === f.id;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ng-chip' + (draftSetup.flawId === f.id ? ' selected' : '');
+            btn.disabled = conflict;
+            btn.title = conflict ? '장점과 같은 번호는 고를 수 없습니다' : f.descKo;
+            btn.innerHTML = '<img src="assets/flaw-' + f.id + '.svg" alt=""><span>' + f.nameKo + '</span>';
+            btn.addEventListener('click', function () {
+              if (draftSetup.perkId === f.id) return;
+              draftSetup.flawId = f.id;
+              renderNewGameModal();
+            });
+            flawGrid.appendChild(btn);
+          })(LS.FLAWS[fi]);
+        }
+
+        var curPerk = draftSetup.perkId !== null ? LS.PERKS[draftSetup.perkId] : null;
+        var curFlaw = draftSetup.flawId !== null ? LS.FLAWS[draftSetup.flawId] : null;
+        setupSummary.textContent = [
+          curDiff.nameKo,
+          curCls.nameKo,
+          '장점 ' + (curPerk ? curPerk.nameKo : '없음'),
+          '약점 ' + (curFlaw ? curFlaw.nameKo : '없음')
+        ].join(' · ');
+        setupDiffSummary.textContent = computeRuleDiffSummary(draftSetup);
+      }
+
+      function openNewGameModal() {
+        draftSetup = loadSavedSetup();
+        if (newGameNick) newGameNick.value = loadSavedNick();
+        if (seedInput) seedInput.value = String(getTodaySeed());
+        if (advancedSetup) advancedSetup.open = false;
+        renderNewGameModal();
+        startOverlay.classList.remove('show');
+        modalNewGame.classList.add('show');
+      }
+
+      function startNewGameWithSetup(setup, seedVal) {
+        if (!LG || !LS) return;
+        var valid = LS.validateSetup(setup);
+        if (!valid.ok) {
+          showSetupError(valid.error ? valid.error.message : '설정이 올바르지 않습니다.');
+          return;
+        }
+        var seedNum = Number(seedVal);
+        if (!Number.isInteger(seedNum) || seedNum < 1 || seedNum > 99999999) {
+          seedNum = getTodaySeed();
+        }
+        var res = LG.create(setup, seedNum);
+        if (!res || !res.ok || !res.payload) {
+          showSetupError((res && res.error && res.error.message) ? res.error.message : '게임 생성 오류');
+          return;
+        }
+        game = res.payload;
+        syncGameRefs();
+        selectedSlot = -1;
+        mergeMode = false;
+        mergeUnitIds = [];
+        paused = false;
+        resultShown = false;
+        shots = [];
+        impacts = [];
+        coinPops = [];
+        sparkleBursts = [];
+        if (FX) FX.reset();
+        prevEnemyPos = {};
+        enemyHitFlash = {};
+        lastTickTime = performance.now();
+        initEventTrackers();
+        emitBus('gameStart', { setup: game.setup });
+        startOverlay.classList.remove('show');
+        modalNewGame.classList.remove('show');
+        allinOverlay.classList.remove('show');
+        resultOverlay.classList.remove('show');
+        abilityOverlay.classList.remove('show');
+        ratesOverlay.classList.remove('show');
+        setStatus('시드 ' + state.seed + ' 새 판 시작! 게임 코인으로 뽑아보세요', 'ok');
+        saveGame();
+        updateUI();
+        drawCanvas();
+        startLoop();
+      }
+
+      function resumeSavedGame() {
+        if (!LG) return;
+        try {
+          var raw = localStorage.getItem(SAVE_KEY);
+          var res = LG.restore(raw);
+          if (res && res.ok && res.payload) {
+            game = res.payload;
+            syncGameRefs();
+            selectedSlot = -1;
+            mergeMode = false;
+            mergeUnitIds = [];
+            paused = false;
+            resultShown = false;
+            shots = [];
+            if (FX) FX.reset();
+            prevEnemyPos = {};
+            enemyHitFlash = {};
+            lastTickTime = performance.now();
+            initEventTrackers();
+            emitBus('gameStart', { setup: game.setup, resumed: true });
+            startOverlay.classList.remove('show');
+            modalNewGame.classList.remove('show');
+            resultOverlay.classList.remove('show');
+            abilityOverlay.classList.remove('show');
+            ratesOverlay.classList.remove('show');
+            setStatus('저장된 판을 이어서 진행합니다', 'ok');
+            updateUI();
+            drawCanvas();
+            startLoop();
+            return;
+          }
+        } catch (_) {}
+        openNewGameModal();
+      }
+
+      function openStartMenu() {
+        paused = true;
+        startBestVal.textContent = String(readBestScore(DEFAULT_MAP_ID));
+        if (seedInput) seedInput.value = String(getTodaySeed());
+        btnResume.style.display = hasSavedGame() ? 'inline-flex' : 'none';
+        if (modalNewGame) modalNewGame.classList.remove('show');
+        startOverlay.classList.add('show');
+        drawCanvas();
+      }
+
+      // 캔버스 슬롯 터치/클릭
+      canvas.addEventListener('click', function (ev) {
+        if (!state || state.ended) return;
+        var rect = canvas.getBoundingClientRect();
+        var wx = (ev.clientX - rect.left) * (WORLD_W / rect.width);
+        var wy = (ev.clientY - rect.top) * (WORLD_H / rect.height);
+
+        var hitSlot = -1;
+        for (var i = 0; i < RULES.slots.length; i++) {
+          var p = getSlotPos(i);
+          if (Math.abs(wx - p.x) <= 17 && Math.abs(wy - p.y) <= 17) {
+            hitSlot = i;
+            break;
+          }
+        }
+        if (hitSlot < 0) return;
+
+        selectedSlot = hitSlot;
+        var unit = getUnitAtSlot(hitSlot);
+
+        if (mergeMode) {
+          if (!unit) {
+            setStatus('합성할 유닛이 있는 슬롯을 눌러주세요', 'warn');
+          } else {
+            var idx = mergeUnitIds.indexOf(unit.id);
+            if (idx >= 0) {
+              mergeUnitIds.splice(idx, 1);
+            } else {
+              mergeUnitIds.push(unit.id);
+            }
+            if (mergeUnitIds.length === RULES.mergeCount) {
+              var firstMergeUnit = getUnitById(mergeUnitIds[0]);
+              var mergeFromRarity = firstMergeUnit ? firstMergeUnit.rarity : null;
+              var mRes = game.act({ type: 'merge', unitIds: mergeUnitIds.slice() });
+              syncGameRefs();
+              mergeMode = false;
+              mergeUnitIds = [];
+              if (mRes.ok) {
+                var mu = mRes.meta && mRes.meta.merged ? mRes.meta.merged : mRes.payload.units[mRes.payload.units.length - 1];
+                selectedSlot = mu ? mu.slotIndex : selectedSlot;
+                emitBus('merge', {
+                  fromRarity: mergeFromRarity,
+                  toRarity: mu ? mu.rarity : null,
+                  typeId: mu ? mu.typeId : null
+                });
+                checkResourceDiff();
+                if (mu) spawnSlotSparkle(mu.slotIndex, mu.rarity);
+                if (mu && mu.rarity === 'mythic') {
+                  setStatus('★ 신화 진화! 최고 등급 유닛이 탄생했습니다', 'mythic');
+                } else {
+                  setStatus('합성 성공! 상위 등급 유닛이 탄생했습니다', 'ok');
+                }
+                saveGame();
+              } else {
+                setStatus('합성 실패: 같은 종류·등급 3개만 합칠 수 있습니다', 'err');
+              }
+            } else {
+              setStatus('합성 선택 중 (' + mergeUnitIds.length + '/3)', 'warn');
+            }
+          }
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnDraw.addEventListener('click', function () {
+        if (!game || !state || state.ended) return;
+        mergeMode = false;
+        mergeUnitIds = [];
+        var useFree = (state.freeDraws || 0) > 0;
+        var res = game.act({ type: 'draw', count: 1, free: useFree });
+        syncGameRefs();
+        if (res.ok) {
+          var drawn = res.meta.drawn && res.meta.drawn[0];
+          emitBus('draw', {
+            typeId: drawn ? drawn.typeId : null,
+            rarity: drawn ? drawn.rarity : null,
+            pity: res.meta.pityCount,
+            free: !!res.meta.freeUsed
+          });
+          if (drawn) {
+            emitBus('unitPlaced', {
+              slot: drawn.slotIndex,
+              typeId: drawn.typeId,
+              rarity: drawn.rarity
+            });
+            selectedSlot = drawn.slotIndex;
+            spawnSlotSparkle(drawn.slotIndex, drawn.rarity);
+            var def = unitMap[drawn.typeId];
+            var rDef = RULES.rarities[drawn.rarity];
+            var uLabel = (rDef ? rDef.nameKo : '') + ' ' + (def ? def.nameKo : '');
+            if (drawn.rarity === 'mythic') {
+              setStatus('★ 신화 합류! ' + uLabel + (res.meta.freeUsed ? ' (무료)' : ''), 'mythic');
+            } else if (drawn.rarity === 'legend') {
+              setStatus('★ 전설 합류! ' + uLabel + (res.meta.freeUsed ? ' (무료)' : ''), 'ok');
+            } else {
+              setStatus(uLabel + ' 획득!' + (res.meta.freeUsed ? ' (무료)' : ''), '');
+            }
+          }
+          saveGame();
+          checkResourceDiff();
+        } else {
+          setStatus(res.error === 'NO_FREE_SLOT' ? '슬롯이 가득 찼습니다' : '게임 코인이 부족합니다', 'err');
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnUpgrade.addEventListener('click', function () {
+        if (!state || state.ended) return;
+        var unit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
+        if (!unit) {
+          setStatus('강화할 유닛을 먼저 선택하세요', 'warn');
+          return;
+        }
+        var res = game.act({ type: 'upgrade', unitId: unit.id });
+        syncGameRefs();
+        if (res.ok) {
+          var out = res.meta.outcome;
+          emitBus('upgrade', { result: out, level: res.meta.enhance });
+          checkResourceDiff();
+          if (out === 'success') setStatus('강화 성공! +' + res.meta.enhance + ' 달성', 'ok');
+          else if (out === 'keep') setStatus('강화 유지 (+' + res.meta.enhance + ')', 'warn');
+          else setStatus('강화 하락 (+' + res.meta.enhance + ')', 'err');
+          saveGame();
+        } else {
+          setStatus('강화 불가: 코인 부족 또는 최대 강화', 'err');
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnAllin.addEventListener('click', function () {
+        if (!state || state.ended || state.coins <= 0) return;
+        paused = true;
+        allinStakeText.textContent = String(state.coins);
+        allinOverlay.classList.add('show');
+        drawCanvas();
+      });
+
+      btnAllinCancel.addEventListener('click', function () {
+        allinOverlay.classList.remove('show');
+        paused = false;
+        updateUI();
+        drawCanvas();
+      });
+
+      btnAllinConfirm.addEventListener('click', function () {
+        allinOverlay.classList.remove('show');
+        paused = false;
+        if (!game || !state || state.ended) return;
+        var res = game.act({ type: 'allin' });
+        syncGameRefs();
+        if (res.ok) {
+          emitBus('allin', { win: !!res.meta.won, before: res.meta.stake, after: res.meta.coins });
+          checkResourceDiff();
+          if (res.meta.won) {
+            setStatus('올인 성공! ' + res.meta.coins + ' 게임 코인 획득', 'ok');
+          } else {
+            setStatus('올인 실패! 게임 코인이 0이 되었습니다', 'err');
+          }
+          saveGame();
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnMerge.addEventListener('click', function () {
+        if (!state || state.ended) return;
+        if (mergeMode) {
+          mergeMode = false;
+          mergeUnitIds = [];
+          setStatus('합성 선택을 취소했습니다', '');
+          updateUI();
+          drawCanvas();
+          return;
+        }
+        var selUnit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
+        var autoGrp = (selUnit && findMergeGroupFor(selUnit)) || findAnyMergeGroup();
+        if (autoGrp) {
+          var autoFirst = getUnitById(autoGrp[0]);
+          var autoFromRarity = autoFirst ? autoFirst.rarity : null;
+          var mRes = game.act({ type: 'merge', unitIds: autoGrp });
+          syncGameRefs();
+          if (mRes.ok) {
+            var mu = mRes.meta.merged;
+            emitBus('merge', {
+              fromRarity: autoFromRarity,
+              toRarity: mu ? mu.rarity : null,
+              typeId: mu ? mu.typeId : null
+            });
+            checkResourceDiff();
+            if (mu) {
+              selectedSlot = mu.slotIndex;
+              spawnSlotSparkle(mu.slotIndex, mu.rarity);
+            }
+            if (mu && mu.rarity === 'mythic') {
+              setStatus('★ 신화 진화! 최고 등급 유닛이 탄생했습니다', 'mythic');
+            } else {
+              setStatus('같은 유닛 3개를 합쳐 상위 등급으로 진화!', 'ok');
+            }
+            saveGame();
+            updateUI();
+            drawCanvas();
+            return;
+          }
+        }
+        mergeMode = true;
+        mergeUnitIds = selUnit ? [selUnit.id] : [];
+        setStatus('합칠 같은 종류·등급 유닛 3개를 누르세요 (' + mergeUnitIds.length + '/3)', 'warn');
+        updateUI();
+        drawCanvas();
+      });
+
+      btnSell.addEventListener('click', function () {
+        if (!state || state.ended) return;
+        var unit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
+        if (!unit) {
+          setStatus('판매할 유닛을 먼저 선택하세요', 'warn');
+          return;
+        }
+        var res = game.act({ type: 'sell', unitId: unit.id });
+        syncGameRefs();
+        if (res.ok) {
+          emitBus('sell', {});
+          checkResourceDiff();
+          var remain = Math.max(0, RULES.sell.perWaveLimit - (res.meta.waveSells || 0));
+          setStatus('유닛을 정리해 슬롯을 비웠습니다 (환급 ' + res.meta.refund + ' · 남은 횟수 ' + remain + ')', 'warn');
+          saveGame();
+        } else {
+          setStatus(res.error === 'SELL_WAVE_LIMIT_REACHED' ? '이번 웨이브 판매 횟수를 모두 사용했습니다' : '판매할 수 없습니다', 'err');
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnExchange.addEventListener('click', function () {
+        if (!state || state.ended) return;
+        mergeMode = false;
+        mergeUnitIds = [];
+        var unit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
+        if (!unit) {
+          setStatus('교환할 유닛을 먼저 선택하세요', 'warn');
+          return;
+        }
+        if (unit.rarity === 'mythic') {
+          setStatus('신화 등급 유닛은 교환할 수 없습니다', 'warn');
+          return;
+        }
+        var res = game.act({ type: 'exchange', unitId: unit.id });
+        syncGameRefs();
+        if (res.ok) {
+          emitBus('exchange', {});
+          checkResourceDiff();
+          var oldDef = unitMap[res.meta.oldTypeId];
+          var newDef = unitMap[res.meta.newTypeId];
+          setStatus(
+            '교환 완료! ' + (oldDef ? oldDef.nameKo : '') + ' → ' + (newDef ? newDef.nameKo : '') +
+            ' (-' + res.meta.cost + ' 코인)',
+            'ok'
+          );
+          saveGame();
+        } else {
+          setStatus(res.error === 'INSUFFICIENT_COINS' ? '교환 코인이 부족합니다 (' + RULES.exchange.cost + ' 필요)' : '교환할 수 없습니다', 'err');
+        }
+        updateUI();
+        drawCanvas();
+      });
+
+      btnRates.addEventListener('click', openRatesModal);
+      btnRatesClose.addEventListener('click', function () {
+        ratesOverlay.classList.remove('show');
+        paused = pausedBeforeRates;
+        pausedBeforeRates = false;
+        lastTickTime = performance.now();
+        updateUI();
+        drawCanvas();
+      });
+
+      btnSpeed.addEventListener('click', function () {
+        speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+        updateUI();
+      });
+
+      btnPause.addEventListener('click', function () {
+        if (!state || state.ended) return;
+        paused = !paused;
+        updateUI();
+        drawCanvas();
+      });
+
+      function syncSfxButton() {
+        if (!btnSfx || !LD) return;
+        var on = LD.sfxEnabled();
+        btnSfx.textContent = on ? '🔊' : '🔇';
+        btnSfx.setAttribute('aria-label', on ? '효과음 켜짐 (누르면 끄기)' : '효과음 꺼짐 (누르면 켜기)');
+      }
+      if (btnSfx && LD) {
+        syncSfxButton();
+        btnSfx.addEventListener('click', function () {
+          LD.setSfx(!LD.sfxEnabled());
+          syncSfxButton();
+        });
+      }
+
+      var TUT_SLIDES = [
+        { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요' },
+        { icon: 'assets/icon-merge.svg', text: '같은 유닛 3개를 합성하면 한 단계 위로!' },
+        { icon: 'assets/icon-allin.svg', text: '30웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요' }
+      ];
+      function renderTutSlide() {
+        var slide = TUT_SLIDES[tutStepIdx] || TUT_SLIDES[0];
+        if (tutIconImg) tutIconImg.src = slide.icon;
+        if (tutStepBadge) tutStepBadge.textContent = (tutStepIdx + 1) + ' / ' + TUT_SLIDES.length;
+        if (tutText) tutText.textContent = slide.text;
+        if (tutDots) {
+          var dots = tutDots.querySelectorAll('.tut-dot');
+          for (var i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle('active', i === tutStepIdx);
+          }
+        }
+        if (btnTutNext) {
+          btnTutNext.textContent = tutStepIdx >= TUT_SLIDES.length - 1 ? '시작하기' : '다음';
+        }
+      }
+      function markTutSeen() {
+        try { localStorage.setItem(TUT_KEY, '1'); } catch (_) {}
+      }
+      function closeTutOverlay() {
+        markTutSeen();
+        if (tutOverlay) tutOverlay.classList.remove('show');
+        var next = tutAfterClose;
+        tutAfterClose = null;
+        if (typeof next === 'function') next();
+      }
+      function openTutOverlay(afterFn) {
+        tutStepIdx = 0;
+        tutAfterClose = afterFn || null;
+        renderTutSlide();
+        if (tutOverlay) tutOverlay.classList.add('show');
+      }
+      function hasSeenTut() {
+        try { return !!localStorage.getItem(TUT_KEY); } catch (_) { return false; }
+      }
+      if (btnTutNext) {
+        btnTutNext.addEventListener('click', function () {
+          if (tutStepIdx < TUT_SLIDES.length - 1) {
+            tutStepIdx += 1;
+            renderTutSlide();
+          } else {
+            closeTutOverlay();
+          }
+        });
+      }
+      if (btnTutSkip) btnTutSkip.addEventListener('click', closeTutOverlay);
+
+      function renderRankMessage(msg, withRetry) {
+        if (!rankListArea) return;
+        rankListArea.textContent = '';
+        var box = document.createElement('div');
+        box.className = 'rank-state-box';
+        var p = document.createElement('div');
+        p.textContent = msg;
+        box.appendChild(p);
+        if (withRetry) {
+          var retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.textContent = '다시 시도';
+          retryBtn.addEventListener('click', function () {
+            loadRankBoard(activeRankPeriod);
+          });
+          box.appendChild(retryBtn);
+        }
+        rankListArea.appendChild(box);
+      }
+
+      function renderRankRows(topList) {
+        if (!rankListArea) return;
+        if (!topList || !topList.length) {
+          renderRankMessage('아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
+          return;
+        }
+        var myNick = '';
+        try { myNick = localStorage.getItem(NICK_KEY) || ''; } catch (_) {}
+        rankListArea.textContent = '';
+        var table = document.createElement('table');
+        table.className = 'rank-table';
+        var thead = document.createElement('thead');
+        var hr = document.createElement('tr');
+        var headers = [
+          { label: '순위', cls: '' },
+          { label: '닉네임', cls: '' },
+          { label: '점수', cls: 'num' },
+          { label: '웨이브', cls: 'num' }
+        ];
+        for (var h = 0; h < headers.length; h++) {
+          var th = document.createElement('th');
+          if (headers[h].cls) th.className = headers[h].cls;
+          th.textContent = headers[h].label;
+          hr.appendChild(th);
+        }
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement('tbody');
+        for (var i = 0; i < topList.length; i++) {
+          var row = topList[i] || {};
+          var tr = document.createElement('tr');
+          if (myNick && row.name === myNick) tr.className = 'is-me';
+
+          var tdRank = document.createElement('td');
+          tdRank.textContent = String(i + 1);
+          var tdName = document.createElement('td');
+          tdName.textContent = String(row.name || '');
+          var tdScore = document.createElement('td');
+          tdScore.className = 'num';
+          tdScore.textContent = Number(row.score || 0).toLocaleString('ko-KR');
+          var tdWave = document.createElement('td');
+          tdWave.className = 'num';
+          tdWave.textContent = (row.turns !== null && row.turns !== undefined) ? (String(row.turns) + 'W') : '-';
+
+          tr.appendChild(tdRank);
+          tr.appendChild(tdName);
+          tr.appendChild(tdScore);
+          tr.appendChild(tdWave);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        rankListArea.appendChild(table);
+      }
+
+      function loadRankBoard(period) {
+        activeRankPeriod = period === 'today' ? 'today' : 'all';
+        if (btnRankTabAll) btnRankTabAll.classList.toggle('active', activeRankPeriod === 'all');
+        if (btnRankTabToday) btnRankTabToday.classList.toggle('active', activeRankPeriod === 'today');
+        if (!LDRank) {
+          renderRankMessage('순위를 불러오지 못했어요.', true);
+          return;
+        }
+        renderRankMessage('순위를 불러오는 중...', false);
+        var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
+        LDRank.fetchTop(activeRankPeriod, { mapId: mapId }).then(function (res) {
+          if (res.ok) {
+            renderRankRows(res.top);
+          } else if (res.kind === 'bad_request') {
+            renderRankMessage('아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
+          } else {
+            renderRankMessage('순위를 불러오지 못했어요.', true);
+          }
+        });
+      }
+
+      function openRankModal(period) {
+        if (!rankOverlay) return;
+        rankOverlay.classList.add('show');
+        loadRankBoard(period || 'all');
+      }
+
+      if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
+      if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
+      if (btnRankClose) btnRankClose.addEventListener('click', function () { rankOverlay.classList.remove('show'); });
+      if (btnStartRank) btnStartRank.addEventListener('click', function () { openRankModal('all'); });
+      if (btnResultRank) btnResultRank.addEventListener('click', function () { openRankModal('all'); });
+      if (btnStartHelp) btnStartHelp.addEventListener('click', function () { openTutOverlay(null); });
+
+      if (btnRankRetry) {
+        btnRankRetry.addEventListener('click', function () {
+          uploadRankRecord();
+        });
+      }
+      if (btnRankRenameSubmit) {
+        btnRankRenameSubmit.addEventListener('click', function () {
+          var v = rankRenameInput ? rankRenameInput.value : '';
+          uploadRankRecord(v);
+        });
+      }
+
+      if (btnShareResult) {
+        btnShareResult.addEventListener('click', function () {
+          if (!LDShare || !lastResultInfo) return;
+          var txt = LDShare.buildShareText(lastResultInfo);
+          LDShare.copyShareText(txt, function (fallbackTxt) {
+            if (shareManualBox && shareManualInput) {
+              shareManualInput.value = fallbackTxt;
+              shareManualBox.style.display = 'flex';
+              shareManualInput.focus();
+              shareManualInput.select();
+            }
+          }).then(function (res) {
+            if (res && res.ok) {
+              if (shareManualBox) shareManualBox.style.display = 'none';
+              btnShareResult.textContent = '복사됐어요 ✓';
+              setTimeout(function () {
+                btnShareResult.textContent = '📋 카톡방에 자랑(결과 복사)';
+              }, 2000);
+            }
+          });
+        });
+      }
+
+      btnNewMenu.addEventListener('click', openStartMenu);
+      btnTodaySeed.addEventListener('click', function () {
+        seedInput.value = String(getTodaySeed());
+      });
+      btnStartNew.addEventListener('click', function () {
+        if (!hasSeenTut()) {
+          openTutOverlay(openNewGameModal);
+        } else {
+          openNewGameModal();
+        }
+      });
+      if (btnStartRates) btnStartRates.addEventListener('click', openRatesModal);
+      if (btnNickRandom) {
+        btnNickRandom.addEventListener('click', function () {
+          if (newGameNick) newGameNick.value = randomNick();
+          showSetupError('');
+        });
+      }
+      if (btnNewGameBack) {
+        btnNewGameBack.addEventListener('click', function () {
+          modalNewGame.classList.remove('show');
+          startOverlay.classList.add('show');
+        });
+      }
+      if (btnNewGameConfirm) {
+        btnNewGameConfirm.addEventListener('click', function () {
+          var nick = newGameNick ? newGameNick.value.trim() : '';
+          if (!isValidNick(nick)) {
+            showSetupError('이름은 한글·영문·숫자·_ 2~8자로 입력해 주세요.');
+            if (nickHint) nickHint.classList.add('err');
+            return;
+          }
+          if (nickHint) nickHint.classList.remove('err');
+          try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
+          try { localStorage.setItem(SETUP_LAST_KEY, JSON.stringify(draftSetup)); } catch (_) {}
+          startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getTodaySeed());
+        });
+      }
+      btnResume.addEventListener('click', resumeSavedGame);
+      btnRestart.addEventListener('click', function () {
+        var s = (game && game.setup) ? game.setup : loadSavedSetup();
+        startNewGameWithSetup(s, getTodaySeed());
+      });
+      if (btnResultHome) {
+        btnResultHome.addEventListener('click', function () {
+          resultOverlay.classList.remove('show');
+          openStartMenu();
+        });
+      }
+
+      window.addEventListener('pagehide', saveGame);
+      window.addEventListener('beforeunload', saveGame);
+
+      // 초기 진입
+      if (typeof window.loadLDSprites === 'function') {
+        window.loadLDSprites(function () {
+          drawCanvas();
+          updateUI();
+        });
+      }
+      openStartMenu();
+    }());
+  </script>
+  <script src="assets/ui.js"></script>
+</body>
+</html>

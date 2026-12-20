@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>가시 보초</title>
+<defs><style>.u-thornsentinel-o{fill:none;stroke:#2a1a12}</style><radialGradient id="u-thornsentinel-1g"><stop offset="0" stop-color="#1a0f08" stop-opacity=".42"/><stop offset=".6" stop-color="#1a0f08" stop-opacity=".25"/><stop offset="1" stop-color="#1a0f08" stop-opacity="0"/></radialGradient><path id="u-thornsentinel-2d" d="M30 76 C30 72 70 72 70 76 L67 88 C58 91 42 91 33 88 Z"/><clipPath id="u-thornsentinel-2c"><use href="#u-thornsentinel-2d"/></clipPath><clipPath id="u-thornsentinel-2l"><use href="#u-thornsentinel-2d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-3d" d="M27 72 C38 68 62 68 73 72 L73 78 C62 82 38 82 27 78 Z"/><clipPath id="u-thornsentinel-3c"><use href="#u-thornsentinel-3d"/></clipPath><clipPath id="u-thornsentinel-3l"><use href="#u-thornsentinel-3d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-4d" d="M30 52 C22 52 18 48 18 40 L18 30 C18 26 25 26 25 30 L25 40 C25 44 27 45 31 45 Z"/><clipPath id="u-thornsentinel-4c"><use href="#u-thornsentinel-4d"/></clipPath><clipPath id="u-thornsentinel-4l"><use href="#u-thornsentinel-4d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-5d" d="M70 58 C78 58 82 54 82 46 L82 40 C82 36 75 36 75 40 L75 46 C75 50 73 51 69 51 Z"/><clipPath id="u-thornsentinel-5c"><use href="#u-thornsentinel-5d"/></clipPath><clipPath id="u-thornsentinel-5l"><use href="#u-thornsentinel-5d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-6d" d="M31 72 C29 50 31 24 50 22 C69 24 71 50 69 72 C62 76 38 76 31 72 Z"/><clipPath id="u-thornsentinel-6c"><use href="#u-thornsentinel-6d"/></clipPath><clipPath id="u-thornsentinel-6l"><use href="#u-thornsentinel-6d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-7d" d="M50 17 C44 12 45 4 50 3 C55 4 56 12 50 17 Z"/><clipPath id="u-thornsentinel-7c"><use href="#u-thornsentinel-7d"/></clipPath><clipPath id="u-thornsentinel-7l"><use href="#u-thornsentinel-7d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-8d" d="M50 17 C44 12 45 4 50 3 C55 4 56 12 50 17 Z"/><clipPath id="u-thornsentinel-8c"><use href="#u-thornsentinel-8d"/></clipPath><clipPath id="u-thornsentinel-8l"><use href="#u-thornsentinel-8d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-9d" d="M50 17 C44 12 45 4 50 3 C55 4 56 12 50 17 Z"/><clipPath id="u-thornsentinel-9c"><use href="#u-thornsentinel-9d"/></clipPath><clipPath id="u-thornsentinel-9l"><use href="#u-thornsentinel-9d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-10d" d="M50 17 C44 12 45 4 50 3 C55 4 56 12 50 17 Z"/><clipPath id="u-thornsentinel-10c"><use href="#u-thornsentinel-10d"/></clipPath><clipPath id="u-thornsentinel-10l"><use href="#u-thornsentinel-10d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-11d" d="M50 17 C44 12 45 4 50 3 C55 4 56 12 50 17 Z"/><clipPath id="u-thornsentinel-11c"><use href="#u-thornsentinel-11d"/></clipPath><clipPath id="u-thornsentinel-11l"><use href="#u-thornsentinel-11d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-12d" d="M50 12 a4 4 0 1 0 .1 0 Z"/><clipPath id="u-thornsentinel-12c"><use href="#u-thornsentinel-12d"/></clipPath><clipPath id="u-thornsentinel-12l"><use href="#u-thornsentinel-12d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-13d" d="M44 56 C48 54 52 54 56 56 C54 60 46 60 44 56 Z"/><clipPath id="u-thornsentinel-13c"><use href="#u-thornsentinel-13d"/></clipPath><path id="u-thornsentinel-14d" d="M78.5 8 L81 4 L83.5 8 L82 44 L80 44 Z"/><clipPath id="u-thornsentinel-14c"><use href="#u-thornsentinel-14d"/></clipPath><clipPath id="u-thornsentinel-14l"><use href="#u-thornsentinel-14d" transform="translate(2.2 2.2)"/></clipPath><path id="u-thornsentinel-15d" d="M81 1 L85 10 L81 14 L77 10 Z"/><clipPath id="u-thornsentinel-15c"><use href="#u-thornsentinel-15d"/></clipPath><clipPath id="u-thornsentinel-15l"><use href="#u-thornsentinel-15d" transform="translate(2.2 2.2)"/></clipPath></defs>
+<g id="shadow"><ellipse cx="50" cy="89" rx="30" ry="6" fill="url(#u-thornsentinel-1g)"/></g>
+<g>
+<g id="base">
+<g fill="#2a1a12" stroke="#2a1a12"><use href="#u-thornsentinel-2d" stroke-width="6.5"/><use href="#u-thornsentinel-3d" stroke-width="6.27"/></g>
+<use href="#u-thornsentinel-2d" fill="#e8a46a"/><g clip-path="url(#u-thornsentinel-2c)"><use href="#u-thornsentinel-2d" fill="#7a3e1a" transform="translate(-1.6 -1.6)"/><use href="#u-thornsentinel-2d" fill="#e0905a" transform="translate(-2.08 -2.6)"/><g clip-path="url(#u-thornsentinel-2l)"><use href="#u-thornsentinel-2d" fill="#c0703a" transform="translate(-2.08 -2.6)"/></g></g><use href="#u-thornsentinel-2d" class="u-thornsentinel-o" stroke-width="3.3"/>
+<use href="#u-thornsentinel-3d" fill="#8a4a22"/><g clip-path="url(#u-thornsentinel-3c)"><use href="#u-thornsentinel-3d" fill="#f0a870" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-3l)"><use href="#u-thornsentinel-3d" fill="#d0804a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-3d" class="u-thornsentinel-o" stroke-width="3.07"/>
+<path d="M36 84 L40 81 M60 84 L64 81" fill="none" stroke="#7a3e1a" stroke-width="1"/>
+</g>
+<g id="arms">
+<g fill="#2a1a12" stroke="#2a1a12"><use href="#u-thornsentinel-4d" stroke-width="6.5"/><use href="#u-thornsentinel-5d" stroke-width="6.5"/></g>
+<use href="#u-thornsentinel-4d" fill="#e0f08a"/><g clip-path="url(#u-thornsentinel-4c)"><use href="#u-thornsentinel-4d" fill="#3f7420" transform="translate(-1.6 -1.6)"/><use href="#u-thornsentinel-4d" fill="#a8dc5a" transform="translate(-2.08 -2.6)"/><g clip-path="url(#u-thornsentinel-4l)"><use href="#u-thornsentinel-4d" fill="#7cb83a" transform="translate(-2.08 -2.6)"/></g></g><use href="#u-thornsentinel-4d" class="u-thornsentinel-o" stroke-width="3.3"/>
+<use href="#u-thornsentinel-5d" fill="#e0f08a"/><g clip-path="url(#u-thornsentinel-5c)"><use href="#u-thornsentinel-5d" fill="#3f7420" transform="translate(-1.6 -1.6)"/><use href="#u-thornsentinel-5d" fill="#a8dc5a" transform="translate(-2.08 -2.6)"/><g clip-path="url(#u-thornsentinel-5l)"><use href="#u-thornsentinel-5d" fill="#7cb83a" transform="translate(-2.08 -2.6)"/></g></g><use href="#u-thornsentinel-5d" class="u-thornsentinel-o" stroke-width="3.3"/>
+</g>
+<g id="body">
+<g fill="#2a1a12" stroke="#2a1a12"><use href="#u-thornsentinel-6d" stroke-width="6.74"/></g>
+<use href="#u-thornsentinel-6d" fill="#e0f08a"/><g clip-path="url(#u-thornsentinel-6c)"><use href="#u-thornsentinel-6d" fill="#3f7420" transform="translate(-1.6 -1.6)"/><use href="#u-thornsentinel-6d" fill="#a8dc5a" transform="translate(-4 -5)"/><g clip-path="url(#u-thornsentinel-6l)"><use href="#u-thornsentinel-6d" fill="#7cb83a" transform="translate(-4 -5)"/></g><path d="M36 42 C37 34 41 28 45 26 C42 31 40 37 40 44 Z" fill="#fff" opacity="0.4"/></g><use href="#u-thornsentinel-6d" class="u-thornsentinel-o" stroke-width="3.54"/>
+<path d="M42 30 C40 44 40 58 41 72 M58 30 C60 44 60 58 59 72" fill="none" stroke="#3f7420" stroke-width="1.2" opacity="0.9"/>
+<path d="M34 36 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="34" cy="36" r=".9" fill="#3f7420"/>
+<path d="M33 50 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="33" cy="50" r=".9" fill="#3f7420"/>
+<path d="M34 64 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="34" cy="64" r=".9" fill="#3f7420"/>
+<path d="M66 36 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="66" cy="36" r=".9" fill="#3f7420"/>
+<path d="M67 50 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="67" cy="50" r=".9" fill="#3f7420"/>
+<path d="M66 64 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="66" cy="64" r=".9" fill="#3f7420"/>
+<path d="M50 74 l0 -3" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="50" cy="74" r=".9" fill="#3f7420"/>
+<path d="M42 70 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="42" cy="70" r=".9" fill="#3f7420"/>
+<path d="M58 70 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="58" cy="70" r=".9" fill="#3f7420"/>
+<path d="M20 34 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="20" cy="34" r=".9" fill="#3f7420"/>
+<path d="M24 44 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="24" cy="44" r=".9" fill="#3f7420"/>
+<path d="M80 44 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="80" cy="44" r=".9" fill="#3f7420"/>
+<path d="M76 50 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="76" cy="50" r=".9" fill="#3f7420"/>
+<path d="M46 24 l-3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="46" cy="24" r=".9" fill="#3f7420"/>
+<path d="M54 24 l3 -2.4" fill="none" stroke="#fff6d8" stroke-width="1.4"/>
+<circle cx="54" cy="24" r=".9" fill="#3f7420"/>
+</g>
+<g id="head">
+<g transform="rotate(0 50 16) translate(0 1)"><use href="#u-thornsentinel-7d" fill="#a82a62"/><g clip-path="url(#u-thornsentinel-7c)"><use href="#u-thornsentinel-7d" fill="#ff9cc4" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-7l)"><use href="#u-thornsentinel-7d" fill="#f0609a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-7d" class="u-thornsentinel-o" stroke-width="2.36"/></g>
+<g transform="rotate(72 50 16) translate(0 1)"><use href="#u-thornsentinel-8d" fill="#a82a62"/><g clip-path="url(#u-thornsentinel-8c)"><use href="#u-thornsentinel-8d" fill="#ff9cc4" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-8l)"><use href="#u-thornsentinel-8d" fill="#f0609a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-8d" class="u-thornsentinel-o" stroke-width="2.36"/></g>
+<g transform="rotate(144 50 16) translate(0 1)"><use href="#u-thornsentinel-9d" fill="#a82a62"/><g clip-path="url(#u-thornsentinel-9c)"><use href="#u-thornsentinel-9d" fill="#ff9cc4" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-9l)"><use href="#u-thornsentinel-9d" fill="#f0609a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-9d" class="u-thornsentinel-o" stroke-width="2.36"/></g>
+<g transform="rotate(216 50 16) translate(0 1)"><use href="#u-thornsentinel-10d" fill="#a82a62"/><g clip-path="url(#u-thornsentinel-10c)"><use href="#u-thornsentinel-10d" fill="#ff9cc4" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-10l)"><use href="#u-thornsentinel-10d" fill="#f0609a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-10d" class="u-thornsentinel-o" stroke-width="2.36"/></g>
+<g transform="rotate(288 50 16) translate(0 1)"><use href="#u-thornsentinel-11d" fill="#a82a62"/><g clip-path="url(#u-thornsentinel-11c)"><use href="#u-thornsentinel-11d" fill="#ff9cc4" transform="translate(-1.28 -1.6)"/><g clip-path="url(#u-thornsentinel-11l)"><use href="#u-thornsentinel-11d" fill="#f0609a" transform="translate(-1.28 -1.6)"/></g></g><use href="#u-thornsentinel-11d" class="u-thornsentinel-o" stroke-width="2.36"/></g>
+<use href="#u-thornsentinel-12d" fill="#d08a10"/><g clip-path="url(#u-thornsentinel-12c)"><use href="#u-thornsentinel-12d" fill="#fff2a0" transform="translate(-0.96 -1.2)"/><g clip-path="url(#u-thornsentinel-12l)"><use href="#u-thornsentinel-12d" fill="#ffd23a" transform="translate(-0.96 -1.2)"/></g></g><use href="#u-thornsentinel-12d" class="u-thornsentinel-o" stroke-width="2.12"/>
+<ellipse cx="42.5" cy="45" rx="5.4" ry="6.4" fill="#fffaf0" stroke="#2a1a12" stroke-width="2.2"/>
+<circle cx="43.4" cy="45.5" r="3.888" fill="#3a6a1a"/>
+<circle cx="43.4" cy="45.7" r="2.1384" fill="#160d08"/>
+<circle cx="41.8448" cy="43.7504" r="1.24416" fill="#fff"/>
+<circle cx="44.7608" cy="47.0552" r="0.62208" fill="#fff" opacity=".8"/>
+<ellipse cx="57.5" cy="45" rx="5.4" ry="6.4" fill="#fffaf0" stroke="#2a1a12" stroke-width="2.2"/>
+<circle cx="57.7" cy="45.5" r="3.888" fill="#3a6a1a"/>
+<circle cx="57.7" cy="45.7" r="2.1384" fill="#160d08"/>
+<circle cx="56.1448" cy="43.7504" r="1.24416" fill="#fff"/>
+<circle cx="59.0608" cy="47.0552" r="0.62208" fill="#fff" opacity=".8"/>
+<path d="M36 36 L46 39 M64 36 L54 39" fill="none" stroke="#2a1a12" stroke-width="2.6"/>
+<use href="#u-thornsentinel-13d" fill="#3a0c08"/><g clip-path="url(#u-thornsentinel-13c)"><use href="#u-thornsentinel-13d" fill="#5a1a12" transform="translate(-3.2 -4)"/></g><use href="#u-thornsentinel-13d" class="u-thornsentinel-o" stroke-width="2.12"/>
+<path d="M46 56 L47 57.6 L48 55.6 Z M52 55.6 L53 57.6 L54 56 Z" fill="#fff"/>
+<ellipse cx="36.5" cy="53" rx="2.8" ry="1.6" fill="#ff7aa0" opacity=".55"/><ellipse cx="63.5" cy="53" rx="2.8" ry="1.6" fill="#ff7aa0" opacity=".55"/>
+</g>
+<g id="weapon">
+<use href="#u-thornsentinel-14d" fill="#7a5a2a"/><g clip-path="url(#u-thornsentinel-14c)"><use href="#u-thornsentinel-14d" fill="#f0d090" transform="translate(-0.8 -1)"/><g clip-path="url(#u-thornsentinel-14l)"><use href="#u-thornsentinel-14d" fill="#c8a060" transform="translate(-0.8 -1)"/></g></g><use href="#u-thornsentinel-14d" class="u-thornsentinel-o" stroke-width="2.6"/>
+<use href="#u-thornsentinel-15d" fill="#3f7420"/><g clip-path="url(#u-thornsentinel-15c)"><use href="#u-thornsentinel-15d" fill="#c4ec80" transform="translate(-0.96 -1.2)"/><g clip-path="url(#u-thornsentinel-15l)"><use href="#u-thornsentinel-15d" fill="#7cb83a" transform="translate(-0.96 -1.2)"/></g></g><use href="#u-thornsentinel-15d" class="u-thornsentinel-o" stroke-width="2.36"/>
+<path d="M79 22 l-3 -2 M83 28 l3 -2" fill="none" stroke="#2a1a12" stroke-width="1.4"/>
+</g>
+</g>
+</svg>
