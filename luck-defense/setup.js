@@ -6,6 +6,9 @@
       },
       function getDefaultRules() {
         return require('./rules.json');
+      },
+      function getRules100() {
+        return require('./rules-100.json');
       }
     );
   } else {
@@ -15,12 +18,15 @@
       },
       function getDefaultRules() {
         return root.LUCK_DEFENSE_RULES || root.LUCK_RULES || null;
+      },
+      function getRules100() {
+        return root.LUCK_DEFENSE_RULES_100 || null;
       }
     );
     root.LuckSetup = exportsObj.LuckSetup;
     root.LuckGame = exportsObj.LuckGame;
   }
-}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules) {
+}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100) {
   'use strict';
 
   function deepFreeze(obj) {
@@ -384,7 +390,8 @@
     diffId: true,
     classId: true,
     perkId: true,
-    flawId: true
+    flawId: true,
+    mode: true
   };
 
   function validateSetup(setup) {
@@ -414,6 +421,9 @@
     }
     if (setup.perkId !== null && setup.flawId !== null && setup.perkId === setup.flawId) {
       return errResult('CONFLICT_PERK_FLAW', '같은 번호의 장점과 약점은 함께 고를 수 없습니다.');
+    }
+    if (setup.mode !== undefined && setup.mode !== 'w30' && setup.mode !== 'w100') {
+      return errResult('INVALID_MODE', 'mode는 w30 또는 w100이어야 합니다.');
     }
     return okResult(true);
   }
@@ -673,13 +683,22 @@
     if (!valid.ok) {
       return '';
     }
-    return [
+    var baseKey = [
       setup.mapId.trim(),
       setup.diffId,
       setup.classId,
       setup.perkId === null ? '-' : setup.perkId,
       setup.flawId === null ? '-' : setup.flawId
     ].join('|');
+    return setup.mode === 'w100' ? ('w100|' + baseKey) : baseKey;
+  }
+
+  function formatSetupKey(su) {
+    if (!su || typeof su !== 'object') {
+      return '';
+    }
+    var base = [su.diffId, su.classId, su.perkId, su.flawId, su.mapId].join('-');
+    return su.mode === 'w100' ? ('w100-' + base) : base;
   }
 
   function weightedScore(setup, rawScore) {
@@ -698,7 +717,9 @@
     FLAWS: FLAWS,
     validateSetup: validateSetup,
     buildRules: buildRules,
+    resolveBaseRules: resolveBaseRules,
     canonicalKey: canonicalKey,
+    formatSetupKey: formatSetupKey,
     weightedScore: weightedScore,
     _applyOps: applyOps
   };
@@ -712,8 +733,14 @@
   }
 
   // ===== LuckGame 포장 =====
-  function resolveBaseRules(baseRules) {
-    return baseRules || getDefaultRules();
+  function resolveBaseRules(baseRules, mode) {
+    if (baseRules) {
+      return baseRules;
+    }
+    if (mode === 'w100') {
+      return typeof getRules100 === 'function' ? getRules100() : null;
+    }
+    return getDefaultRules();
   }
 
   function makeGameInstance(setup, rules, initialState) {
@@ -752,7 +779,7 @@
       score: function () {
         var eng = getEngine();
         if (!eng) return 0;
-        return eng.score(game.state);
+        return eng.score(game.state, game.rules);
       },
       weightedScore: function () {
         return weightedScore(game.setup, game.score());
@@ -790,7 +817,7 @@
       if (!eng) {
         return errResult('ENGINE_NOT_LOADED', '엔진을 불러올 수 없습니다.');
       }
-      var resolved = resolveBaseRules(baseRules);
+      var resolved = resolveBaseRules(baseRules, setup && setup.mode);
       var built = buildRules(resolved, setup);
       if (!built.ok) {
         return built;
@@ -845,7 +872,7 @@
         return errResult('SIG_MISMATCH', '저장 서명이 없거나 일치하지 않습니다.');
       }
 
-      var resolved = resolveBaseRules(baseRules);
+      var resolved = resolveBaseRules(baseRules, parsed.setup && parsed.setup.mode);
       var built = buildRules(resolved, parsed.setup);
       if (!built.ok) {
         return built;

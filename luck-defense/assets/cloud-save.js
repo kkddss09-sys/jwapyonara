@@ -70,7 +70,7 @@
         var key = localStorage.key(i);
         if (!key || key.indexOf(K.bestPrefix) !== 0) continue;
         var mapId = key.slice(K.bestPrefix.length);
-        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId)) continue;
+        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) continue;
         var n = Number(lsGet(key));
         if (Number.isInteger(n) && n >= 0) best[mapId] = n;
       }
@@ -139,7 +139,7 @@
     if (!backupLocal()) { toast('이 기기 기록을 백업하지 못해 불러오지 않았어요.'); return false; }
     if (isPlainObject(m.best)) {
       Object.keys(m.best).forEach(function (mapId) {
-        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId)) return;
+        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) return;
         var n = Number(m.best[mapId]);
         if (Number.isInteger(n) && n >= 0) {
           var curBest = Number(lsGet(K.bestPrefix + mapId));

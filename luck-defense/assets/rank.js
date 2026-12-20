@@ -8,9 +8,14 @@
   var TIMEOUT_MS = 10000;
   var customApiBase = '';
 
-  function getGameId(mapId) {
+  function rankGameId(mapId, mode) {
+    if (mode === 'w100') return 'luck-defense-100';
     var m = String(mapId || DEFAULT_MAP_ID).trim() || DEFAULT_MAP_ID;
     return 'luck-defense-' + m;
+  }
+
+  function getGameId(mapId, mode) {
+    return rankGameId(mapId, mode);
   }
 
   function resolveApiBase(override) {
@@ -66,7 +71,7 @@
 
   function fetchTop(period, opts) {
     var o = opts || {};
-    var game = o.game || getGameId(o.mapId);
+    var game = o.game || rankGameId(o.mapId, o.mode);
     var base = resolveApiBase(o.apiBase);
     var url = base + '/api/rank?game=' + encodeURIComponent(game);
     if (period === 'today' || period === 'yesterday') {
@@ -113,7 +118,7 @@
 
   function submit(params) {
     var p = params || {};
-    var game = p.game || getGameId(p.mapId);
+    var game = p.game || rankGameId(p.mapId, p.mode);
     var base = resolveApiBase(p.apiBase);
     var name = normalizeName(p.name);
     var score = Math.floor(Number(p.score) || 0);
@@ -220,6 +225,7 @@
     DEFAULT_API: DEFAULT_API,
     DEFAULT_GAME_ID: getGameId(DEFAULT_MAP_ID),
     NAME_RE: NAME_RE,
+    rankGameId: rankGameId,
     getGameId: getGameId,
     resolveApiBase: resolveApiBase,
     setApiBase: setApiBase,

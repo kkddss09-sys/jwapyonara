@@ -647,7 +647,7 @@
       <img id="unitThumb" class="unit-thumb" alt="선택 유닛" onerror="this.style.display='none'">
       <div class="unit-info-text">
         <div class="unit-main" id="unitMain">슬롯(1~12)을 눌러 유닛을 선택하세요</div>
-        <div class="unit-sub" id="statusMsg">게임 코인으로 유닛을 뽑아 30웨이브를 막으세요</div>
+        <div class="unit-sub" id="statusMsg">게임 코인으로 유닛을 뽑아 웨이브를 막으세요</div>
       </div>
     </div>
 
@@ -689,7 +689,7 @@
           <circle cx="34" cy="46" r="4" fill="#e9b84f" stroke="#1e1006"/><circle cx="266" cy="46" r="4" fill="#e9b84f" stroke="#1e1006"/>
           <text x="150" y="60" text-anchor="middle" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="900" font-size="38" letter-spacing="2" stroke="#2a1404" stroke-width="7" stroke-linejoin="round" fill="#2a1404">운빨 디펜스</text>
           <text x="150" y="60" text-anchor="middle" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="900" font-size="38" letter-spacing="2" fill="url(#uiLogoText)">운빨 디펜스</text>
-          <text x="150" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#ffe7a8" stroke="#1a0e04" stroke-width="3" paint-order="stroke">30 웨이브 · 1인 디펜스</text>
+          <text id="startLogoSub" x="150" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#ffe7a8" stroke="#1a0e04" stroke-width="3" paint-order="stroke">웨이브 · 1인 디펜스</text>
         </svg>
       </div>
       <div class="start-poster" aria-hidden="true">
@@ -742,6 +742,16 @@
               <input type="text" class="nick-input" id="newGameNick" maxlength="8" placeholder="지휘관 이름" aria-label="지휘관 이름">
               <button type="button" id="btnNickRandom">랜덤</button>
             </div>
+          </div>
+
+          <div class="ng-section">
+            <div class="ng-label">모드</div>
+            <div class="ng-grid mode-grid" id="modeGrid">
+              <button type="button" class="ng-card selected" id="btnModeW30" data-mode="w30"><span>30웨이브 기본</span></button>
+              <button type="button" class="ng-card" id="btnModeW100" data-mode="w100"><span>100웨이브 장기전</span></button>
+            </div>
+            <div class="ng-info" id="modeInfo">기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.</div>
+            <div class="ng-info" id="modeCloudNote" style="display:none;">100웨이브 판은 이 폰에만 저장돼요.</div>
           </div>
 
           <div class="ng-section">
@@ -915,12 +925,17 @@
       <div class="modal modal-rank">
         <button type="button" class="modal-x" data-close-for="btnRankClose" aria-label="닫기"><span>×</span></button>
         <h2>🏆 순위표</h2>
+        <div class="rank-mode-tabs">
+          <button type="button" class="rank-tab-btn active" id="btnRankModeW30">30웨이브</button>
+          <button type="button" class="rank-tab-btn" id="btnRankModeW100">100웨이브</button>
+        </div>
         <div class="rank-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankTabAll">🌐 전체</button>
           <button type="button" class="rank-tab-btn" id="btnRankTabToday">🌞 오늘</button>
           <button type="button" class="rank-tab-btn" id="btnRankTabYesterday">🌙 어제</button>
         </div>
         <div class="rank-period-note" id="rankPeriodNote">🌞 오늘 · 🌙 어제 순위는 매일 오후 3시에 바뀌고, 3일이 지난 기록은 지워집니다. 오늘 순위에는 그날(오후 3시 이후) 한 판으로 낸 점수만 올라갑니다.</div>
+        <div class="rank-period-note" id="rankModeNote" style="display:none;">100웨이브 판은 이 폰에만 저장돼요.</div>
         <div class="rank-pending-box" id="rankPendingBox" style="display:none;">
           <div class="rank-pending-text" id="rankPendingText">올리지 못한 기록이 있어요.</div>
           <div class="rank-rename-box">
@@ -961,6 +976,7 @@
   <script src="assets/ext-open.js"></script>
   <script src="assets/bus.js"></script>
   <script src="rules.js"></script>
+  <script src="rules-100.js"></script>
   <script src="engine.js"></script>
   <script src="setup.js"></script>
   <script src="assets/sprites.js"></script>
@@ -975,7 +991,12 @@
       'use strict';
 
       var DEFAULT_MAP_ID = 'spring';
-      var SAVE_KEY = 'zw_luck_defense_save_v2';
+      var SAVE_KEY_W30 = 'zw_luck_defense_save_v2';
+      var SAVE_KEY_W100 = 'zw_luck_defense_100_save_v2';
+      function saveKeyFor(mode) {
+        return mode === 'w100' ? SAVE_KEY_W100 : SAVE_KEY_W30;
+      }
+      var currentMode = 'w30';
       var SETUP_LAST_KEY = 'zw_luck_defense_setup_last';
       var PROGRESS_KEY = 'zw_luck_defense_progress_v1';
 
@@ -1043,8 +1064,8 @@
       function classUnlockText(spec) {
         if (!spec) return '처음부터 열려 있어요';
         if (spec.kind === 'wave') return spec.n + '웨이브에 도달하면 열려요';
-        if (spec.diff <= 0) return '아무 난이도로 30웨이브를 클리어하면 열려요';
-        return (DIFF_NAME_KO[spec.diff] || '보통') + ' 이상 난이도로 30웨이브를 클리어하면 열려요';
+        if (spec.diff <= 0) return '아무 난이도로 클리어하면 열려요';
+        return (DIFF_NAME_KO[spec.diff] || '보통') + ' 이상 난이도로 클리어하면 열려요';
       }
 
       function loadProgress() {
@@ -1137,8 +1158,32 @@
         }
       }
 
-      function getBestKey(mapId) {
-        return 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
+      function getBestKey(mapId, mode) {
+        var base = 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
+        return mode === 'w100' ? (base + '_100') : base;
+      }
+
+      function resolveModeRules(mode) {
+        var m = mode === 'w100' ? 'w100' : 'w30';
+        if (LS && typeof LS.resolveBaseRules === 'function') {
+          var r = LS.resolveBaseRules(null, m);
+          if (r && (m !== 'w100' || r.totalWaves === 100)) return r;
+        }
+        if (m === 'w100' && window.LUCK_DEFENSE_RULES_100) return window.LUCK_DEFENSE_RULES_100;
+        return window.LUCK_DEFENSE_RULES || window.LUCK_RULES || BASE_RULES;
+      }
+
+      function setActiveMode(mode) {
+        currentMode = mode === 'w100' ? 'w100' : 'w30';
+        BASE_RULES = resolveModeRules(currentMode);
+        RULES = (game && game.rules) ? game.rules : BASE_RULES;
+        window.LUCK_ACTIVE_RULES = RULES;
+        var logoSub = document.getElementById('startLogoSub');
+        if (logoSub) logoSub.textContent = RULES.totalWaves + ' 웨이브 · 1인 디펜스';
+        if (!state && elStatusMsg) {
+          elStatusMsg.textContent = '게임 코인으로 유닛을 뽑아 ' + RULES.totalWaves + '웨이브를 막으세요';
+        }
+        return RULES;
       }
 
       function syncGameRefs() {
@@ -1322,6 +1367,10 @@
       var btnStartHelp = document.getElementById('btnStartHelp');
 
       var modalNewGame = document.getElementById('modal-new-game');
+      var btnModeW30 = document.getElementById('btnModeW30');
+      var btnModeW100 = document.getElementById('btnModeW100');
+      var modeInfo = document.getElementById('modeInfo');
+      var modeCloudNote = document.getElementById('modeCloudNote');
       var newGameNick = document.getElementById('newGameNick');
       var nickHint = document.getElementById('nickHint');
       var btnNickRandom = document.getElementById('btnNickRandom');
@@ -1370,6 +1419,10 @@
       var btnResultHome = document.getElementById('btnResultHome');
 
       var rankOverlay = document.getElementById('rankOverlay');
+      var btnRankModeW30 = document.getElementById('btnRankModeW30');
+      var btnRankModeW100 = document.getElementById('btnRankModeW100');
+      var rankModeNote = document.getElementById('rankModeNote');
+      var activeRankMode = 'w30';
       var btnRankTabAll = document.getElementById('btnRankTabAll');
       var btnRankTabToday = document.getElementById('btnRankTabToday');
       var btnRankTabYesterday = document.getElementById('btnRankTabYesterday');
@@ -1397,13 +1450,15 @@
         return 1 + Math.floor(Math.random() * 99999999);
       }
 
-      function readBestScore(mapId) {
+      function readBestScore(mapId, mode) {
+        var m = mode !== undefined ? mode : currentMode;
         try {
-          var raw = localStorage.getItem(getBestKey(mapId));
+          var key = getBestKey(mapId, m);
+          var raw = localStorage.getItem(key);
           if (raw === null) return 0;
           var n = Number(raw);
           if (!Number.isInteger(n) || n < 0) {
-            localStorage.setItem(getBestKey(mapId), '0');
+            localStorage.setItem(key, '0');
             return 0;
           }
           return n;
@@ -1412,11 +1467,12 @@
         }
       }
 
-      function writeBestScore(val, mapId) {
-        var best = readBestScore(mapId);
+      function writeBestScore(val, mapId, mode) {
+        var m = mode !== undefined ? mode : currentMode;
+        var best = readBestScore(mapId, m);
         var next = Math.max(best, Math.max(0, Math.floor(val || 0)));
         try {
-          localStorage.setItem(getBestKey(mapId), String(next));
+          localStorage.setItem(getBestKey(mapId, m), String(next));
         } catch (_) {}
         return next;
       }
@@ -1426,14 +1482,14 @@
         try {
           var res = game.serialize();
           if (res && res.ok && res.payload) {
-            localStorage.setItem(SAVE_KEY, res.payload);
+            localStorage.setItem(saveKeyFor(currentMode), res.payload);
           }
         } catch (_) {}
       }
 
       function clearSave() {
         try {
-          localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem(saveKeyFor(currentMode));
         } catch (_) {}
       }
 
@@ -1448,7 +1504,7 @@
       function hasSavedGame() {
         if (!LG) return false;
         try {
-          var raw = localStorage.getItem(SAVE_KEY);
+          var raw = localStorage.getItem(saveKeyFor(currentMode));
           if (!raw) return false;
           var res = LG.restore(raw);
           return Boolean(res && res.ok && res.payload && res.payload.state && !res.payload.state.ended && savedClassAllowed(res.payload));
@@ -1622,8 +1678,9 @@
         paused = true;
 
         var rateRules = RULES;
-        if (!game && LS && BASE_RULES) {
-          var preview = LS.buildRules(BASE_RULES, draftSetup);
+        if (!game && LS) {
+          var previewBase = resolveModeRules(draftSetup && draftSetup.mode);
+          var preview = previewBase ? LS.buildRules(previewBase, draftSetup) : null;
           if (preview && preview.ok && preview.payload) rateRules = preview.payload;
         }
         window.LUCK_ACTIVE_RULES = rateRules;
@@ -1707,7 +1764,8 @@
           setStatus('🔓 새 직업이 열렸어요: ' + fnames.join(', ') + ' (새 판에서 고를 수 있어요)', 'ok');
         }
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
-        var best = readBestScore(mapId);
+        var mode = (game && game.setup && game.setup.mode === 'w100') ? 'w100' : currentMode;
+        var best = readBestScore(mapId, mode);
         elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
         renderSetupChips();
         elHudWave.textContent = state.wave + '/' + RULES.totalWaves;
@@ -2308,36 +2366,44 @@
       /* ---------- 순위 이름 입력 + 올리지 못한 기록 보관 (좌표 탐험대와 같은 방식) ---------- */
       var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
       var rankSending = false;
+      function pendingKeyFor(mode) {
+        return mode === 'w100' ? (PENDING_KEY + '_100') : PENDING_KEY;
+      }
       function rankDayKey(t) {
         var d = new Date(t);
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       }
-      function loadPendingRank() {
+      function loadPendingRank(mode) {
+        var m = mode === 'w100' ? 'w100' : 'w30';
+        var key = pendingKeyFor(m);
         try {
-          var o = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+          var o = JSON.parse(localStorage.getItem(key) || 'null');
           if (!o || typeof o !== 'object' || !(o.score > 0) || !o.mapId) return null;
           if (o.day !== rankDayKey(Date.now()) && o.day !== rankDayKey(Date.now() - 86400000)) {
-            localStorage.removeItem(PENDING_KEY);
+            localStorage.removeItem(key);
             return null;
           }
+          o.mode = o.mode === 'w100' ? 'w100' : 'w30';
           return o;
         } catch (_) { return null; }
       }
       function savePendingRank(rec) {
         try {
           if (!rec || !(rec.score > 0)) return;
-          var cur = loadPendingRank();
+          var m = rec.mode === 'w100' ? 'w100' : 'w30';
+          var cur = loadPendingRank(m);
           if (cur && cur.score > rec.score) return;
-          localStorage.setItem(PENDING_KEY, JSON.stringify({
-            mapId: rec.mapId, score: rec.score, wave: rec.wave, kills: rec.kills,
+          localStorage.setItem(pendingKeyFor(m), JSON.stringify({
+            mapId: rec.mapId, mode: m, score: rec.score, wave: rec.wave, kills: rec.kills,
             dedupKey: rec.dedupKey, day: rankDayKey(Date.now())
           }));
         } catch (_) {}
       }
-      function clearPendingRank(maxScore) {
+      function clearPendingRank(maxScore, mode) {
+        var m = mode === 'w100' ? 'w100' : 'w30';
         try {
-          var cur = loadPendingRank();
-          if (cur && cur.score <= maxScore) localStorage.removeItem(PENDING_KEY);
+          var cur = loadPendingRank(m);
+          if (cur && cur.score <= maxScore) localStorage.removeItem(pendingKeyFor(m));
         } catch (_) {}
       }
       function savedNickOrEmpty() {
@@ -2350,8 +2416,9 @@
       function currentResultRec() {
         if (!lastResultInfo) return null;
         return {
-          mapId: lastResultInfo.mapId, score: lastResultInfo.score,
-          wave: lastResultInfo.wave, kills: lastResultInfo.kills, dedupKey: lastResultInfo.dedupKey
+          mapId: lastResultInfo.mapId, mode: lastResultInfo.mode || currentMode,
+          score: lastResultInfo.score, wave: lastResultInfo.wave,
+          kills: lastResultInfo.kills, dedupKey: lastResultInfo.dedupKey
         };
       }
       function setResultRankStatus(text, isError) {
@@ -2372,13 +2439,14 @@
         try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
         rankSending = true;
         setStatus('순위에 기록을 올리는 중...', false);
+        var recMode = rec.mode === 'w100' ? 'w100' : 'w30';
         return LDRank.submit({
-          mapId: rec.mapId, name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
+          mapId: rec.mapId, mode: recMode, name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
         }).then(function (res) {
           rankSending = false;
           if (res.ok) {
             LDRank.markSent(rec.dedupKey, res);
-            clearPendingRank(rec.score);
+            clearPendingRank(rec.score, recMode);
             if (lastResultInfo && lastResultInfo.dedupKey === rec.dedupKey && res.dayRank) lastResultInfo.todayRank = res.dayRank;
             setStatus(res.dayRank
               ? ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위 · 오늘 ' + res.dayRank + '위)')
@@ -2399,7 +2467,7 @@
       }
       function refreshPendingBox() {
         if (!rankPendingBox) return;
-        var pend = loadPendingRank();
+        var pend = loadPendingRank(activeRankMode);
         var sent = (pend && LDRank && pend.dedupKey) ? LDRank.getSentInfo(pend.dedupKey) : null;
         if (!pend || sent) {
           rankPendingBox.style.display = 'none';
@@ -2423,7 +2491,8 @@
         var diffObj = LS ? LS.DIFFICULTIES[game.setup.diffId] : null;
         var clsObj = LS ? LS.CLASSES[game.setup.classId] : null;
         var weight = diffObj ? diffObj.scoreWeight : 1;
-        var best = writeBestScore(wScore, mapId);
+        var mode = (game.setup && game.setup.mode === 'w100') ? 'w100' : currentMode;
+        var best = writeBestScore(wScore, mapId, mode);
         var endUnlocks = recordProgress(state.victory ? game.setup.diffId : null);
         var resUnlockEl = document.getElementById('resultUnlock');
         if (resUnlockEl) {
@@ -2437,7 +2506,7 @@
             resUnlockEl.style.display = 'none';
           }
         }
-        resultTitle.textContent = state.victory ? '승리! 30웨이브 돌파' : '패배 · 기지 체력 0';
+        resultTitle.textContent = state.victory ? ('승리! ' + RULES.totalWaves + '웨이브 돌파') : '패배 · 기지 체력 0';
         resWave.textContent = state.wave + ' / ' + RULES.totalWaves;
         resScore.textContent = String(wScore);
         if (resScoreDetail) {
@@ -2451,17 +2520,15 @@
         if (shareManualBox) shareManualBox.style.display = 'none';
         if (btnShareResult) btnShareResult.textContent = '📋 카톡방에 자랑(결과 복사)';
 
-        var setupKey = (function (su) {
-          // 설정(난이도·직업·장점·약점·맵)을 한 줄 열쇠로 — 같은 판 중복 올리기 방지용
-          if (!su) return '';
-          if (LS && typeof LS.formatSetupKey === 'function') return LS.formatSetupKey(su);
-          return [su.diffId, su.classId, su.perkId, su.flawId, su.mapId].join('-');
-        })(game.setup);
+        var setupKey = (game.setup && LS && typeof LS.formatSetupKey === 'function')
+          ? LS.formatSetupKey(game.setup)
+          : '';
         var dedupKey = LDRank ? LDRank.makeDedupKey(state.seed, setupKey, wScore) : '';
         var sentInfo = (LDRank && dedupKey) ? LDRank.getSentInfo(dedupKey) : null;
 
         lastResultInfo = {
           mapId: mapId,
+          mode: currentMode,
           difficulty: diffObj ? diffObj.nameKo : '보통',
           className: clsObj ? clsObj.nameKo : '길잡이',
           victory: !!state.victory,
@@ -2646,7 +2713,7 @@
         return randomNick();
       }
       function loadSavedSetup() {
-        var def = { mapId: DEFAULT_MAP_ID, diffId: 1, classId: 0, perkId: null, flawId: null };
+        var def = { mapId: DEFAULT_MAP_ID, mode: 'w30', diffId: 1, classId: 0, perkId: null, flawId: null };
         try {
           var raw = localStorage.getItem(SETUP_LAST_KEY);
           if (!raw) return def;
@@ -2654,6 +2721,7 @@
           if (parsed && LS && LS.validateSetup(parsed).ok) {
             return {
               mapId: DEFAULT_MAP_ID,
+              mode: parsed.mode === 'w100' ? 'w100' : 'w30',
               diffId: parsed.diffId,
               classId: parsed.classId,
               perkId: parsed.perkId,
@@ -2677,11 +2745,11 @@
       }
 
       function computeRuleDiffSummary(setup) {
-        if (!LS || !BASE_RULES) return '기본 규칙과 동일';
-        var built = LS.buildRules(BASE_RULES, setup);
+        var b = resolveModeRules(setup && setup.mode);
+        if (!LS || !b) return '기본 규칙과 동일';
+        var built = LS.buildRules(b, setup);
         if (!built || !built.ok || !built.payload) return '설정 확인 필요';
         var r = built.payload;
-        var b = BASE_RULES;
         var diffs = [];
         var fmtSign = function (v, unit) {
           return (v > 0 ? '+' : '') + v + (unit || '');
@@ -2723,6 +2791,16 @@
       function renderNewGameModal() {
         if (!LS || !modalNewGame) return;
         showSetupError('');
+
+        var isW100 = draftSetup.mode === 'w100';
+        if (btnModeW30) btnModeW30.classList.toggle('selected', !isW100);
+        if (btnModeW100) btnModeW100.classList.toggle('selected', isW100);
+        if (modeInfo) {
+          modeInfo.textContent = isW100
+            ? '한 판이 길어요(1배속 약 50~60분 추정, 4배속이면 더 빨라요). 이어하기로 나눠 할 수 있어요. 시간 보너스로 순위가 갈려요.'
+            : '기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.';
+        }
+        if (modeCloudNote) modeCloudNote.style.display = isW100 ? 'block' : 'none';
 
         // 난이도 7단
         diffGrid.innerHTML = '';
@@ -2846,6 +2924,7 @@
         var curPerk = draftSetup.perkId !== null ? LS.PERKS[draftSetup.perkId] : null;
         var curFlaw = draftSetup.flawId !== null ? LS.FLAWS[draftSetup.flawId] : null;
         setupSummary.textContent = [
+          draftSetup.mode === 'w100' ? '100웨이브' : '30웨이브',
           curDiff.nameKo,
           curCls.nameKo,
           '장점 ' + (curPerk ? curPerk.nameKo : '없음'),
@@ -2878,6 +2957,8 @@
         if (!Number.isInteger(seedNum) || seedNum < 1 || seedNum > 99999999) {
           seedNum = getRandomSeed();
         }
+        var nextMode = (setup && setup.mode === 'w100') ? 'w100' : 'w30';
+        setActiveMode(nextMode);
         var res = LG.create(setup, seedNum);
         if (!res || !res.ok || !res.payload) {
           showSetupError((res && res.error && res.error.message) ? res.error.message : '게임 생성 오류');
@@ -2916,7 +2997,7 @@
       function resumeSavedGame() {
         if (!LG) return;
         try {
-          var raw = localStorage.getItem(SAVE_KEY);
+          var raw = localStorage.getItem(saveKeyFor(currentMode));
           var res = LG.restore(raw);
           if (res && res.ok && res.payload && !savedClassAllowed(res.payload)) {
             setStatus('이 저장 판은 아직 열리지 않은 직업이라 이어할 수 없어요', 'err');
@@ -2924,6 +3005,7 @@
           }
           if (res && res.ok && res.payload) {
             game = res.payload;
+            setActiveMode((game.setup && game.setup.mode === 'w100') ? 'w100' : 'w30');
             syncGameRefs();
             selectedSlot = -1;
             mergeMode = false;
@@ -2954,7 +3036,9 @@
 
       function openStartMenu() {
         paused = true;
-        startBestVal.textContent = String(readBestScore(DEFAULT_MAP_ID));
+        currentMode = loadSavedSetup().mode;
+        setActiveMode(currentMode);
+        startBestVal.textContent = String(readBestScore(DEFAULT_MAP_ID, currentMode));
         if (seedInput) seedInput.value = String(getRandomSeed());
         btnResume.style.display = hasSavedGame() ? 'inline-flex' : 'none';
         if (modalNewGame) modalNewGame.classList.remove('show');
@@ -3273,6 +3357,13 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-20-e', date: '2026-12-20', title: '100웨이브 모드 · 버그 수정', items: [
+          '100웨이브 장기전 모드를 추가했어요. (30웨이브와 별도 순위표)',
+          '100웨이브 승리 시 클리어 속도에 따라 시간 보너스 점수가 붙어요.',
+          '마지막 보스를 놓쳤는데 판이 멈추던 문제를 고쳤어요.',
+          '100웨이브 진행 판과 보류 기록은 이 폰에만 저장돼요.',
+          '처음 시작할 때 「운빨 디펜스 안내」 창이 자동으로 뜨지 않아요. 보고 싶으면 시작 화면의 ❔ 도움말을 누르세요.'
+        ] },
         { id: '2026-12-20-d', date: '2026-12-20', title: '시작 화면 단추 추가', items: [
           '🆕 패치 소식 · 🔊 음향 설정 · 🔒 스크롤 고정 단추를 시작 화면에 넣었어요.',
           '음향 설정에서 효과음 켜기/끄기와 소리 크기를 정할 수 있어요.',
@@ -3383,15 +3474,19 @@
         sync();
       })();
 
-      var TUT_SLIDES = [
-        { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요' },
-        { icon: 'assets/icon-merge.svg', text: '같은 유닛 3개를 합성하면 한 단계 위로!' },
-        { icon: 'assets/icon-allin.svg', text: '30웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요' }
-      ];
+      function getTutSlides() {
+        var totalWaves = (RULES && RULES.totalWaves) ? RULES.totalWaves : 30;
+        return [
+          { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요' },
+          { icon: 'assets/icon-merge.svg', text: '같은 유닛 3개를 합성하면 한 단계 위로!' },
+          { icon: 'assets/icon-allin.svg', text: totalWaves + '웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요' }
+        ];
+      }
       function renderTutSlide() {
-        var slide = TUT_SLIDES[tutStepIdx] || TUT_SLIDES[0];
+        var slides = getTutSlides();
+        var slide = slides[tutStepIdx] || slides[0];
         if (tutIconImg) tutIconImg.src = slide.icon;
-        if (tutStepBadge) tutStepBadge.textContent = (tutStepIdx + 1) + ' / ' + TUT_SLIDES.length;
+        if (tutStepBadge) tutStepBadge.textContent = (tutStepIdx + 1) + ' / ' + slides.length;
         if (tutText) tutText.textContent = slide.text;
         if (tutDots) {
           var dots = tutDots.querySelectorAll('.tut-dot');
@@ -3400,7 +3495,7 @@
           }
         }
         if (btnTutNext) {
-          btnTutNext.textContent = tutStepIdx >= TUT_SLIDES.length - 1 ? '시작하기' : '다음';
+          btnTutNext.textContent = tutStepIdx >= slides.length - 1 ? '시작하기' : '다음';
         }
       }
       function markTutSeen() {
@@ -3424,7 +3519,7 @@
       }
       if (btnTutNext) {
         btnTutNext.addEventListener('click', function () {
-          if (tutStepIdx < TUT_SLIDES.length - 1) {
+          if (tutStepIdx < getTutSlides().length - 1) {
             tutStepIdx += 1;
             renderTutSlide();
           } else {
@@ -3509,18 +3604,23 @@
         rankListArea.appendChild(table);
       }
 
-      function loadRankBoard(period) {
+      function loadRankBoard(period, mode) {
         activeRankPeriod = (period === 'today' || period === 'yesterday') ? period : 'all';
+        if (mode === 'w30' || mode === 'w100') activeRankMode = mode;
+        if (btnRankModeW30) btnRankModeW30.classList.toggle('active', activeRankMode === 'w30');
+        if (btnRankModeW100) btnRankModeW100.classList.toggle('active', activeRankMode === 'w100');
+        if (rankModeNote) rankModeNote.style.display = activeRankMode === 'w100' ? 'block' : 'none';
         if (btnRankTabAll) btnRankTabAll.classList.toggle('active', activeRankPeriod === 'all');
         if (btnRankTabToday) btnRankTabToday.classList.toggle('active', activeRankPeriod === 'today');
         if (btnRankTabYesterday) btnRankTabYesterday.classList.toggle('active', activeRankPeriod === 'yesterday');
+        refreshPendingBox();
         if (!LDRank) {
           renderRankMessage('순위를 불러오지 못했어요.', true);
           return;
         }
         renderRankMessage('순위를 불러오는 중...', false);
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
-        LDRank.fetchTop(activeRankPeriod, { mapId: mapId }).then(function (res) {
+        LDRank.fetchTop(activeRankPeriod, { mapId: mapId, mode: activeRankMode }).then(function (res) {
           if (res.ok && (!res.top || !res.top.length) && activeRankPeriod !== 'all') {
             renderRankMessage(activeRankPeriod === 'today' ? '오늘 올라온 기록이 아직 없어요. 첫 기록을 올려 보세요!' : '어제 올라온 기록이 없어요.', false);
           } else if (res.ok) {
@@ -3535,11 +3635,13 @@
 
       function openRankModal(period) {
         if (!rankOverlay) return;
+        activeRankMode = currentMode === 'w100' ? 'w100' : 'w30';
         rankOverlay.classList.add('show');
-        refreshPendingBox();
-        loadRankBoard(period || 'all');
+        loadRankBoard(period || 'all', activeRankMode);
       }
 
+      if (btnRankModeW30) btnRankModeW30.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w30'); });
+      if (btnRankModeW100) btnRankModeW100.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w100'); });
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
       if (btnRankTabYesterday) btnRankTabYesterday.addEventListener('click', function () { loadRankBoard('yesterday'); });
@@ -3547,6 +3649,8 @@
       if (btnStartRank) btnStartRank.addEventListener('click', function () { openRankModal('all'); });
       if (btnResultRank) btnResultRank.addEventListener('click', function () { openRankModal('all'); });
       if (btnStartHelp) btnStartHelp.addEventListener('click', function () { openTutOverlay(null); });
+      if (btnModeW30) btnModeW30.addEventListener('click', function () { draftSetup.mode = 'w30'; renderNewGameModal(); });
+      if (btnModeW100) btnModeW100.addEventListener('click', function () { draftSetup.mode = 'w100'; renderNewGameModal(); });
 
       if (btnRankRetry) btnRankRetry.addEventListener('click', submitResultRank);
       if (btnRankRenameSubmit) btnRankRenameSubmit.addEventListener('click', submitResultRank);
@@ -3561,7 +3665,7 @@
         });
       }
       function submitPendingRank() {
-        var pend = loadPendingRank();
+        var pend = loadPendingRank(activeRankMode);
         if (!pend) { refreshPendingBox(); return; }
         sendRankRecord(pend, rankPendingInput ? rankPendingInput.value : '', function (text, isError) {
           if (rankPendingText) {
@@ -3609,12 +3713,9 @@
       btnTodaySeed.addEventListener('click', function () {
         seedInput.value = String(getTodaySeed());
       });
+      // 처음 안내(운빨 디펜스 안내)는 자동으로 띄우지 않는다(사용자 지시 2026-12-20). 보고 싶으면 시작 화면의 ❔ 도움말 단추.
       btnStartNew.addEventListener('click', function () {
-        if (!hasSeenTut()) {
-          openTutOverlay(openNewGameModal);
-        } else {
-          openNewGameModal();
-        }
+        openNewGameModal();
       });
       if (btnStartRates) btnStartRates.addEventListener('click', openRatesModal);
       if (btnNickRandom) {

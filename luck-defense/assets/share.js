@@ -13,7 +13,8 @@
     var score = Math.max(0, Math.floor(Number(rawScore) || 0));
     var rankNum = Number(r.todayRank);
 
-    var wavePart = victory ? '30웨이브 클리어' : (wave + '웨이브 도전');
+    var clearWaves = Number(r.totalWaves) || (r.mode === 'w100' ? 100 : (wave > 30 ? wave : 30));
+    var wavePart = victory ? (clearWaves + '웨이브 클리어') : (wave + '웨이브 도전');
     var rankPart = (Number.isInteger(rankNum) && rankNum > 0)
       ? (' (오늘 ' + rankNum + '위)')
       : '';

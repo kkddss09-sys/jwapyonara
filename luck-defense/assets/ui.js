@@ -2,6 +2,11 @@
 (function () {
   'use strict';
   var BEST_KEY = 'zw_luck_defense_best_spring';
+  var BEST_KEY_W100 = 'zw_luck_defense_best_spring_100';
+  function activeBestKey() {
+    var R = window.LUCK_ACTIVE_RULES;
+    return (R && R.totalWaves === 100) ? BEST_KEY_W100 : BEST_KEY;
+  }
   var ICON = { btnDraw: 'draw', btnUpgrade: 'upgrade', btnAllin: 'allin', btnMerge: 'merge', btnSell: 'sell', btnExchange: 'exchange', btnSpeed: 'speed', btnPause: 'pause', btnRates: 'rates' };
   var COST_CHECK = { btnDraw: 1, btnUpgrade: 1, btnExchange: 1 };
   var $ = function (id) { return document.getElementById(id); };
@@ -132,7 +137,7 @@
   }
 
   /* ---- 결과 화면: 승패 연출 + 숫자 올라가기 ---- */
-  var bestAtStart = num(localStorage.getItem(BEST_KEY));
+  var bestAtStart = num(localStorage.getItem(activeBestKey()));
   function countUp(el, delay) {
     if (!el) return;
     var full = el.textContent;
@@ -167,7 +172,7 @@
   }
 
   function watchOverlays() {
-    var res = $('resultOverlay'), start = $('startOverlay'), rates = $('ratesContent'), abil = $('abilityChoices');
+    var res = $('resultOverlay'), start = $('startOverlay'), newGame = $('modal-new-game'), rates = $('ratesContent'), abil = $('abilityChoices');
     if (res) {
       var shown = res.classList.contains('show');
       new MutationObserver(function () {
@@ -179,8 +184,13 @@
     }
     if (start) {
       new MutationObserver(function () {
-        if (!start.classList.contains('show')) bestAtStart = num(localStorage.getItem(BEST_KEY));
+        if (!start.classList.contains('show')) bestAtStart = num(localStorage.getItem(activeBestKey()));
       }).observe(start, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (newGame) {
+      new MutationObserver(function () {
+        if (!newGame.classList.contains('show')) bestAtStart = num(localStorage.getItem(activeBestKey()));
+      }).observe(newGame, { attributes: true, attributeFilter: ['class'] });
     }
     if (rates) new MutationObserver(decorateRates).observe(rates, { childList: true });
     if (abil) new MutationObserver(decorateAbilities).observe(abil, { childList: true });

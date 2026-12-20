@@ -172,6 +172,11 @@
   padding: 14px 12px 12px;
   gap: 8px;
 }
+.rank-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
 .rank-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;

@@ -978,7 +978,9 @@
           state.victory = true;
           return envelope(true, state, null, { ended: true, victory: true });
         }
-        return envelope(true, state, null, { tick: state.tick, wave: state.wave });
+        state.ended = true;
+        state.victory = false;
+        return envelope(true, state, null, { ended: true, victory: false });
       }
       if (state.waveWaitTicks === 0) {
         state.waveWaitTicks = rules.waveWaitTicks;
@@ -993,12 +995,17 @@
     return Boolean(state && state.ended);
   }
 
-  function score(stateInput) {
+  function score(stateInput, rules) {
     var state = unwrapState(stateInput);
     if (!state || typeof state !== 'object') return 0;
     var base = (state.killScore || 0) + (state.wave || 1) * 100;
     var bonus = state.victory ? 5000 + (state.hp || 0) * 50 : 0;
-    return Math.max(0, Math.floor(base + bonus));
+    var timeBonus = 0;
+    if (rules && rules.totalWaves === 100 && state.victory) {
+      var tick = typeof state.tick === 'number' && Number.isFinite(state.tick) ? state.tick : 0;
+      timeBonus = Math.min(20000, Math.max(0, Math.floor((80000 - tick) * 0.5)));
+    }
+    return Math.max(0, Math.floor(base + bonus + timeBonus));
   }
 
   function serialize(stateInput) {
