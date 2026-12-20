@@ -21,6 +21,7 @@ window.LUCK_DEFENSE_RULES = {
     "mythic": 0.003
   },
   "mergeCount": 3,
+  "typesPerRun": 6,
   "mergeOrder": [
     "common",
     "rare",
@@ -395,7 +396,7 @@ window.LUCK_DEFENSE_RULES = {
   "waves": [
     {
       "wave": 1,
-      "hpMult": 1.0,
+      "hpMult": 1.3,
       "speedMult": 1,
       "rewardMult": 1,
       "groups": [
@@ -407,7 +408,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 2,
-      "hpMult": 1.2,
+      "hpMult": 1.56,
       "speedMult": 1,
       "rewardMult": 1,
       "groups": [
@@ -419,7 +420,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 3,
-      "hpMult": 1.4,
+      "hpMult": 1.82,
       "speedMult": 1,
       "rewardMult": 1.05,
       "groups": [
@@ -435,7 +436,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 4,
-      "hpMult": 1.7,
+      "hpMult": 2.21,
       "speedMult": 1,
       "rewardMult": 1.05,
       "groups": [
@@ -451,7 +452,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 5,
-      "hpMult": 2.0,
+      "hpMult": 2.6,
       "speedMult": 1.02,
       "rewardMult": 1.1,
       "groups": [
@@ -471,7 +472,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 6,
-      "hpMult": 2.4,
+      "hpMult": 3.12,
       "speedMult": 1.02,
       "rewardMult": 1.1,
       "groups": [
@@ -487,7 +488,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 7,
-      "hpMult": 2.8,
+      "hpMult": 3.64,
       "speedMult": 1.04,
       "rewardMult": 1.15,
       "groups": [
@@ -503,7 +504,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 8,
-      "hpMult": 3.3,
+      "hpMult": 4.29,
       "speedMult": 1.04,
       "rewardMult": 1.15,
       "groups": [
@@ -519,7 +520,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 9,
-      "hpMult": 3.9,
+      "hpMult": 5.07,
       "speedMult": 1.05,
       "rewardMult": 1.2,
       "groups": [
@@ -535,7 +536,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 10,
-      "hpMult": 4.5,
+      "hpMult": 5.85,
       "speedMult": 1.05,
       "rewardMult": 1.3,
       "groups": [
@@ -551,7 +552,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 11,
-      "hpMult": 4.22,
+      "hpMult": 5.486,
       "speedMult": 1.06,
       "rewardMult": 1.3,
       "groups": [
@@ -567,7 +568,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 12,
-      "hpMult": 4.83,
+      "hpMult": 6.279,
       "speedMult": 1.06,
       "rewardMult": 1.35,
       "groups": [
@@ -583,7 +584,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 13,
-      "hpMult": 5.47,
+      "hpMult": 7.111,
       "speedMult": 1.08,
       "rewardMult": 1.35,
       "groups": [
@@ -599,7 +600,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 14,
-      "hpMult": 6.21,
+      "hpMult": 8.073,
       "speedMult": 1.08,
       "rewardMult": 1.4,
       "groups": [
@@ -615,7 +616,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 15,
-      "hpMult": 6.99,
+      "hpMult": 9.087,
       "speedMult": 1.1,
       "rewardMult": 1.45,
       "groups": [
@@ -635,7 +636,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 16,
-      "hpMult": 7.93,
+      "hpMult": 10.309,
       "speedMult": 1.1,
       "rewardMult": 1.45,
       "groups": [
@@ -651,7 +652,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 17,
-      "hpMult": 9.01,
+      "hpMult": 11.713,
       "speedMult": 1.12,
       "rewardMult": 1.5,
       "groups": [
@@ -667,7 +668,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 18,
-      "hpMult": 10.23,
+      "hpMult": 13.299,
       "speedMult": 1.12,
       "rewardMult": 1.5,
       "groups": [
@@ -683,7 +684,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 19,
-      "hpMult": 11.58,
+      "hpMult": 15.054,
       "speedMult": 1.14,
       "rewardMult": 1.55,
       "groups": [
@@ -699,7 +700,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 20,
-      "hpMult": 13.13,
+      "hpMult": 17.069,
       "speedMult": 1.14,
       "rewardMult": 1.7,
       "groups": [
@@ -715,7 +716,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 21,
-      "hpMult": 14.0,
+      "hpMult": 18.2,
       "speedMult": 1.15,
       "rewardMult": 1.7,
       "groups": [
@@ -731,7 +732,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 22,
-      "hpMult": 15.7,
+      "hpMult": 20.41,
       "speedMult": 1.16,
       "rewardMult": 1.75,
       "groups": [
@@ -747,7 +748,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 23,
-      "hpMult": 17.64,
+      "hpMult": 22.932,
       "speedMult": 1.16,
       "rewardMult": 1.8,
       "groups": [
@@ -763,7 +764,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 24,
-      "hpMult": 19.82,
+      "hpMult": 25.766,
       "speedMult": 1.18,
       "rewardMult": 1.85,
       "groups": [
@@ -779,7 +780,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 25,
-      "hpMult": 22.18,
+      "hpMult": 28.834,
       "speedMult": 1.18,
       "rewardMult": 1.9,
       "groups": [
@@ -799,7 +800,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 26,
-      "hpMult": 24.57,
+      "hpMult": 31.941,
       "speedMult": 1.2,
       "rewardMult": 1.95,
       "groups": [
@@ -815,7 +816,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 27,
-      "hpMult": 27.15,
+      "hpMult": 35.295,
       "speedMult": 1.2,
       "rewardMult": 2,
       "groups": [
@@ -831,7 +832,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 28,
-      "hpMult": 29.9,
+      "hpMult": 38.87,
       "speedMult": 1.22,
       "rewardMult": 2.1,
       "groups": [
@@ -847,7 +848,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 29,
-      "hpMult": 32.95,
+      "hpMult": 42.835,
       "speedMult": 1.22,
       "rewardMult": 2.2,
       "groups": [
@@ -863,7 +864,7 @@ window.LUCK_DEFENSE_RULES = {
     },
     {
       "wave": 30,
-      "hpMult": 42.25,
+      "hpMult": 54.925,
       "speedMult": 1.25,
       "rewardMult": 2.5,
       "groups": [

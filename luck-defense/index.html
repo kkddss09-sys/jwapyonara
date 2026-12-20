@@ -547,6 +547,34 @@
       border-bottom: 1px dashed rgba(107, 74, 34, 0.35);
       padding-bottom: 3px;
     }
+    .modal button.ng-card { position: relative; }
+    .modal button.ng-card.locked { filter: grayscale(0.85) brightness(0.9); opacity: 0.85; }
+    .modal button.ng-card.locked.selected { opacity: 1; }
+    .ng-card .lock-ico { position: absolute; top: 1px; right: 3px; font-size: 11px; font-style: normal; filter: none; }
+    .ng-card .new-badge { position: absolute; top: -4px; left: -3px; font-size: 9px; font-style: normal; font-weight: 800; color: #fff; background: #e11d48; border-radius: 6px; padding: 0 4px; line-height: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+    .modal button.ng-card.picked { box-shadow: 0 0 0 2px #16a34a, inset 0 -2px 0 rgba(22, 101, 52, 0.35); border: 2px solid #166534; }
+    .cls-picked-note { font-weight: 700; color: #166534; }
+    .cls-head { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 3px; }
+    .cls-state { font-size: 10px; font-weight: 800; border-radius: 8px; padding: 1px 6px; }
+    .cls-state.ok { background: #16a34a; color: #fff; }
+    .cls-state.lock { background: #6b7280; color: #fff; }
+    .cls-line { font-weight: 800; color: #3b2814; margin-bottom: 4px; line-height: 1.45; }
+    .cls-lock-why { background: #fff3c4; border: 1px solid #c9a227; border-radius: 6px; padding: 3px 6px; margin-bottom: 4px; color: #6b4a00; font-weight: 800; }
+    .cls-row { display: flex; gap: 6px; margin-top: 2px; line-height: 1.45; font-weight: 600; }
+    .cls-row b { flex: 0 0 46px; color: #7a3a0c; }
+    .result-unlock { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(250, 204, 21, 0.2); border: 1px solid #eab308; color: #fde68a; font-weight: 800; font-size: 12px; text-align: center; }
+    .rar-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      border: 1.5px solid rgba(40, 26, 12, 0.7);
+      vertical-align: -1px;
+    }
+    .rar-badge { font-weight: 800; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
+    .rar-badge.r-mythic { background: linear-gradient(90deg, #ff5a5a, #ffb020, #3ae07a, #3aa8ff, #c050ff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+    .rar-dot.r-mythic { background: conic-gradient(#ff5a5a, #ffb020, #3ae07a, #3aa8ff, #c050ff, #ff5a5a); }
     .rates-row strong {
       color: #3b2814;
       text-align: right;
@@ -810,6 +838,7 @@
             <div class="v" id="resKills">0</div>
           </div>
         </div>
+        <div class="result-unlock" id="resultUnlock" style="display:none;"></div>
         <div class="rank-upload-box" id="rankUploadBox" style="display:none;">
           <div class="rank-upload-row">
             <span id="rankUploadStatus">순위에 올릴 이름을 확인하고 올려 주세요.</span>
@@ -899,6 +928,147 @@
       var DEFAULT_MAP_ID = 'spring';
       var SAVE_KEY = 'zw_luck_defense_save_v2';
       var SETUP_LAST_KEY = 'zw_luck_defense_setup_last';
+      var PROGRESS_KEY = 'zw_luck_defense_progress_v1';
+
+      // 직업 오픈 조건과 자세한 설명 (숫자는 setup.js 직업 규칙과 같아야 함 — 시험/class-tests.js 가 검사)
+      var CLASS_INFO = {
+        guide: {
+          unlock: null,
+          lines: '규칙이 바뀌지 않는 기본 지휘관이에요.',
+          pros: '규칙이 그대로라 배우기 쉽고, 다른 직업과 비교하는 기준이 돼요.',
+          cons: '특별한 이점이 없어요.',
+          tip: '뽑기 → 같은 종류 3개 모으기 → 합성 순서를 먼저 익혀 보세요.',
+          fit: '처음 하는 분'
+        },
+        gambler: {
+          unlock: { kind: 'wave', n: 10 },
+          lines: '올인 성공 확률 50% → 58%, 시작 코인 150 → 120.',
+          pros: '올인(가진 코인을 전부 걸어 성공하면 2배)이 8%p 더 잘 맞아요.',
+          cons: '시작 코인이 30 적어 초반이 느리고, 올인에 실패하면 코인이 0이 돼요.',
+          tip: '보스 보상으로 코인이 넉넉할 때 올인하세요. 코인이 적을 땐 걸어도 얻는 게 작아요.',
+          fit: '한 방을 노리는 분'
+        },
+        collector: {
+          unlock: { kind: 'wave', n: 15 },
+          lines: '전설 천장 30 → 26회, 뽑기 비용 65 → 70.',
+          pros: '뽑기 26번 안에 전설이 반드시 나와요(기본은 30번).',
+          cons: '뽑기가 매번 5코인 비싸서 코인이 더 빨리 줄어요.',
+          tip: '뽑기를 꾸준히 하다가 전설이 나오면 같은 종류를 모아 합성하세요.',
+          fit: '전설·신화를 일찍 보고 싶은 분'
+        },
+        smith: {
+          unlock: { kind: 'wave', n: 20 },
+          lines: '강화 비용 40 → 30, 성공 55% → 60%, 하락 15% → 20%.',
+          pros: '강화가 싸고 더 잘 돼요.',
+          cons: '실패했을 때 강화 단계가 내려갈 확률도 5%p 올라가요.',
+          tip: '한 유닛에 강화를 몰아서 강한 한 명을 만드세요.',
+          fit: '유닛을 키우는 걸 좋아하는 분'
+        },
+        merchant: {
+          unlock: { kind: 'wave', n: 25 },
+          lines: '판매 환급 0 → 20, 교환 비용 40 → 30, 보스 보상 코인 120 → 80.',
+          pros: '유닛을 팔고 바꾸는 값이 싸서 같은 종류 3개를 맞추기 쉬워요.',
+          cons: '보스를 잡을 때 받는 코인이 40 줄어요.',
+          tip: '짝이 안 맞는 유닛은 교환(30코인)으로 종류를 바꿔 3개를 맞추세요.',
+          fit: '합성을 자주 하고 싶은 분'
+        },
+        guardian: {
+          unlock: { kind: 'clear', diff: 0 },
+          lines: '체력 20 → 25, 시작 코인 150 → 130.',
+          pros: '적이 새어 들어와도 5번 더 버텨요.',
+          cons: '시작 코인이 20 적어 초반 뽑기가 한 번 줄어요.',
+          tip: '어려운 난이도에 도전할 때 든든해요. 방어선을 두껍게 쌓으세요.',
+          fit: '안정적으로 끝까지 가고 싶은 분'
+        },
+        lucky: {
+          unlock: { kind: 'clear', diff: 1 },
+          lines: '시작 운 0 → +2, 불운 이벤트(천장·강화 하락·올인 실패)에 운이 깎이는 폭 2배.',
+          pros: '운 1당 희귀 +1.5%p·전설 +0.5%p·강화 성공 +3%p라 시작부터 확률이 좋아요.',
+          cons: '안 좋은 일이 생기면 운이 두 배로 빠져요.',
+          tip: '강화 하락·올인 같은 위험한 선택을 줄이고 뽑기와 합성 위주로 하세요.',
+          fit: '확률 보너스를 믿는 분'
+        }
+      };
+      var DIFF_NAME_KO = ['쉬움', '보통', '어려움', '지옥', '악몽', '재앙', '종말'];
+
+      function classUnlockText(spec) {
+        if (!spec) return '처음부터 열려 있어요';
+        if (spec.kind === 'wave') return spec.n + '웨이브에 도달하면 열려요';
+        if (spec.diff <= 0) return '아무 난이도로 30웨이브를 클리어하면 열려요';
+        return (DIFF_NAME_KO[spec.diff] || '보통') + ' 이상 난이도로 30웨이브를 클리어하면 열려요';
+      }
+
+      function loadProgress() {
+        var out = { w: 0, c: -1, seen: [] };
+        try {
+          var raw = localStorage.getItem(PROGRESS_KEY);
+          if (!raw) return out;
+          var p = JSON.parse(raw);
+          if (p && Number.isInteger(p.w) && p.w >= 0 && p.w <= 30) out.w = p.w;
+          if (p && Number.isInteger(p.c) && p.c >= -1 && p.c <= 6) out.c = p.c;
+          if (p && Array.isArray(p.seen)) {
+            for (var i = 0; i < p.seen.length; i++) {
+              if (typeof p.seen[i] === 'string' && CLASS_INFO[p.seen[i]] && out.seen.indexOf(p.seen[i]) < 0) out.seen.push(p.seen[i]);
+            }
+          }
+        } catch (_) {}
+        return out;
+      }
+      var progress = loadProgress();
+
+      function saveProgress() {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (_) {}
+      }
+
+      function isClassUnlockedKey(key, p) {
+        var info = CLASS_INFO[key];
+        if (!info) return false;
+        var spec = info.unlock;
+        if (!spec) return true;
+        var pr = p || progress;
+        if (spec.kind === 'wave') return pr.w >= spec.n;
+        return pr.c >= spec.diff;
+      }
+
+      function unlockedClassKeys(p) {
+        var keys = [];
+        for (var k in CLASS_INFO) {
+          if (Object.prototype.hasOwnProperty.call(CLASS_INFO, k) && isClassUnlockedKey(k, p)) keys.push(k);
+        }
+        return keys;
+      }
+
+      // 진행 기록(최고 도달 웨이브·클리어한 최고 난이도)을 갱신하고, 새로 열린 직업 이름 목록을 돌려준다
+      function recordProgress(finalVictoryDiff) {
+        var waveUp = !!(state && Number.isInteger(state.wave) && state.wave > progress.w);
+        var clearUp = Number.isInteger(finalVictoryDiff) && finalVictoryDiff > progress.c;
+        if (!waveUp && !clearUp) return [];
+        var before = unlockedClassKeys();
+        var changed = false;
+        if (state && Number.isInteger(state.wave) && state.wave > progress.w) {
+          progress.w = Math.min(30, state.wave);
+          changed = true;
+        }
+        if (Number.isInteger(finalVictoryDiff) && finalVictoryDiff > progress.c) {
+          progress.c = Math.min(6, finalVictoryDiff);
+          changed = true;
+        }
+        if (!changed) return [];
+        saveProgress();
+        var fresh = [];
+        var after = unlockedClassKeys();
+        for (var i = 0; i < after.length; i++) {
+          if (before.indexOf(after[i]) < 0) fresh.push(after[i]);
+        }
+        return fresh;
+      }
+
+      function classNameByKey(key) {
+        if (LS) {
+          for (var i = 0; i < LS.CLASSES.length; i++) if (LS.CLASSES[i].key === key) return LS.CLASSES[i].nameKo;
+        }
+        return key;
+      }
       var NICK_KEY = 'zw_luck_defense_nick';
       var TUT_KEY = 'zw_luck_defense_tut_v1';
       var BASE_RULES = window.LUCK_DEFENSE_RULES || window.LUCK_RULES;
@@ -953,12 +1123,14 @@
         }
       }
 
+      // 희귀도 색 — 발밑 원·유닛 이름 글자·확률 창 안내가 모두 이 색을 쓴다
       var RARITY_COLOR = {
-        common: '#f8fafc',
-        rare: '#8b5cf6',
-        legend: '#f59e0b',
-        mythic: '#ec4899'
+        common: '#e5e7eb',
+        rare: '#3b9bff',
+        legend: '#ffb81f',
+        mythic: '#ff5fb0'
       };
+      var RARITY_COLOR_NAME = { common: '흰색', rare: '파랑', legend: '금색', mythic: '무지개빛' };
       var ENEMY_COLOR = {
         normal: '#ff4d6d',
         fast: '#7b2cbf',
@@ -1210,13 +1382,21 @@
         } catch (_) {}
       }
 
+      // 저장된 판의 직업이 아직 안 열린 직업이면 이어하기를 막는다(직업 오픈 우회 방지)
+      function savedClassAllowed(g) {
+        try {
+          var c = g && g.setup && LS ? LS.CLASSES[g.setup.classId] : null;
+          return !c || isClassUnlockedKey(c.key);
+        } catch (_) { return false; }
+      }
+
       function hasSavedGame() {
         if (!LG) return false;
         try {
           var raw = localStorage.getItem(SAVE_KEY);
           if (!raw) return false;
           var res = LG.restore(raw);
-          return Boolean(res && res.ok && res.payload && res.payload.state && !res.payload.state.ended);
+          return Boolean(res && res.ok && res.payload && res.payload.state && !res.payload.state.ended && savedClassAllowed(res.payload));
         } catch (_) {
           return false;
         }
@@ -1399,7 +1579,22 @@
           var rKey = rateRules.mergeOrder[i];
           var rInfo = rateRules.rarities[rKey];
           var rName = rInfo ? rInfo.nameKo : rKey;
-          rows.push('<div class="rates-row"><span>' + rName + '</span><strong>' + fmtPct(rateRules.drawRates[rKey]) + '</strong></div>');
+          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + rKey + '" style="' + (rKey === 'mythic' ? '' : 'background:' + (RARITY_COLOR[rKey] || '#fff')) + '"></i>' + rName + '</span><strong>' + fmtPct(rateRules.drawRates[rKey]) + '</strong></div>');
+        }
+        rows.push('<div class="rates-section-title">발밑 원 색깔 (등급)</div>');
+        for (var ci = 0; ci < rateRules.mergeOrder.length; ci++) {
+          var ck = rateRules.mergeOrder[ci];
+          var cInfo = rateRules.rarities[ck];
+          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + ck + '" style="' + (ck === 'mythic' ? '' : 'background:' + (RARITY_COLOR[ck] || '#fff')) + '"></i>' + (cInfo ? cInfo.nameKo : ck) + '</span><strong>' + (RARITY_COLOR_NAME[ck] || '') + ' 원</strong></div>');
+        }
+        var runTypes = (state && Array.isArray(state.activeTypes) && state.activeTypes.length) ? state.activeTypes : null;
+        if (runTypes) {
+          var runNames = [];
+          for (var ti = 0; ti < rateRules.unitTypes.length; ti++) {
+            if (runTypes.indexOf(rateRules.unitTypes[ti].id) >= 0) runNames.push(rateRules.unitTypes[ti].nameKo);
+          }
+          rows.push('<div class="rates-section-title">이번 판 유닛 ' + runNames.length + '종 (판마다 달라져요)</div>');
+          rows.push('<div class="rates-row"><span>종류</span><strong>' + runNames.join(' · ') + '</strong></div>');
         }
 
         var mods = getAbilityModifiers();
@@ -1450,6 +1645,12 @@
 
       function updateUI() {
         if (!state) return;
+        var freshUnlocks = recordProgress(null);
+        if (freshUnlocks.length) {
+          var fnames = [];
+          for (var fu = 0; fu < freshUnlocks.length; fu++) fnames.push(classNameByKey(freshUnlocks[fu]));
+          setStatus('🔓 새 직업이 열렸어요: ' + fnames.join(', ') + ' (새 판에서 고를 수 있어요)', 'ok');
+        }
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
         var best = readBestScore(mapId);
         elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
@@ -1480,11 +1681,14 @@
         var selUnit = selectedSlot >= 0 ? getUnitAtSlot(selectedSlot) : null;
         if (selUnit) {
           var st = calcUnitStats(selUnit);
-          elUnitMain.textContent =
-            '[' + (selectedSlot + 1) + '번] ' + st.def.nameKo +
-            ' · ' + st.rDef.nameKo +
-            ' · +' + selUnit.enhance +
-            ' · 공격력 ' + st.damage;
+          elUnitMain.textContent = '';
+          elUnitMain.appendChild(document.createTextNode('[' + (selectedSlot + 1) + '번] ' + st.def.nameKo + ' · '));
+          var rarSpan = document.createElement('span');
+          rarSpan.className = 'rar-badge r-' + selUnit.rarity;
+          if (selUnit.rarity !== 'mythic') rarSpan.style.color = RARITY_COLOR[selUnit.rarity] || '#ffffff';
+          rarSpan.textContent = '● ' + st.rDef.nameKo;
+          elUnitMain.appendChild(rarSpan);
+          elUnitMain.appendChild(document.createTextNode(' · +' + selUnit.enhance + ' · 공격력 ' + st.damage));
           if (elUnitThumb) {
             elUnitThumb.src = 'assets/unit-' + selUnit.typeId + '.svg';
             elUnitThumb.style.display = 'block';
@@ -1528,9 +1732,9 @@
         arrow: { core: '#fdf6e3', glow: '#b7d86a' }
       };
       var RING_STYLE = {
-        common: { stroke: '#c7ccd6', glow: 'rgba(199, 204, 214, 0.25)' },
-        rare: { stroke: '#8f7bff', glow: 'rgba(110, 120, 255, 0.35)' },
-        legend: { stroke: '#f5c443', glow: 'rgba(245, 180, 40, 0.45)' }
+        common: { stroke: '#e5e7eb', glow: 'rgba(229, 231, 235, 0.30)' },
+        rare: { stroke: '#3b9bff', glow: 'rgba(59, 155, 255, 0.45)' },
+        legend: { stroke: '#ffb81f', glow: 'rgba(255, 184, 31, 0.50)' }
       };
       var bgLayer = null;
       var bgLayerKey = '';
@@ -1730,7 +1934,7 @@
           ctx.fill();
           ctx.beginPath();
           ctx.ellipse(x, cy, 14.5, ry, 0, 0, Math.PI * 2);
-          ctx.lineWidth = unit.rarity === 'common' ? 1.6 : 2.4;
+          ctx.lineWidth = unit.rarity === 'common' ? 2.2 : 2.6;
           ctx.strokeStyle = rs.stroke;
           ctx.stroke();
         }
@@ -2164,6 +2368,19 @@
         var clsObj = LS ? LS.CLASSES[game.setup.classId] : null;
         var weight = diffObj ? diffObj.scoreWeight : 1;
         var best = writeBestScore(wScore, mapId);
+        var endUnlocks = recordProgress(state.victory ? game.setup.diffId : null);
+        var resUnlockEl = document.getElementById('resultUnlock');
+        if (resUnlockEl) {
+          var allNew = endUnlocks.slice();
+          if (allNew.length) {
+            var nn = [];
+            for (var en = 0; en < allNew.length; en++) nn.push(classNameByKey(allNew[en]));
+            resUnlockEl.textContent = '🔓 새 직업이 열렸어요: ' + nn.join(', ');
+            resUnlockEl.style.display = '';
+          } else {
+            resUnlockEl.style.display = 'none';
+          }
+        }
         resultTitle.textContent = state.victory ? '승리! 30웨이브 돌파' : '패배 · 기지 체력 0';
         resWave.textContent = state.wave + ' / ' + RULES.totalWaves;
         resScore.textContent = String(wScore);
@@ -2445,6 +2662,8 @@
         return 0;
       }
 
+      var viewClassId = null;
+
       function renderNewGameModal() {
         if (!LS || !modalNewGame) return;
         showSetupError('');
@@ -2468,23 +2687,49 @@
         var dCoin = getDiffCoinDelta(curDiff);
         diffInfo.textContent = '적 체력 ×' + curDiff.hpMult + ' · 시작 코인 ' + (dCoin >= 0 ? '+' + dCoin : dCoin) + ' · 점수 ×' + curDiff.scoreWeight;
 
-        // 직업 7종
+        // 직업 7종 (기록으로 하나씩 열림)
+        if (viewClassId === null || !LS.CLASSES[viewClassId]) viewClassId = draftSetup.classId;
         classGrid.innerHTML = '';
         for (var ci = 0; ci < LS.CLASSES.length; ci++) {
           (function (c) {
+            var open = isClassUnlockedKey(c.key);
+            var isNew = open && c.key !== 'guide' && progress.seen.indexOf(c.key) < 0;
             var btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'ng-card' + (draftSetup.classId === c.id ? ' selected' : '');
-            btn.innerHTML = '<img src="assets/cls-' + c.key + '.svg" alt=""><span>' + c.nameKo + '</span>';
+            btn.className = 'ng-card' + (viewClassId === c.id ? ' selected' : '') + (open ? '' : ' locked') + (draftSetup.classId === c.id && viewClassId !== c.id ? ' picked' : '');
+            btn.innerHTML = '<img src="assets/cls-' + c.key + '.svg" alt="">' +
+              '<span>' + c.nameKo + '</span>' +
+              (open ? '' : '<i class="lock-ico" aria-hidden="true">🔒</i>') +
+              (isNew ? '<i class="new-badge">NEW</i>' : '');
+            btn.setAttribute('aria-label', c.nameKo + (open ? '' : ' (잠김)'));
             btn.addEventListener('click', function () {
-              draftSetup.classId = c.id;
+              viewClassId = c.id;
+              if (open) {
+                draftSetup.classId = c.id;
+                if (progress.seen.indexOf(c.key) < 0) { progress.seen.push(c.key); saveProgress(); }
+              }
               renderNewGameModal();
             });
             classGrid.appendChild(btn);
           })(LS.CLASSES[ci]);
         }
         var curCls = LS.CLASSES[draftSetup.classId] || LS.CLASSES[0];
-        classInfo.textContent = curCls.descKo;
+        var viewCls = LS.CLASSES[viewClassId] || curCls;
+        var vInfo = CLASS_INFO[viewCls.key];
+        var vOpen = isClassUnlockedKey(viewCls.key);
+        if (vInfo) {
+          classInfo.innerHTML =
+            '<div class="cls-head"><strong>' + viewCls.nameKo + '</strong>' +
+            (vOpen ? '<span class="cls-state ok">열림</span>' : '<span class="cls-state lock">🔒 잠김</span>') + '</div>' +
+            '<div class="cls-line">' + vInfo.lines + '</div>' +
+            (vOpen ? '' : '<div class="cls-lock-why">열리는 조건: ' + classUnlockText(vInfo.unlock) + '<br><span class="cls-picked-note">지금 고른 직업은 「' + curCls.nameKo + '」이에요</span></div>') +
+            '<div class="cls-row"><b>장점</b><span>' + vInfo.pros + '</span></div>' +
+            '<div class="cls-row"><b>단점</b><span>' + vInfo.cons + '</span></div>' +
+            '<div class="cls-row"><b>요령</b><span>' + vInfo.tip + '</span></div>' +
+            '<div class="cls-row"><b>이런 분께</b><span>' + vInfo.fit + '</span></div>';
+        } else {
+          classInfo.textContent = viewCls.descKo;
+        }
 
         // 장점 (없음 + 9)
         perkGrid.innerHTML = '';
@@ -2555,6 +2800,9 @@
 
       function openNewGameModal() {
         draftSetup = loadSavedSetup();
+        var savedCls = LS && LS.CLASSES[draftSetup.classId];
+        if (savedCls && !isClassUnlockedKey(savedCls.key)) draftSetup.classId = 0;
+        viewClassId = draftSetup.classId;
         if (newGameNick) newGameNick.value = loadSavedNick();
         if (seedInput) seedInput.value = String(getTodaySeed());
         if (advancedSetup) advancedSetup.open = false;
@@ -2614,6 +2862,10 @@
         try {
           var raw = localStorage.getItem(SAVE_KEY);
           var res = LG.restore(raw);
+          if (res && res.ok && res.payload && !savedClassAllowed(res.payload)) {
+            setStatus('이 저장 판은 아직 열리지 않은 직업이라 이어할 수 없어요', 'err');
+            return;
+          }
           if (res && res.ok && res.payload) {
             game = res.payload;
             syncGameRefs();
@@ -3210,6 +3462,11 @@
             return;
           }
           if (nickHint) nickHint.classList.remove('err');
+          var pickedCls = LS && LS.CLASSES[draftSetup.classId];
+          if (pickedCls && !isClassUnlockedKey(pickedCls.key)) {
+            showSetupError('아직 잠긴 직업이에요. ' + classUnlockText((CLASS_INFO[pickedCls.key] || {}).unlock));
+            return;
+          }
           try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
           try { localStorage.setItem(SETUP_LAST_KEY, JSON.stringify(draftSetup)); } catch (_) {}
           startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getTodaySeed());

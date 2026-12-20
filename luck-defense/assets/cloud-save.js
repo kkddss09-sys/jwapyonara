@@ -22,6 +22,7 @@
     setupLast: 'zw_luck_defense_setup_last',
     tut: 'zw_luck_defense_tut_v1',
     pendingRank: 'zw_luck_defense_pending_rank_v1',
+    progress: 'zw_luck_defense_progress_v1',
     run: 'zw_luck_defense_save_v2'
   };
   var BAK = PFX + '_cloudbak';
@@ -87,13 +88,24 @@
     return best;
   }
 
+  // 직업 오픈 진행 기록: w = 도달한 최고 웨이브(0~30), c = 클리어한 최고 난이도(-1~6). 둘 다 비어 있으면 null
+  function normProgress(o) {
+    if (!isPlainObject(o)) return null;
+    var w = Number(o.w), c = Number(o.c);
+    if (!Number.isInteger(w) || w < 0 || w > 30) w = 0;
+    if (!Number.isInteger(c) || c < -1 || c > 6) c = -1;
+    if (w === 0 && c === -1) return null;
+    return { w: w, c: c };
+  }
+
   function readMain() {
     return {
       best: readBestMap(),
       nick: lsGet(K.nick),
       setupLast: parse(lsGet(K.setupLast)),
       tut: lsGet(K.tut),
-      pendingRank: parse(lsGet(K.pendingRank))
+      pendingRank: parse(lsGet(K.pendingRank)),
+      progress: normProgress(parse(lsGet(K.progress)))
     };
   }
 
@@ -103,7 +115,8 @@
       lsGet(K.nick),
       lsGet(K.setupLast),
       lsGet(K.tut),
-      lsGet(K.pendingRank)
+      lsGet(K.pendingRank),
+      JSON.stringify(normProgress(parse(lsGet(K.progress))))
     ].join('|');
   }
 
@@ -115,6 +128,7 @@
       setupLast: lsGet(K.setupLast),
       tut: lsGet(K.tut),
       pendingRank: lsGet(K.pendingRank),
+      progress: lsGet(K.progress),
       run: lsGet(K.run)
     };
     return lsSet(BAK, JSON.stringify(o));
@@ -148,6 +162,13 @@
       var curPend = parse(lsGet(K.pendingRank));
       if (!curPend || !(Number(curPend.score) >= Number(m.pendingRank.score))) pinSet(K.pendingRank, JSON.stringify(m.pendingRank));
     }
+    var sp = normProgress(m.progress);
+    if (sp) {
+      var curRaw = parse(lsGet(K.progress));
+      var cp = normProgress(curRaw) || { w: 0, c: -1 };
+      var seen = (isPlainObject(curRaw) && Array.isArray(curRaw.seen)) ? curRaw.seen : [];
+      pinSet(K.progress, JSON.stringify({ w: Math.max(cp.w, sp.w), c: Math.max(cp.c, sp.c), seen: seen }));
+    }
     return true;
   }
 
@@ -174,7 +195,8 @@
       nick: (m && m.nick != null && String(m.nick) !== '') ? normalizeNick(m.nick) : null,
       setupLast: (m && isPlainObject(m.setupLast)) ? m.setupLast : null,
       tut: (m && (m.tut === '1' || m.tut === 1 || m.tut === true)) ? '1' : null,
-      pendingRank: (m && isPlainObject(m.pendingRank)) ? m.pendingRank : null
+      pendingRank: (m && isPlainObject(m.pendingRank)) ? m.pendingRank : null,
+      progress: m ? normProgress(m.progress) : null
     };
   }
 
@@ -194,7 +216,7 @@
 
   function isFresh(m) {
     if (!m) return true;
-    return bestMax(m) === 0 && !m.nick && !m.setupLast && !m.tut && !m.pendingRank;
+    return bestMax(m) === 0 && !m.nick && !m.setupLast && !m.tut && !m.pendingRank && !normProgress(m.progress);
   }
 
   function summary(m, savedAt) {
@@ -366,7 +388,7 @@
 
   /* ---------- 서버 읽기·쓰기 ---------- */
   function validMain(d) {
-    return !!(d && d.v === 2 && (d.best || d.nick || d.setupLast || d.tut || d.pendingRank));
+    return !!(d && d.v === 2 && (d.best || d.nick || d.setupLast || d.tut || d.pendingRank || d.progress));
   }
   function validRun(d) {
     return !!(d && d.v === 2 && typeof d.run === 'string' && d.run.length > 2);
@@ -400,6 +422,7 @@
       setupLast: m.setupLast,
       tut: m.tut,
       pendingRank: m.pendingRank,
+      progress: m.progress,
       savedAt: new Date().toISOString()
     };
     if (byteLen(JSON.stringify(data)) > MAX_BYTES) {

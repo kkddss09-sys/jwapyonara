@@ -275,6 +275,39 @@
     return true;
   }
 
+  // 한 판에 쓰는 유닛 종류 고르기: rules.typesPerRun(예: 6)종을 시드로 고정해 뽑는다.
+  // 경제·전투 난수열을 소비하지 않도록 hash32(seed,'types') 별도 줄기를 쓴다.
+  function pickActiveTypes(seed, rules) {
+    var all = rules.unitTypes;
+    var n = rules.typesPerRun;
+    if (!Number.isInteger(n) || n < 1 || n >= all.length) return null;
+    var idx = [];
+    for (var i = 0; i < all.length; i++) idx.push(i);
+    var st = hash32(seed, 'types');
+    for (var k = idx.length - 1; k > 0; k--) {
+      var r = mulberry32Step(st);
+      st = r.state;
+      var j = Math.floor(r.value * (k + 1));
+      if (j > k) j = k;
+      var tmp = idx[k]; idx[k] = idx[j]; idx[j] = tmp;
+    }
+    var chosen = idx.slice(0, n).sort(function (a, b) { return a - b; });
+    var ids = [];
+    for (var c = 0; c < chosen.length; c++) ids.push(all[chosen[c]].id);
+    return ids;
+  }
+
+  // 이번 판에 나올 수 있는 종류 목록(옛 저장 판은 activeTypes가 없어 전체 12종)
+  function getActiveUnitTypes(state, rules) {
+    var ids = state && state.activeTypes;
+    if (!Array.isArray(ids) || ids.length === 0) return rules.unitTypes;
+    var out = [];
+    for (var i = 0; i < rules.unitTypes.length; i++) {
+      if (ids.indexOf(rules.unitTypes[i].id) >= 0) out.push(rules.unitTypes[i]);
+    }
+    return out.length ? out : rules.unitTypes;
+  }
+
   function createGame(options) {
     var opts = options || {};
     var rules = resolveRules(opts.rules);
@@ -296,6 +329,7 @@
       rulesVersion: rules.rulesVersion,
       ecoRngState: hash32(seed, 'eco'),
       combatRngState: hash32(seed, 'combat'),
+      activeTypes: pickActiveTypes(seed, rules),
       tick: 0,
       wave: 1,
       hp: rules.startHp,
@@ -434,9 +468,10 @@
       }
 
       var rType = nextEcoRand(state);
-      var typeIdx = Math.floor(rType * rules.unitTypes.length);
-      if (typeIdx >= rules.unitTypes.length) typeIdx = rules.unitTypes.length - 1;
-      var typeId = rules.unitTypes[typeIdx].id;
+      var drawPool = getActiveUnitTypes(state, rules);
+      var typeIdx = Math.floor(rType * drawPool.length);
+      if (typeIdx >= drawPool.length) typeIdx = drawPool.length - 1;
+      var typeId = drawPool[typeIdx].id;
 
       var unit = {
         id: state.nextUnitId++,
@@ -619,9 +654,10 @@
       return envelope(false, state, 'INSUFFICIENT_COINS', { required: cost, coins: state.coins });
     }
     var candidates = [];
-    for (var j = 0; j < rules.unitTypes.length; j++) {
-      if (rules.unitTypes[j].id !== unit.typeId) {
-        candidates.push(rules.unitTypes[j]);
+    var exPool = getActiveUnitTypes(state, rules);
+    for (var j = 0; j < exPool.length; j++) {
+      if (exPool[j].id !== unit.typeId) {
+        candidates.push(exPool[j]);
       }
     }
     if (candidates.length === 0) {
@@ -995,6 +1031,17 @@
     if (!Number.isInteger(obj.freeDrawsUsed) || obj.freeDrawsUsed < 0 || obj.freeDrawsUsed > obj.bossRewardsGiven) return false;
     if (obj.freeDraws > obj.bossRewardsGiven - obj.freeDrawsUsed) return false;
 
+    if (obj.activeTypes !== undefined && obj.activeTypes !== null) {
+      if (!Array.isArray(obj.activeTypes) || obj.activeTypes.length < 1 || obj.activeTypes.length > rules.unitTypes.length) return false;
+      var knownType = Object.create(null);
+      for (var kt = 0; kt < rules.unitTypes.length; kt++) knownType[rules.unitTypes[kt].id] = true;
+      var seenType = Object.create(null);
+      for (var at = 0; at < obj.activeTypes.length; at++) {
+        var tid = obj.activeTypes[at];
+        if (typeof tid !== 'string' || !knownType[tid] || seenType[tid]) return false;
+        seenType[tid] = true;
+      }
+    }
     var abilityMap = buildAbilityMap(rules);
     if (!Array.isArray(obj.abilities) || obj.abilities.length > rules.abilityWaves.length) return false;
     for (var ab = 0; ab < obj.abilities.length; ab++) {
@@ -1040,6 +1087,7 @@
       usedIds[u.id] = true;
       if (u.id > maxUnitId) maxUnitId = u.id;
       if (typeof u.typeId !== 'string' || !unitMap[u.typeId]) return false;
+      if (Array.isArray(obj.activeTypes) && obj.activeTypes.indexOf(u.typeId) < 0) return false;
       if (typeof u.rarity !== 'string' || !Object.prototype.hasOwnProperty.call(rules.rarities, u.rarity)) return false;
       if (!Number.isInteger(u.enhance) || u.enhance < rules.upgrade.minLevel || u.enhance > rules.upgrade.maxLevel) return false;
       if (!Number.isInteger(u.slotIndex) || u.slotIndex < 0 || u.slotIndex >= rules.maxSlots) return false;
