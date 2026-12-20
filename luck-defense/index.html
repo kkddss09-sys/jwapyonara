@@ -636,6 +636,7 @@
 
     <!-- 시작 화면 -->
     <div class="overlay show" id="startOverlay">
+      <div id="cloud-slot" style="position:absolute;top:6px;right:8px;z-index:6;display:flex;gap:6px;align-items:center;"></div>
       <div class="start-logo" aria-hidden="true">
         <svg viewBox="0 0 300 92">
           <defs>
@@ -660,7 +661,7 @@
         <div class="notice-box onboarding-box">
           <strong>처음 오셨나요?</strong><br>
           가입 없이 바로 시작돼요<br>
-          기록은 이 폰에만 저장돼요<br>
+          기록은 이 폰에 저장되고, ☁ 로그인하면 다른 폰에서도 이어 해요<br>
           직업과 특성으로 다르게 풀어 보세요
         </div>
         <p class="coin-notice">
@@ -811,12 +812,13 @@
         </div>
         <div class="rank-upload-box" id="rankUploadBox" style="display:none;">
           <div class="rank-upload-row">
-            <span id="rankUploadStatus">순위 등록 준비 중...</span>
+            <span id="rankUploadStatus">순위에 올릴 이름을 확인하고 올려 주세요.</span>
             <button type="button" class="btn-mini-retry" id="btnRankRetry" style="display:none;">다시 올리기</button>
           </div>
           <div class="rank-rename-box" id="rankRenameBox" style="display:none;">
-            <input type="text" id="rankRenameInput" maxlength="8" placeholder="새 닉네임 (2~8자)" aria-label="순위 등록용 닉네임">
-            <button type="button" class="btn-mini-retry" id="btnRankRenameSubmit">올리기</button>
+            <input type="text" id="rankRenameInput" maxlength="8" placeholder="순위에 올릴 이름 (2~8자)" aria-label="순위에 올릴 이름" autocomplete="off">
+            <button type="button" class="btn-mini-retry" id="btnRankRandomName" aria-label="이름 아무거나" title="이름 아무거나">🎲</button>
+            <button type="button" class="btn-mini-retry btn-rank-go" id="btnRankRenameSubmit">🏆 올리기</button>
           </div>
         </div>
         <div class="share-manual-box" id="shareManualBox" style="display:none;">
@@ -840,6 +842,13 @@
         <div class="rank-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankTabAll">전체</button>
           <button type="button" class="rank-tab-btn" id="btnRankTabToday">오늘</button>
+        </div>
+        <div class="rank-pending-box" id="rankPendingBox" style="display:none;">
+          <div class="rank-pending-text" id="rankPendingText">올리지 못한 기록이 있어요.</div>
+          <div class="rank-rename-box">
+            <input type="text" id="rankPendingInput" maxlength="8" placeholder="순위에 올릴 이름 (2~8자)" aria-label="순위에 올릴 이름" autocomplete="off">
+            <button type="button" class="btn-mini-retry btn-rank-go" id="btnRankPendingSubmit">🏆 올리기</button>
+          </div>
         </div>
         <div class="rank-list-scroll" id="rankListArea"></div>
         <div class="modal-actions">
@@ -1127,6 +1136,11 @@
       var rankRenameBox = document.getElementById('rankRenameBox');
       var rankRenameInput = document.getElementById('rankRenameInput');
       var btnRankRenameSubmit = document.getElementById('btnRankRenameSubmit');
+      var btnRankRandomName = document.getElementById('btnRankRandomName');
+      var rankPendingBox = document.getElementById('rankPendingBox');
+      var rankPendingText = document.getElementById('rankPendingText');
+      var rankPendingInput = document.getElementById('rankPendingInput');
+      var btnRankPendingSubmit = document.getElementById('btnRankPendingSubmit');
       var shareManualBox = document.getElementById('shareManualBox');
       var shareManualInput = document.getElementById('shareManualInput');
       var btnShareResult = document.getElementById('btnShareResult');
@@ -2031,46 +2045,112 @@
         return diff + ' · ' + cls + ' · ' + perk + ' · ' + flaw;
       }
 
-      function uploadRankRecord(nickOverride) {
-        if (!LDRank || !lastResultInfo || lastResultInfo.score <= 0) return;
-        var nick = LDRank.normalizeName(nickOverride !== undefined ? nickOverride : (loadSavedNick() || ''));
-        if (rankUploadBox) rankUploadBox.style.display = 'flex';
+      /* ---------- 순위 이름 입력 + 올리지 못한 기록 보관 (좌표 탐험대와 같은 방식) ---------- */
+      var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
+      var rankSending = false;
+      function rankDayKey(t) {
+        var d = new Date(t);
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      }
+      function loadPendingRank() {
+        try {
+          var o = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+          if (!o || typeof o !== 'object' || !(o.score > 0) || !o.mapId) return null;
+          if (o.day !== rankDayKey(Date.now()) && o.day !== rankDayKey(Date.now() - 86400000)) {
+            localStorage.removeItem(PENDING_KEY);
+            return null;
+          }
+          return o;
+        } catch (_) { return null; }
+      }
+      function savePendingRank(rec) {
+        try {
+          if (!rec || !(rec.score > 0)) return;
+          var cur = loadPendingRank();
+          if (cur && cur.score > rec.score) return;
+          localStorage.setItem(PENDING_KEY, JSON.stringify({
+            mapId: rec.mapId, score: rec.score, wave: rec.wave, kills: rec.kills,
+            dedupKey: rec.dedupKey, day: rankDayKey(Date.now())
+          }));
+        } catch (_) {}
+      }
+      function clearPendingRank(maxScore) {
+        try {
+          var cur = loadPendingRank();
+          if (cur && cur.score <= maxScore) localStorage.removeItem(PENDING_KEY);
+        } catch (_) {}
+      }
+      function savedNickOrEmpty() {
+        try {
+          var n = localStorage.getItem(NICK_KEY);
+          if (n && isValidNick(n)) return n;
+        } catch (_) {}
+        return '';
+      }
+      function currentResultRec() {
+        if (!lastResultInfo) return null;
+        return {
+          mapId: lastResultInfo.mapId, score: lastResultInfo.score,
+          wave: lastResultInfo.wave, kills: lastResultInfo.kills, dedupKey: lastResultInfo.dedupKey
+        };
+      }
+      function setResultRankStatus(text, isError) {
+        if (rankUploadStatus) {
+          rankUploadStatus.textContent = text;
+          rankUploadStatus.style.color = isError ? '#a12626' : '';
+        }
+      }
+      // 기록 한 건을 서버에 올린다. 실패해도 기록은 이 폰에 남아 있다(순위표에서 다시 올리기).
+      function sendRankRecord(rec, rawNick, setStatus) {
+        if (!LDRank || !rec || !(rec.score > 0)) return Promise.resolve({ ok: false, skipped: true });
+        if (rankSending) return Promise.resolve({ ok: false, skipped: true });
+        var nick = LDRank.normalizeName(rawNick);
         if (!LDRank.isValidName(nick)) {
-          if (rankUploadStatus) rankUploadStatus.textContent = '닉네임 규칙(한글·영문·숫자·_ 2~8자)에 맞춰 이름을 입력해 주세요.';
-          if (btnRankRetry) btnRankRetry.style.display = 'none';
-          if (rankRenameBox) rankRenameBox.style.display = 'flex';
-          if (rankRenameInput && !rankRenameInput.value) rankRenameInput.value = nick.slice(0, 8);
-          return;
+          setStatus('이름은 한글·영문·숫자·_ 2~8자로 적어 주세요.', true);
+          return Promise.resolve({ ok: false, skipped: true });
         }
         try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
-        if (rankRenameBox) rankRenameBox.style.display = 'none';
-        if (btnRankRetry) btnRankRetry.style.display = 'none';
-        if (rankUploadStatus) rankUploadStatus.textContent = '순위에 기록을 올리는 중...';
-        LDRank.submit({
-          mapId: lastResultInfo.mapId,
-          name: nick,
-          score: lastResultInfo.score,
-          turns: lastResultInfo.wave,
-          kills: lastResultInfo.kills
+        rankSending = true;
+        setStatus('순위에 기록을 올리는 중...', false);
+        return LDRank.submit({
+          mapId: rec.mapId, name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
         }).then(function (res) {
+          rankSending = false;
           if (res.ok) {
-            LDRank.markSent(lastResultInfo.dedupKey, res);
-            if (res.dayRank) lastResultInfo.todayRank = res.dayRank;
-            var rankMsg = res.dayRank
+            LDRank.markSent(rec.dedupKey, res);
+            clearPendingRank(rec.score);
+            if (lastResultInfo && lastResultInfo.dedupKey === rec.dedupKey && res.dayRank) lastResultInfo.todayRank = res.dayRank;
+            setStatus(res.dayRank
               ? ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위 · 오늘 ' + res.dayRank + '위)')
-              : ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위)');
-            if (rankUploadStatus) rankUploadStatus.textContent = rankMsg;
-            if (btnRankRetry) btnRankRetry.style.display = 'none';
+              : ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위)'), false);
           } else {
-            if (rankUploadStatus) rankUploadStatus.textContent = res.error || '순위 등록에 실패했어요.';
-            if (res.kind === 'bad_request' && res.error && res.error.indexOf('닉네임') >= 0) {
-              if (rankRenameBox) rankRenameBox.style.display = 'flex';
-              if (btnRankRetry) btnRankRetry.style.display = 'none';
-            } else {
-              if (btnRankRetry) btnRankRetry.style.display = 'inline-flex';
-            }
+            savePendingRank(rec);
+            setStatus((res.error || '순위 등록에 실패했어요.') + ' 기록은 이 폰에 보관돼요. 순위표에서 다시 올릴 수 있어요.', true);
           }
+          return res;
         });
+      }
+      function submitResultRank() {
+        var rec = currentResultRec();
+        if (!rec) return;
+        sendRankRecord(rec, rankRenameInput ? rankRenameInput.value : '', setResultRankStatus).then(function (res) {
+          if (res && res.ok && rankRenameBox) rankRenameBox.style.display = 'none';
+        });
+      }
+      function refreshPendingBox() {
+        if (!rankPendingBox) return;
+        var pend = loadPendingRank();
+        var sent = (pend && LDRank && pend.dedupKey) ? LDRank.getSentInfo(pend.dedupKey) : null;
+        if (!pend || sent) {
+          rankPendingBox.style.display = 'none';
+          return;
+        }
+        rankPendingBox.style.display = 'flex';
+        if (rankPendingText) {
+          rankPendingText.textContent = '아직 순위에 못 올린 기록이 있어요: ' + pend.score + '점 (' + pend.wave + '웨이브). 이름을 적고 올려 주세요.';
+          rankPendingText.style.color = '';
+        }
+        if (rankPendingInput && !rankPendingInput.value) rankPendingInput.value = savedNickOrEmpty();
       }
 
       function showResultModal() {
@@ -2130,17 +2210,19 @@
         });
 
         if (wScore > 0 && LDRank) {
+          if (rankUploadBox) rankUploadBox.style.display = 'flex';
+          if (btnRankRetry) btnRankRetry.style.display = 'none';
           if (sentInfo) {
-            if (rankUploadBox) rankUploadBox.style.display = 'flex';
             if (rankRenameBox) rankRenameBox.style.display = 'none';
-            if (btnRankRetry) btnRankRetry.style.display = 'none';
-            if (rankUploadStatus) {
-              rankUploadStatus.textContent = sentInfo.dayRank
-                ? ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위 · 오늘 ' + sentInfo.dayRank + '위)')
-                : ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위)');
-            }
+            setResultRankStatus(sentInfo.dayRank
+              ? ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위 · 오늘 ' + sentInfo.dayRank + '위)')
+              : ('순위 등록 완료 (전체 ' + (sentInfo.rank || '-') + '위)'), false);
           } else {
-            uploadRankRecord();
+            // 이름은 사용자가 확인하고 직접 올린다. 그 전에도 기록은 이 폰에 보관해 둔다.
+            savePendingRank(currentResultRec());
+            if (rankRenameBox) rankRenameBox.style.display = 'flex';
+            if (rankRenameInput) rankRenameInput.value = savedNickOrEmpty();
+            setResultRankStatus('순위에 올릴 이름을 적고 🏆 올리기를 눌러 주세요. (안 올려도 기록은 보관돼요)', false);
           }
         } else if (rankUploadBox) {
           rankUploadBox.style.display = 'none';
@@ -3027,6 +3109,7 @@
       function openRankModal(period) {
         if (!rankOverlay) return;
         rankOverlay.classList.add('show');
+        refreshPendingBox();
         loadRankBoard(period || 'all');
       }
 
@@ -3037,15 +3120,37 @@
       if (btnResultRank) btnResultRank.addEventListener('click', function () { openRankModal('all'); });
       if (btnStartHelp) btnStartHelp.addEventListener('click', function () { openTutOverlay(null); });
 
-      if (btnRankRetry) {
-        btnRankRetry.addEventListener('click', function () {
-          uploadRankRecord();
+      if (btnRankRetry) btnRankRetry.addEventListener('click', submitResultRank);
+      if (btnRankRenameSubmit) btnRankRenameSubmit.addEventListener('click', submitResultRank);
+      if (rankRenameInput) {
+        rankRenameInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); submitResultRank(); }
         });
       }
-      if (btnRankRenameSubmit) {
-        btnRankRenameSubmit.addEventListener('click', function () {
-          var v = rankRenameInput ? rankRenameInput.value : '';
-          uploadRankRecord(v);
+      if (btnRankRandomName) {
+        btnRankRandomName.addEventListener('click', function () {
+          if (rankRenameInput) rankRenameInput.value = randomNick();
+        });
+      }
+      function submitPendingRank() {
+        var pend = loadPendingRank();
+        if (!pend) { refreshPendingBox(); return; }
+        sendRankRecord(pend, rankPendingInput ? rankPendingInput.value : '', function (text, isError) {
+          if (rankPendingText) {
+            rankPendingText.textContent = text;
+            rankPendingText.style.color = isError ? '#a12626' : '';
+          }
+        }).then(function (res) {
+          if (res && res.ok) {
+            if (rankPendingBox) rankPendingBox.style.display = 'none';
+            loadRankBoard(activeRankPeriod || 'all');
+          }
+        });
+      }
+      if (btnRankPendingSubmit) btnRankPendingSubmit.addEventListener('click', submitPendingRank);
+      if (rankPendingInput) {
+        rankPendingInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); submitPendingRank(); }
         });
       }
 
@@ -3136,5 +3241,6 @@
     }());
   </script>
   <script src="assets/ui.js"></script>
+  <script src="assets/cloud-save.js"></script>
 </body>
 </html>

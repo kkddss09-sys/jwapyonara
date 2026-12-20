@@ -304,3 +304,30 @@
   color: #3b2814;
   word-break: keep-all;
 }
+
+/* ---------- 순위 이름 입력(결과 창) · 못 올린 기록(순위표) ---------- */
+.btn-rank-go {
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffe9a6 0%, #f2c14e 45%, #c4841f 100%);
+  color: #3b2814;
+  border: 1px solid #6b4a22;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.rank-pending-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: rgba(242, 193, 78, 0.18);
+  border: 1px solid rgba(107, 74, 34, 0.45);
+  border-radius: 8px;
+}
+.rank-pending-text {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4a3520;
+  text-align: center;
+  line-height: 1.35;
+}
