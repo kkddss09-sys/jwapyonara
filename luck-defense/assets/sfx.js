@@ -273,10 +273,32 @@
     function enabled() {
       try { return !global.LD || typeof global.LD.sfxEnabled !== 'function' || global.LD.sfxEnabled(); } catch (_) { return true; }
     }
+    // 소리 크기(0~100, 기본 100 = 기존 소리 그대로). 이 기기에만 저장한다.
+    var VOL_KEY = 'zw_luck_defense_sfx_vol';
+    function getVolume() {
+      try {
+        var v = global.localStorage && global.localStorage.getItem(VOL_KEY);
+        if (v !== null && v !== undefined && v !== '') {
+          var n = Number(v);
+          if (Number.isFinite(n)) return Math.max(0, Math.min(100, Math.round(n)));
+        }
+      } catch (_) {}
+      return 100;
+    }
+    function applyVolume() {
+      try { if (master) master.gain.value = MASTER_GAIN * getVolume() / 100; } catch (_) {}
+    }
+    function setVolume(v) {
+      var n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      try { if (global.localStorage) global.localStorage.setItem(VOL_KEY, String(n)); } catch (_) {}
+      applyVolume();
+      return n;
+    }
     function ensure() {
       if (ctx || !AC) return ctx;
       ctx = new AC();
       master = buildMaster(ctx);
+      applyVolume();
       return ctx;
     }
     function unlock() {
@@ -379,6 +401,8 @@
       isReady: isReady,
       test: test,
       unlock: unlock,
+      getVolume: getVolume,
+      setVolume: setVolume,
       SYN: SYN,
       NAMES: NAMES,
       buildMaster: buildMaster,
