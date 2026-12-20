@@ -8,8 +8,15 @@
   var TIMEOUT_MS = 10000;
   var customApiBase = '';
 
+  var MODE_GAME_IDS = {
+    w100: 'luck-defense-100',
+    inf: 'luck-defense-inf'
+  };
+
   function rankGameId(mapId, mode) {
-    if (mode === 'w100') return 'luck-defense-100';
+    if (mode && Object.prototype.hasOwnProperty.call(MODE_GAME_IDS, mode)) {
+      return MODE_GAME_IDS[mode];
+    }
     var m = String(mapId || DEFAULT_MAP_ID).trim() || DEFAULT_MAP_ID;
     return 'luck-defense-' + m;
   }

@@ -749,6 +749,7 @@
             <div class="ng-grid mode-grid" id="modeGrid">
               <button type="button" class="ng-card selected" id="btnModeW30" data-mode="w30"><span>30웨이브 기본</span></button>
               <button type="button" class="ng-card" id="btnModeW100" data-mode="w100"><span>100웨이브 장기전</span></button>
+              <button type="button" class="ng-card" id="btnModeInf" data-mode="inf"><span>무한</span></button>
             </div>
             <div class="ng-info" id="modeInfo">기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.</div>
             <div class="ng-info" id="modeCloudNote" style="display:none;">100웨이브 판은 이 폰에만 저장돼요.</div>
@@ -866,6 +867,7 @@
             <div class="v" id="resKills">0</div>
           </div>
         </div>
+        <div class="res-milestones" id="resMilestones" style="display:none;"></div>
         <div class="result-unlock" id="resultUnlock" style="display:none;"></div>
         <div class="rank-upload-box" id="rankUploadBox" style="display:none;">
           <div class="rank-upload-row">
@@ -928,6 +930,7 @@
         <div class="rank-mode-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankModeW30">30웨이브</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeW100">100웨이브</button>
+          <button type="button" class="rank-tab-btn" id="btnRankModeInf">무한</button>
         </div>
         <div class="rank-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankTabAll">🌐 전체</button>
@@ -977,6 +980,7 @@
   <script src="assets/bus.js"></script>
   <script src="rules.js"></script>
   <script src="rules-100.js"></script>
+  <script src="rules-inf.js"></script>
   <script src="engine.js"></script>
   <script src="setup.js"></script>
   <script src="assets/sprites.js"></script>
@@ -993,8 +997,45 @@
       var DEFAULT_MAP_ID = 'spring';
       var SAVE_KEY_W30 = 'zw_luck_defense_save_v2';
       var SAVE_KEY_W100 = 'zw_luck_defense_100_save_v2';
+      var SAVE_KEY_INF = 'zw_luck_defense_inf_save_v2';
+      var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
+      var MODE_CFG = {
+        w30: {
+          key: 'w30',
+          label: '30웨이브',
+          saveKey: SAVE_KEY_W30,
+          pendingKey: PENDING_KEY,
+          bestSuffix: '',
+          cloudSync: true,
+          desc: '기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.',
+          cloudNote: ''
+        },
+        w100: {
+          key: 'w100',
+          label: '100웨이브',
+          saveKey: SAVE_KEY_W100,
+          pendingKey: PENDING_KEY + '_100',
+          bestSuffix: '_100',
+          cloudSync: false,
+          desc: '한 판이 길어요(1배속 약 50~60분 추정, 4배속이면 더 빨라요). 이어하기로 나눠 할 수 있어요. 시간 보너스로 순위가 갈려요.',
+          cloudNote: '100웨이브 판은 이 폰에만 저장돼요.'
+        },
+        inf: {
+          key: 'inf',
+          label: '무한',
+          saveKey: SAVE_KEY_INF,
+          pendingKey: PENDING_KEY + '_inf',
+          bestSuffix: '_inf',
+          cloudSync: false,
+          desc: '100웨이브 이후도 계속 · 멀리 갈수록 점수가 높아져요',
+          cloudNote: '무한 모드 판은 이 폰에만 저장돼요.'
+        }
+      };
+      function normalizeMode(mode) {
+        return (mode && Object.prototype.hasOwnProperty.call(MODE_CFG, mode)) ? mode : 'w30';
+      }
       function saveKeyFor(mode) {
-        return mode === 'w100' ? SAVE_KEY_W100 : SAVE_KEY_W30;
+        return MODE_CFG[normalizeMode(mode)].saveKey;
       }
       var currentMode = 'w30';
       var SETUP_LAST_KEY = 'zw_luck_defense_setup_last';
@@ -1160,28 +1201,33 @@
 
       function getBestKey(mapId, mode) {
         var base = 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
-        return mode === 'w100' ? (base + '_100') : base;
+        if (mode === 'inf') return base + '_inf';
+        if (mode === 'w100') return base + '_100';
+        return base;
       }
 
       function resolveModeRules(mode) {
-        var m = mode === 'w100' ? 'w100' : 'w30';
+        var m = normalizeMode(mode);
         if (LS && typeof LS.resolveBaseRules === 'function') {
           var r = LS.resolveBaseRules(null, m);
-          if (r && (m !== 'w100' || r.totalWaves === 100)) return r;
+          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100) || (m === 'inf' && r.totalWaves === 500))) return r;
         }
+        if (m === 'inf' && window.LUCK_DEFENSE_RULES_INF) return window.LUCK_DEFENSE_RULES_INF;
         if (m === 'w100' && window.LUCK_DEFENSE_RULES_100) return window.LUCK_DEFENSE_RULES_100;
         return window.LUCK_DEFENSE_RULES || window.LUCK_RULES || BASE_RULES;
       }
 
       function setActiveMode(mode) {
-        currentMode = mode === 'w100' ? 'w100' : 'w30';
+        currentMode = normalizeMode(mode);
         BASE_RULES = resolveModeRules(currentMode);
         RULES = (game && game.rules) ? game.rules : BASE_RULES;
         window.LUCK_ACTIVE_RULES = RULES;
         var logoSub = document.getElementById('startLogoSub');
-        if (logoSub) logoSub.textContent = RULES.totalWaves + ' 웨이브 · 1인 디펜스';
+        if (logoSub) logoSub.textContent = currentMode === 'inf' ? '무한 웨이브 · 1인 디펜스' : (RULES.totalWaves + ' 웨이브 · 1인 디펜스');
         if (!state && elStatusMsg) {
-          elStatusMsg.textContent = '게임 코인으로 유닛을 뽑아 ' + RULES.totalWaves + '웨이브를 막으세요';
+          elStatusMsg.textContent = currentMode === 'inf'
+            ? '게임 코인으로 유닛을 뽑아 끝없이 막아 보세요'
+            : ('게임 코인으로 유닛을 뽑아 ' + RULES.totalWaves + '웨이브를 막으세요');
         }
         return RULES;
       }
@@ -1369,6 +1415,7 @@
       var modalNewGame = document.getElementById('modal-new-game');
       var btnModeW30 = document.getElementById('btnModeW30');
       var btnModeW100 = document.getElementById('btnModeW100');
+      var btnModeInf = document.getElementById('btnModeInf');
       var modeInfo = document.getElementById('modeInfo');
       var modeCloudNote = document.getElementById('modeCloudNote');
       var newGameNick = document.getElementById('newGameNick');
@@ -1400,6 +1447,7 @@
       var resSetupLine = document.getElementById('resSetupLine');
       var resBest = document.getElementById('resBest');
       var resKills = document.getElementById('resKills');
+      var resMilestones = document.getElementById('resMilestones');
       var rankUploadBox = document.getElementById('rankUploadBox');
       var rankUploadStatus = document.getElementById('rankUploadStatus');
       var btnRankRetry = document.getElementById('btnRankRetry');
@@ -1421,6 +1469,7 @@
       var rankOverlay = document.getElementById('rankOverlay');
       var btnRankModeW30 = document.getElementById('btnRankModeW30');
       var btnRankModeW100 = document.getElementById('btnRankModeW100');
+      var btnRankModeInf = document.getElementById('btnRankModeInf');
       var rankModeNote = document.getElementById('rankModeNote');
       var activeRankMode = 'w30';
       var btnRankTabAll = document.getElementById('btnRankTabAll');
@@ -1764,11 +1813,11 @@
           setStatus('🔓 새 직업이 열렸어요: ' + fnames.join(', ') + ' (새 판에서 고를 수 있어요)', 'ok');
         }
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
-        var mode = (game && game.setup && game.setup.mode === 'w100') ? 'w100' : currentMode;
+        var mode = normalizeMode((game && game.setup && game.setup.mode) ? game.setup.mode : currentMode);
         var best = readBestScore(mapId, mode);
         elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
         renderSetupChips();
-        elHudWave.textContent = state.wave + '/' + RULES.totalWaves;
+        elHudWave.textContent = mode === 'inf' ? String(state.wave) : (state.wave + '/' + RULES.totalWaves);
         elHudHp.textContent = String(state.hp);
         elHudCoins.textContent = String(state.coins);
 
@@ -2364,17 +2413,16 @@
       }
 
       /* ---------- 순위 이름 입력 + 올리지 못한 기록 보관 (좌표 탐험대와 같은 방식) ---------- */
-      var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
       var rankSending = false;
       function pendingKeyFor(mode) {
-        return mode === 'w100' ? (PENDING_KEY + '_100') : PENDING_KEY;
+        return MODE_CFG[normalizeMode(mode)].pendingKey;
       }
       function rankDayKey(t) {
         var d = new Date(t);
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       }
       function loadPendingRank(mode) {
-        var m = mode === 'w100' ? 'w100' : 'w30';
+        var m = normalizeMode(mode);
         var key = pendingKeyFor(m);
         try {
           var o = JSON.parse(localStorage.getItem(key) || 'null');
@@ -2383,14 +2431,14 @@
             localStorage.removeItem(key);
             return null;
           }
-          o.mode = o.mode === 'w100' ? 'w100' : 'w30';
+          o.mode = normalizeMode(o.mode);
           return o;
         } catch (_) { return null; }
       }
       function savePendingRank(rec) {
         try {
           if (!rec || !(rec.score > 0)) return;
-          var m = rec.mode === 'w100' ? 'w100' : 'w30';
+          var m = normalizeMode(rec.mode);
           var cur = loadPendingRank(m);
           if (cur && cur.score > rec.score) return;
           localStorage.setItem(pendingKeyFor(m), JSON.stringify({
@@ -2400,7 +2448,7 @@
         } catch (_) {}
       }
       function clearPendingRank(maxScore, mode) {
-        var m = mode === 'w100' ? 'w100' : 'w30';
+        var m = normalizeMode(mode);
         try {
           var cur = loadPendingRank(m);
           if (cur && cur.score <= maxScore) localStorage.removeItem(pendingKeyFor(m));
@@ -2439,7 +2487,7 @@
         try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
         rankSending = true;
         setStatus('순위에 기록을 올리는 중...', false);
-        var recMode = rec.mode === 'w100' ? 'w100' : 'w30';
+        var recMode = normalizeMode(rec.mode);
         return LDRank.submit({
           mapId: rec.mapId, mode: recMode, name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
         }).then(function (res) {
@@ -2491,7 +2539,7 @@
         var diffObj = LS ? LS.DIFFICULTIES[game.setup.diffId] : null;
         var clsObj = LS ? LS.CLASSES[game.setup.classId] : null;
         var weight = diffObj ? diffObj.scoreWeight : 1;
-        var mode = (game.setup && game.setup.mode === 'w100') ? 'w100' : currentMode;
+        var mode = normalizeMode((game.setup && game.setup.mode) ? game.setup.mode : currentMode);
         var best = writeBestScore(wScore, mapId, mode);
         var endUnlocks = recordProgress(state.victory ? game.setup.diffId : null);
         var resUnlockEl = document.getElementById('resultUnlock');
@@ -2506,8 +2554,26 @@
             resUnlockEl.style.display = 'none';
           }
         }
-        resultTitle.textContent = state.victory ? ('승리! ' + RULES.totalWaves + '웨이브 돌파') : '패배 · 기지 체력 0';
-        resWave.textContent = state.wave + ' / ' + RULES.totalWaves;
+        resultTitle.textContent = state.victory
+          ? ('승리! ' + RULES.totalWaves + '웨이브 돌파')
+          : (mode === 'inf' ? ('도달 웨이브 ' + state.wave) : '패배 · 기지 체력 0');
+        resWave.textContent = mode === 'inf' ? String(state.wave) : (state.wave + ' / ' + RULES.totalWaves);
+        if (resMilestones) {
+          if (mode === 'inf') {
+            var milestones = [100, 200, 300, 400, 500];
+            var mh = [];
+            for (var mi = 0; mi < milestones.length; mi++) {
+              var mw = milestones[mi];
+              var reached = state.wave >= mw;
+              mh.push('<span class="res-milestone-badge' + (reached ? ' done' : '') + '">' + mw + 'W' + (reached ? ' ✓' : '') + '</span>');
+            }
+            resMilestones.innerHTML = mh.join('');
+            resMilestones.style.display = 'flex';
+          } else {
+            resMilestones.innerHTML = '';
+            resMilestones.style.display = 'none';
+          }
+        }
         resScore.textContent = String(wScore);
         if (resScoreDetail) {
           resScoreDetail.textContent = '원점수 ' + rawScore + ' · 난이도 ×' + weight;
@@ -2721,7 +2787,7 @@
           if (parsed && LS && LS.validateSetup(parsed).ok) {
             return {
               mapId: DEFAULT_MAP_ID,
-              mode: parsed.mode === 'w100' ? 'w100' : 'w30',
+              mode: normalizeMode(parsed.mode),
               diffId: parsed.diffId,
               classId: parsed.classId,
               perkId: parsed.perkId,
@@ -2792,15 +2858,16 @@
         if (!LS || !modalNewGame) return;
         showSetupError('');
 
-        var isW100 = draftSetup.mode === 'w100';
-        if (btnModeW30) btnModeW30.classList.toggle('selected', !isW100);
-        if (btnModeW100) btnModeW100.classList.toggle('selected', isW100);
-        if (modeInfo) {
-          modeInfo.textContent = isW100
-            ? '한 판이 길어요(1배속 약 50~60분 추정, 4배속이면 더 빨라요). 이어하기로 나눠 할 수 있어요. 시간 보너스로 순위가 갈려요.'
-            : '기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.';
+        var m = normalizeMode(draftSetup.mode);
+        var modeCfg = MODE_CFG[m];
+        if (btnModeW30) btnModeW30.classList.toggle('selected', m === 'w30');
+        if (btnModeW100) btnModeW100.classList.toggle('selected', m === 'w100');
+        if (btnModeInf) btnModeInf.classList.toggle('selected', m === 'inf');
+        if (modeInfo) modeInfo.textContent = modeCfg.desc;
+        if (modeCloudNote) {
+          modeCloudNote.style.display = modeCfg.cloudNote ? 'block' : 'none';
+          if (modeCfg.cloudNote) modeCloudNote.textContent = modeCfg.cloudNote;
         }
-        if (modeCloudNote) modeCloudNote.style.display = isW100 ? 'block' : 'none';
 
         // 난이도 7단
         diffGrid.innerHTML = '';
@@ -2924,7 +2991,7 @@
         var curPerk = draftSetup.perkId !== null ? LS.PERKS[draftSetup.perkId] : null;
         var curFlaw = draftSetup.flawId !== null ? LS.FLAWS[draftSetup.flawId] : null;
         setupSummary.textContent = [
-          draftSetup.mode === 'w100' ? '100웨이브' : '30웨이브',
+          MODE_CFG[normalizeMode(draftSetup.mode)].label,
           curDiff.nameKo,
           curCls.nameKo,
           '장점 ' + (curPerk ? curPerk.nameKo : '없음'),
@@ -2957,7 +3024,7 @@
         if (!Number.isInteger(seedNum) || seedNum < 1 || seedNum > 99999999) {
           seedNum = getRandomSeed();
         }
-        var nextMode = (setup && setup.mode === 'w100') ? 'w100' : 'w30';
+        var nextMode = normalizeMode(setup && setup.mode);
         setActiveMode(nextMode);
         var res = LG.create(setup, seedNum);
         if (!res || !res.ok || !res.payload) {
@@ -3005,7 +3072,7 @@
           }
           if (res && res.ok && res.payload) {
             game = res.payload;
-            setActiveMode((game.setup && game.setup.mode === 'w100') ? 'w100' : 'w30');
+            setActiveMode(normalizeMode(game.setup && game.setup.mode));
             syncGameRefs();
             selectedSlot = -1;
             mergeMode = false;
@@ -3357,6 +3424,10 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-21-a', date: '2026-12-21', title: '무한 모드 추가', items: [
+          '100웨이브 이후도 계속 도전할 수 있는 무한 모드를 추가했어요. (도달 웨이브 순위 · 마일스톤 100~500W)',
+          '무한 모드 진행 판과 보류 기록은 이 폰에만 저장돼요.'
+        ] },
         { id: '2026-12-20-e', date: '2026-12-20', title: '100웨이브 모드 · 버그 수정', items: [
           '100웨이브 장기전 모드를 추가했어요. (30웨이브와 별도 순위표)',
           '100웨이브 승리 시 클리어 속도에 따라 시간 보너스 점수가 붙어요.',
@@ -3606,10 +3677,15 @@
 
       function loadRankBoard(period, mode) {
         activeRankPeriod = (period === 'today' || period === 'yesterday') ? period : 'all';
-        if (mode === 'w30' || mode === 'w100') activeRankMode = mode;
+        if (mode && Object.prototype.hasOwnProperty.call(MODE_CFG, mode)) activeRankMode = mode;
         if (btnRankModeW30) btnRankModeW30.classList.toggle('active', activeRankMode === 'w30');
         if (btnRankModeW100) btnRankModeW100.classList.toggle('active', activeRankMode === 'w100');
-        if (rankModeNote) rankModeNote.style.display = activeRankMode === 'w100' ? 'block' : 'none';
+        if (btnRankModeInf) btnRankModeInf.classList.toggle('active', activeRankMode === 'inf');
+        var rankCfg = MODE_CFG[normalizeMode(activeRankMode)];
+        if (rankModeNote) {
+          rankModeNote.style.display = rankCfg.cloudNote ? 'block' : 'none';
+          if (rankCfg.cloudNote) rankModeNote.textContent = rankCfg.cloudNote;
+        }
         if (btnRankTabAll) btnRankTabAll.classList.toggle('active', activeRankPeriod === 'all');
         if (btnRankTabToday) btnRankTabToday.classList.toggle('active', activeRankPeriod === 'today');
         if (btnRankTabYesterday) btnRankTabYesterday.classList.toggle('active', activeRankPeriod === 'yesterday');
@@ -3635,13 +3711,14 @@
 
       function openRankModal(period) {
         if (!rankOverlay) return;
-        activeRankMode = currentMode === 'w100' ? 'w100' : 'w30';
+        activeRankMode = normalizeMode(currentMode);
         rankOverlay.classList.add('show');
         loadRankBoard(period || 'all', activeRankMode);
       }
 
       if (btnRankModeW30) btnRankModeW30.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w30'); });
       if (btnRankModeW100) btnRankModeW100.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w100'); });
+      if (btnRankModeInf) btnRankModeInf.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'inf'); });
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
       if (btnRankTabYesterday) btnRankTabYesterday.addEventListener('click', function () { loadRankBoard('yesterday'); });
@@ -3651,6 +3728,7 @@
       if (btnStartHelp) btnStartHelp.addEventListener('click', function () { openTutOverlay(null); });
       if (btnModeW30) btnModeW30.addEventListener('click', function () { draftSetup.mode = 'w30'; renderNewGameModal(); });
       if (btnModeW100) btnModeW100.addEventListener('click', function () { draftSetup.mode = 'w100'; renderNewGameModal(); });
+      if (btnModeInf) btnModeInf.addEventListener('click', function () { draftSetup.mode = 'inf'; renderNewGameModal(); });
 
       if (btnRankRetry) btnRankRetry.addEventListener('click', submitResultRank);
       if (btnRankRenameSubmit) btnRankRenameSubmit.addEventListener('click', submitResultRank);

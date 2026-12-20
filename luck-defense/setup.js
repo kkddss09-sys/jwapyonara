@@ -9,6 +9,9 @@
       },
       function getRules100() {
         return require('./rules-100.json');
+      },
+      function getRulesInf() {
+        return require('./rules-inf.json');
       }
     );
   } else {
@@ -21,12 +24,15 @@
       },
       function getRules100() {
         return root.LUCK_DEFENSE_RULES_100 || null;
+      },
+      function getRulesInf() {
+        return root.LUCK_DEFENSE_RULES_INF || null;
       }
     );
     root.LuckSetup = exportsObj.LuckSetup;
     root.LuckGame = exportsObj.LuckGame;
   }
-}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100) {
+}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf) {
   'use strict';
 
   function deepFreeze(obj) {
@@ -385,6 +391,12 @@
     }
   ]);
 
+  var MODES = deepFreeze({
+    w30: { key: 'w30', canonicalPrefix: '', setupPrefix: '' },
+    w100: { key: 'w100', canonicalPrefix: 'w100|', setupPrefix: 'w100-' },
+    inf: { key: 'inf', canonicalPrefix: 'inf|', setupPrefix: 'inf-' }
+  });
+
   var ALLOWED_SETUP_KEYS = {
     mapId: true,
     diffId: true,
@@ -422,8 +434,8 @@
     if (setup.perkId !== null && setup.flawId !== null && setup.perkId === setup.flawId) {
       return errResult('CONFLICT_PERK_FLAW', '같은 번호의 장점과 약점은 함께 고를 수 없습니다.');
     }
-    if (setup.mode !== undefined && setup.mode !== 'w30' && setup.mode !== 'w100') {
-      return errResult('INVALID_MODE', 'mode는 w30 또는 w100이어야 합니다.');
+    if (setup.mode !== undefined && !Object.prototype.hasOwnProperty.call(MODES, setup.mode)) {
+      return errResult('INVALID_MODE', 'mode는 w30, w100 또는 inf여야 합니다.');
     }
     return okResult(true);
   }
@@ -690,7 +702,8 @@
       setup.perkId === null ? '-' : setup.perkId,
       setup.flawId === null ? '-' : setup.flawId
     ].join('|');
-    return setup.mode === 'w100' ? ('w100|' + baseKey) : baseKey;
+    var modeCfg = MODES[setup.mode] || MODES.w30;
+    return modeCfg.canonicalPrefix + baseKey;
   }
 
   function formatSetupKey(su) {
@@ -698,7 +711,8 @@
       return '';
     }
     var base = [su.diffId, su.classId, su.perkId, su.flawId, su.mapId].join('-');
-    return su.mode === 'w100' ? ('w100-' + base) : base;
+    var modeCfg = MODES[su.mode] || MODES.w30;
+    return modeCfg.setupPrefix + base;
   }
 
   function weightedScore(setup, rawScore) {
@@ -711,6 +725,7 @@
   }
 
   var LuckSetup = {
+    MODES: MODES,
     DIFFICULTIES: DIFFICULTIES,
     CLASSES: CLASSES,
     PERKS: PERKS,
@@ -736,6 +751,9 @@
   function resolveBaseRules(baseRules, mode) {
     if (baseRules) {
       return baseRules;
+    }
+    if (mode === 'inf') {
+      return typeof getRulesInf === 'function' ? getRulesInf() : null;
     }
     if (mode === 'w100') {
       return typeof getRules100 === 'function' ? getRules100() : null;
