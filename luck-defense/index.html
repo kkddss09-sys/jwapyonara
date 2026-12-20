@@ -869,9 +869,11 @@
         <button type="button" class="modal-x" data-close-for="btnRankClose" aria-label="닫기"><span>×</span></button>
         <h2>🏆 순위표</h2>
         <div class="rank-tabs">
-          <button type="button" class="rank-tab-btn active" id="btnRankTabAll">전체</button>
-          <button type="button" class="rank-tab-btn" id="btnRankTabToday">오늘</button>
+          <button type="button" class="rank-tab-btn active" id="btnRankTabAll">🌐 전체</button>
+          <button type="button" class="rank-tab-btn" id="btnRankTabToday">🌞 오늘</button>
+          <button type="button" class="rank-tab-btn" id="btnRankTabYesterday">🌙 어제</button>
         </div>
+        <div class="rank-period-note" id="rankPeriodNote">🌞 오늘 · 🌙 어제 순위는 매일 오후 3시에 바뀌고, 3일이 지난 기록은 지워집니다. 오늘 순위에는 그날(오후 3시 이후) 한 판으로 낸 점수만 올라갑니다.</div>
         <div class="rank-pending-box" id="rankPendingBox" style="display:none;">
           <div class="rank-pending-text" id="rankPendingText">올리지 못한 기록이 있어요.</div>
           <div class="rank-rename-box">
@@ -1323,6 +1325,7 @@
       var rankOverlay = document.getElementById('rankOverlay');
       var btnRankTabAll = document.getElementById('btnRankTabAll');
       var btnRankTabToday = document.getElementById('btnRankTabToday');
+      var btnRankTabYesterday = document.getElementById('btnRankTabYesterday');
       var rankListArea = document.getElementById('rankListArea');
       var btnRankClose = document.getElementById('btnRankClose');
 
@@ -3338,9 +3341,10 @@
       }
 
       function loadRankBoard(period) {
-        activeRankPeriod = period === 'today' ? 'today' : 'all';
+        activeRankPeriod = (period === 'today' || period === 'yesterday') ? period : 'all';
         if (btnRankTabAll) btnRankTabAll.classList.toggle('active', activeRankPeriod === 'all');
         if (btnRankTabToday) btnRankTabToday.classList.toggle('active', activeRankPeriod === 'today');
+        if (btnRankTabYesterday) btnRankTabYesterday.classList.toggle('active', activeRankPeriod === 'yesterday');
         if (!LDRank) {
           renderRankMessage('순위를 불러오지 못했어요.', true);
           return;
@@ -3348,7 +3352,9 @@
         renderRankMessage('순위를 불러오는 중...', false);
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
         LDRank.fetchTop(activeRankPeriod, { mapId: mapId }).then(function (res) {
-          if (res.ok) {
+          if (res.ok && (!res.top || !res.top.length) && activeRankPeriod !== 'all') {
+            renderRankMessage(activeRankPeriod === 'today' ? '오늘 올라온 기록이 아직 없어요. 첫 기록을 올려 보세요!' : '어제 올라온 기록이 없어요.', false);
+          } else if (res.ok) {
             renderRankRows(res.top);
           } else if (res.kind === 'bad_request') {
             renderRankMessage('아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
@@ -3367,6 +3373,7 @@
 
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
+      if (btnRankTabYesterday) btnRankTabYesterday.addEventListener('click', function () { loadRankBoard('yesterday'); });
       if (btnRankClose) btnRankClose.addEventListener('click', function () { rankOverlay.classList.remove('show'); });
       if (btnStartRank) btnStartRank.addEventListener('click', function () { openRankModal('all'); });
       if (btnResultRank) btnResultRank.addEventListener('click', function () { openRankModal('all'); });

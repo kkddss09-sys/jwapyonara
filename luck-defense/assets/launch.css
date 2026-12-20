@@ -174,8 +174,17 @@
 }
 .rank-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
+}
+.rank-period-note {
+  font-size: 10px;
+  line-height: 1.45;
+  color: #5a3816;
+  background: rgba(120, 82, 36, 0.1);
+  border-radius: 6px;
+  padding: 4px 7px;
+  margin: 4px 0 2px;
 }
 .modal button.rank-tab-btn {
   min-height: 44px;
