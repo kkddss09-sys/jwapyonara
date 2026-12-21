@@ -212,14 +212,61 @@
     return mods;
   }
 
-  function getUnitStats(unit, rules, unitMap, mods) {
+  function getShopModifiers(state, customRules) {
+    var rules = resolveRules(customRules);
+    if (!rules || !rules.coinShop || typeof rules.coinShop !== 'object') {
+      return { damageMult: 1, intervalMult: 1 };
+    }
+    var cs = rules.coinShop;
+    var levels = (state && state.shopLevels && typeof state.shopLevels === 'object') ? state.shopLevels : null;
+    var dmgLvl = (levels && Number.isInteger(levels.dmg) && levels.dmg > 0) ? levels.dmg : 0;
+    var spdLvl = (levels && Number.isInteger(levels.speed) && levels.speed > 0) ? levels.speed : 0;
+    var dmgCap = (typeof cs.dmgCap === 'number' && Number.isFinite(cs.dmgCap)) ? cs.dmgCap : cs.maxDmgBonusMult;
+    var spdCap = (typeof cs.speedCap === 'number' && Number.isFinite(cs.speedCap)) ? cs.speedCap : cs.minIntervalMult;
+    var damageMult = Math.min(dmgCap, 1 + cs.dmgPerLevel * dmgLvl);
+    var intervalMult = Math.max(spdCap, Math.pow(1 - cs.speedPerLevel, spdLvl));
+    return { damageMult: damageMult, intervalMult: intervalMult };
+  }
+
+  function getShopMaxLevel(coinShop, key) {
+    if (!coinShop || typeof coinShop !== 'object') return 0;
+    if (key === 'dmg') {
+      var dmgCap = (typeof coinShop.dmgCap === 'number' && Number.isFinite(coinShop.dmgCap)) ? coinShop.dmgCap : coinShop.maxDmgBonusMult;
+      if (!(dmgCap > 1) || !(coinShop.dmgPerLevel > 0)) return 0;
+      return Math.max(0, Math.ceil((dmgCap - 1 - 1e-9) / coinShop.dmgPerLevel));
+    }
+    if (key === 'speed') {
+      var spdCap = (typeof coinShop.speedCap === 'number' && Number.isFinite(coinShop.speedCap)) ? coinShop.speedCap : coinShop.minIntervalMult;
+      if (!(spdCap > 0 && spdCap < 1) || !(coinShop.speedPerLevel > 0 && coinShop.speedPerLevel < 1)) return 0;
+      return Math.max(0, Math.ceil((Math.log(spdCap + 1e-9) / Math.log(1 - coinShop.speedPerLevel)) - 1e-9));
+    }
+    return 0;
+  }
+
+  function shopCostOf(state, customRules, key) {
+    var rules = resolveRules(customRules);
+    if (!rules || !rules.coinShop || typeof rules.coinShop !== 'object') return 0;
+    if (key !== 'dmg' && key !== 'speed') return 0;
+    var level = (state && state.shopLevels && Number.isInteger(state.shopLevels[key]) && state.shopLevels[key] >= 0) ? state.shopLevels[key] : 0;
+    var raw = rules.coinShop.baseCost * Math.pow(rules.coinShop.costMult, level);
+    if (!Number.isFinite(raw)) return Number.MAX_SAFE_INTEGER;
+    var cost = Math.round(raw);
+    if (!Number.isFinite(cost) || !Number.isSafeInteger(cost)) return Number.MAX_SAFE_INTEGER;
+    return cost;
+  }
+
+  function getUnitStats(unit, rules, unitMap, mods, shopMods) {
     var def = unitMap[unit.typeId];
     var rDef = rules.rarities[unit.rarity];
     var enhanceMult = 1 + (unit.enhance || 0) * rules.upgrade.damagePerLevel;
-    var dmgMult = mods ? mods.damageMult : 1;
+    var dmgMult = (mods ? mods.damageMult : 1) * (shopMods ? shopMods.damageMult : 1);
     var rngMult = mods ? mods.rangeMult : 1;
-    var intMult = mods ? mods.intervalMult : 1;
-    var damage = Math.max(1, Math.round(def.damage * rDef.damageMult * enhanceMult * dmgMult));
+    var intMult = (mods ? mods.intervalMult : 1) * (shopMods ? shopMods.intervalMult : 1);
+    var rawDamage = def.damage * rDef.damageMult * enhanceMult * dmgMult;
+    var damage = Number.isFinite(rawDamage) ? Math.max(1, Math.round(rawDamage)) : Number.MAX_SAFE_INTEGER;
+    if (!Number.isSafeInteger(damage)) {
+      damage = Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, damage));
+    }
     var range = Math.round(def.range * rDef.rangeMult * rngMult);
     var attackInterval = Math.max(4, Math.round(def.attackInterval * rDef.intervalMult * intMult));
     return { damage: damage, range: range, attackInterval: attackInterval };
@@ -511,6 +558,10 @@
         sells: 0
       }
     };
+    if (rules.coinShop && typeof rules.coinShop === 'object') {
+      state.shopLevels = { dmg: 0, speed: 0 };
+      state.stats.shopBuys = 0;
+    }
     return envelope(true, state, null, { seed: seed, rulesVersion: rules.rulesVersion });
   }
 
@@ -884,6 +935,39 @@
     return envelope(true, state, null, { sold: sold, refund: refund, coins: state.coins, waveSells: state.waveSells });
   }
 
+  function handleBuyShop(state, action, rules) {
+    if (!rules.coinShop || typeof rules.coinShop !== 'object') {
+      return envelope(false, state, 'SHOP_NOT_AVAILABLE', {});
+    }
+    var key = action.key;
+    if (key !== 'dmg' && key !== 'speed') {
+      return envelope(false, state, 'INVALID_SHOP_KEY', { key: key });
+    }
+    if (!state.shopLevels || typeof state.shopLevels !== 'object' || Array.isArray(state.shopLevels)) {
+      state.shopLevels = { dmg: 0, speed: 0 };
+    }
+    var curLevel = (Number.isInteger(state.shopLevels[key]) && state.shopLevels[key] >= 0) ? state.shopLevels[key] : 0;
+    var maxLevel = getShopMaxLevel(rules.coinShop, key);
+    if (curLevel >= maxLevel) {
+      return envelope(false, state, 'MAX_SHOP_EFFECT', { key: key, level: curLevel, maxLevel: maxLevel });
+    }
+    var cost = shopCostOf(state, rules, key);
+    if (state.coins < cost) {
+      return envelope(false, state, 'INSUFFICIENT_COINS', { need: cost, have: state.coins });
+    }
+    state.coins -= cost;
+    state.shopLevels[key] = curLevel + 1;
+    if (!state.stats) state.stats = {};
+    state.stats.shopBuys = (state.stats.shopBuys || 0) + 1;
+    var sm = getShopModifiers(state, rules);
+    return envelope(true, state, null, {
+      key: key,
+      level: state.shopLevels[key],
+      cost: cost,
+      mult: key === 'dmg' ? sm.damageMult : sm.intervalMult
+    });
+  }
+
   function act(stateInput, action, customRules) {
     var state = unwrapState(stateInput);
     var rules = resolveRules(customRules);
@@ -926,6 +1010,9 @@
     }
     if (action.type === 'chooseAbility') {
       return handleChooseAbility(state, action, rules);
+    }
+    if (action.type === 'buyShop') {
+      return handleBuyShop(state, action, rules);
     }
     return envelope(false, state, 'UNKNOWN_ACTION_TYPE', { type: action.type });
   }
@@ -986,6 +1073,7 @@
     var pathInfo = getPathInfo(rules);
     var unitMap = buildUnitMap(rules);
     var mods = getAbilityModifiers(state, rules);
+    var shopMods = getShopModifiers(state, rules);
 
     state.tick += 1;
     // 전투 난수 1회 소비 (틱 동기화)
@@ -1066,7 +1154,7 @@
       }
       if (unit.cooldown === 0 && state.enemies.length > 0) {
         var uPt = pathInfo.slotPoints[unit.slotIndex];
-        var stats = getUnitStats(unit, rules, unitMap, mods);
+        var stats = getUnitStats(unit, rules, unitMap, mods, shopMods);
         var rangeSq = stats.range * stats.range;
         var target = null;
         for (var ti = 0; ti < state.enemies.length; ti++) {
@@ -1295,6 +1383,17 @@
       if (!Number.isInteger(u.cooldown) || u.cooldown < 0) return false;
     }
     if (!Number.isInteger(obj.nextUnitId) || obj.nextUnitId < 1 || obj.nextUnitId <= maxUnitId) return false;
+    if (rules.coinShop && typeof rules.coinShop === 'object' && obj.shopLevels !== undefined) {
+      if (!obj.shopLevels || typeof obj.shopLevels !== 'object' || Array.isArray(obj.shopLevels)) return false;
+      var shopKeys = ['dmg', 'speed'];
+      for (var sk = 0; sk < shopKeys.length; sk++) {
+        var skey = shopKeys[sk];
+        if (obj.shopLevels[skey] !== undefined) {
+          var slv = obj.shopLevels[skey];
+          if (!Number.isInteger(slv) || slv < 0 || slv > getShopMaxLevel(rules.coinShop, skey)) return false;
+        }
+      }
+    }
     return true;
   }
 
@@ -1316,6 +1415,14 @@
       if (rules.infinite === true && cloned.finalBossKilled === true) {
         cloned.finalBossKilled = false;
       }
+      if (rules.coinShop && typeof rules.coinShop === 'object') {
+        if (!cloned.shopLevels || typeof cloned.shopLevels !== 'object' || Array.isArray(cloned.shopLevels)) {
+          cloned.shopLevels = { dmg: 0, speed: 0 };
+        } else {
+          if (!Number.isInteger(cloned.shopLevels.dmg)) cloned.shopLevels.dmg = 0;
+          if (!Number.isInteger(cloned.shopLevels.speed)) cloned.shopLevels.speed = 0;
+        }
+      }
       return envelope(true, cloned, null, { restored: true, fallback: false });
     } catch (_) {
       var fb2 = createGame({ rules: rules });
@@ -1330,6 +1437,9 @@
     isOver: isOver,
     score: score,
     costOf: costOf,
+    shopCostOf: shopCostOf,
+    getShopModifiers: getShopModifiers,
+    getShopMaxLevel: getShopMaxLevel,
     waveDef: waveDef,
     serialize: serialize,
     restore: restore,

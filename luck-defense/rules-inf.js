@@ -10503,6 +10503,16 @@ window.LUCK_DEFENSE_RULES_INF = {
     "intervalMult": -0.5,
     "upgradeSuccessAdd": 0.3
   },
+  "coinShop": {
+    "baseCost": 150,
+    "costMult": 1.5,
+    "dmgPerLevel": 0.02,
+    "dmgCap": 1.4,
+    "maxDmgBonusMult": 1.4,
+    "speedPerLevel": 0.015,
+    "speedCap": 0.85,
+    "minIntervalMult": 0.85
+  },
   "infinite": true,
   "tuning": {
     "hpRatePost500": 1.014,
@@ -10514,6 +10524,12 @@ window.LUCK_DEFENSE_RULES_INF = {
     "costPctPerStep": 0.25,
     "costMaxMult": 4,
     "milestoneEvery": 100,
-    "scoreWaveWeight": 100
+    "scoreWaveWeight": 100,
+    "shopBaseCost": 150,
+    "shopCostMult": 1.5,
+    "shopDmgPerLevel": 0.02,
+    "shopDmgCap": 1.4,
+    "shopSpeedPerLevel": 0.015,
+    "shopSpeedCap": 0.85
   }
 };

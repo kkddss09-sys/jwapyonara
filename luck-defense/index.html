@@ -317,6 +317,22 @@
     .btn-merge, .btn-sell, .btn-exchange, .btn-speed, .btn-pause {
       background: linear-gradient(180deg, #3a4356 0%, #2a3142 100%);
     }
+    .ctrl-row-shop {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .ctrl-row-shop button {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .btn-shop {
+      background: linear-gradient(180deg, #5c4d7d 0%, #3d3158 100%);
+      border-color: #191229;
+      color: #f4ecff;
+    }
     .btn-merge.active {
       background: linear-gradient(180deg, #3f9fb8 0%, #23677e 100%);
       box-shadow: 0 0 0 2px #f2c14e, inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(0, 0, 0, 0.3);
@@ -670,6 +686,10 @@
         <button type="button" class="btn-exchange" id="btnExchange">교환(30)</button>
         <button type="button" class="btn-speed" id="btnSpeed">1배속</button>
         <button type="button" class="btn-pause" id="btnPause">일시정지</button>
+      </div>
+      <div class="ctrl-row-shop" id="shopRow" style="display:none;">
+        <button type="button" class="btn-shop" id="btnShopDmg">공격 상점</button>
+        <button type="button" class="btn-shop" id="btnShopSpeed">공속 상점</button>
       </div>
     </div>
 
@@ -1391,6 +1411,9 @@
       var btnMerge = document.getElementById('btnMerge');
       var btnSell = document.getElementById('btnSell');
       var btnExchange = document.getElementById('btnExchange');
+      var shopRow = document.getElementById('shopRow');
+      var btnShopDmg = document.getElementById('btnShopDmg');
+      var btnShopSpeed = document.getElementById('btnShopSpeed');
       var btnSpeed = document.getElementById('btnSpeed');
       var btnPause = document.getElementById('btnPause');
       var btnRates = document.getElementById('btnRates');
@@ -1622,10 +1645,13 @@
         var def = unitMap[unit.typeId];
         var rDef = RULES.rarities[unit.rarity];
         var mods = getAbilityModifiers();
+        var shopMods = (state && RULES && RULES.coinShop && typeof LuckDefense.getShopModifiers === 'function')
+          ? LuckDefense.getShopModifiers(state, RULES)
+          : { damageMult: 1, intervalMult: 1 };
         var enhanceMult = 1 + (unit.enhance || 0) * RULES.upgrade.damagePerLevel;
-        var damage = Math.max(1, Math.round(def.damage * rDef.damageMult * enhanceMult * mods.damageMult));
+        var damage = Math.max(1, Math.round(def.damage * rDef.damageMult * enhanceMult * mods.damageMult * shopMods.damageMult));
         var range = Math.round(def.range * rDef.rangeMult * mods.rangeMult);
-        var attackInterval = Math.max(4, Math.round(def.attackInterval * rDef.intervalMult * mods.intervalMult));
+        var attackInterval = Math.max(4, Math.round(def.attackInterval * rDef.intervalMult * mods.intervalMult * shopMods.intervalMult));
         return { def: def, rDef: rDef, damage: damage, range: range, attackInterval: attackInterval };
       }
 
@@ -1925,6 +1951,34 @@
         btnSell.disabled = disabledAll || !selUnit || sellRemain <= 0;
         btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || selUnit.rarity === 'transcend' || state.coins < curExchangeCost;
         btnMerge.disabled = disabledAll || state.units.length < RULES.mergeCount;
+
+        if (shopRow && btnShopDmg && btnShopSpeed) {
+          if (RULES.coinShop && typeof RULES.coinShop === 'object') {
+            shopRow.style.display = 'grid';
+            var cs = RULES.coinShop;
+            var sLevels = state.shopLevels || { dmg: 0, speed: 0 };
+            var dmgLv = Number.isInteger(sLevels.dmg) ? sLevels.dmg : 0;
+            var spdLv = Number.isInteger(sLevels.speed) ? sLevels.speed : 0;
+            var dmgMaxLv = LuckDefense.getShopMaxLevel(cs, 'dmg');
+            var spdMaxLv = LuckDefense.getShopMaxLevel(cs, 'speed');
+            var dmgCost = LuckDefense.shopCostOf(state, RULES, 'dmg');
+            var spdCost = LuckDefense.shopCostOf(state, RULES, 'speed');
+            var dmgStepPct = Number((cs.dmgPerLevel * 100).toFixed(1));
+            var spdStepPct = Number((cs.speedPerLevel * 100).toFixed(1));
+            var dmgMaxPct = Number((((cs.dmgCap || cs.maxDmgBonusMult) - 1) * 100).toFixed(1));
+            var spdMaxPct = Number(((1 - (cs.speedCap || cs.minIntervalMult)) * 100).toFixed(1));
+            btnShopDmg.textContent = dmgLv >= dmgMaxLv
+              ? ('공격 +' + dmgMaxPct + '% (최대)')
+              : ('공격 +' + dmgStepPct + '% Lv.' + dmgLv + ' (' + dmgCost + ')');
+            btnShopSpeed.textContent = spdLv >= spdMaxLv
+              ? ('공속 -' + spdMaxPct + '% (최대)')
+              : ('공속 +' + spdStepPct + '% Lv.' + spdLv + ' (' + spdCost + ')');
+            btnShopDmg.disabled = disabledAll || dmgLv >= dmgMaxLv || state.coins < dmgCost;
+            btnShopSpeed.disabled = disabledAll || spdLv >= spdMaxLv || state.coins < spdCost;
+          } else {
+            shopRow.style.display = 'none';
+          }
+        }
 
         renderAbilityBar();
         renderAbilityModal();
@@ -3470,6 +3524,39 @@
         drawCanvas();
       });
 
+      function handleShopBuyClick(key) {
+        if (!state || state.ended || !RULES.coinShop) return;
+        mergeMode = false;
+        mergeUnitIds = [];
+        var res = game.act({ type: 'buyShop', key: key });
+        syncGameRefs();
+        if (res.ok) {
+          checkResourceDiff();
+          var label = key === 'dmg' ? '전체 공격력' : '전체 공속';
+          setStatus(label + ' 상점 Lv.' + res.meta.level + ' 강화 완료! (-' + res.meta.cost + ' 코인)', 'ok');
+          saveGame();
+        } else if (res.error === 'MAX_SHOP_EFFECT') {
+          setStatus('이미 최대 효과 상한에 도달했습니다', 'warn');
+        } else if (res.error === 'INSUFFICIENT_COINS') {
+          setStatus('상점 코인이 부족합니다 (' + LuckDefense.shopCostOf(state, RULES, key) + ' 필요)', 'err');
+        } else {
+          setStatus('상점 구매를 할 수 없습니다', 'err');
+        }
+        updateUI();
+        drawCanvas();
+      }
+
+      if (btnShopDmg) {
+        btnShopDmg.addEventListener('click', function () {
+          handleShopBuyClick('dmg');
+        });
+      }
+      if (btnShopSpeed) {
+        btnShopSpeed.addEventListener('click', function () {
+          handleShopBuyClick('speed');
+        });
+      }
+
       btnRates.addEventListener('click', openRatesModal);
       btnRatesClose.addEventListener('click', function () {
         ratesOverlay.classList.remove('show');
@@ -3508,6 +3595,10 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-21-h', date: '2026-12-21', title: '100웨이브·무한 모드 코인 상점 추가', items: [
+          '100웨이브·무한 모드: 남는 코인으로 판 안에서 전체 공격력(+2%/단계, 최대 +40%)·공속(+1.5%/단계, 최대 15% 빨라짐)을 영구 강화할 수 있어요. 기본 모드는 그대로예요.',
+          '상점으로 점수가 달라질 수 있어요, 기존 순위와 섞여요.'
+        ] },
         { id: '2026-12-21-g', date: '2026-12-21', title: '10배속·전설 천장 버그 수정', items: [
           '배속 단추에 10배속이 추가됐어요. (1 → 2 → 4 → 10배속 순서로 바뀌어요)',
           '100웨이브·무한 모드: 웨이브 능력 수치가 25% 줄었고(예: 공격력 +10% → +7.5%), 능력이 쌓이는 합에 상한이 생겼어요. 상한에 닿은 능력은 더 안 나와요. 기본 모드는 그대로예요.',

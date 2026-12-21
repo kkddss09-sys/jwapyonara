@@ -2334,5 +2334,15 @@ window.LUCK_DEFENSE_RULES_100 = {
     "bossDamageMult": 1,
     "intervalMult": -0.5,
     "upgradeSuccessAdd": 0.3
+  },
+  "coinShop": {
+    "baseCost": 150,
+    "costMult": 1.5,
+    "dmgPerLevel": 0.02,
+    "dmgCap": 1.4,
+    "maxDmgBonusMult": 1.4,
+    "speedPerLevel": 0.015,
+    "speedCap": 0.85,
+    "minIntervalMult": 0.85
   }
 };
