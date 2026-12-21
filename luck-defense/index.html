@@ -1213,7 +1213,7 @@
         var m = normalizeMode(mode);
         if (LS && typeof LS.resolveBaseRules === 'function') {
           var r = LS.resolveBaseRules(null, m);
-          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100) || (m === 'inf' && r.totalWaves === 500))) return r;
+          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100) || (m === 'inf' && (r.infinite === true || r.totalWaves >= 500)))) return r;
         }
         if (m === 'inf' && window.LUCK_DEFENSE_RULES_INF) return window.LUCK_DEFENSE_RULES_INF;
         if (m === 'w100' && window.LUCK_DEFENSE_RULES_100) return window.LUCK_DEFENSE_RULES_100;
@@ -1738,7 +1738,7 @@
         }
         window.LUCK_ACTIVE_RULES = rateRules;
 
-        var isInfRates = !!(rateRules.rarities && rateRules.rarities.transcend) || rateRules.totalWaves >= 500;
+        var isInfRates = !!(rateRules.infinite === true || (rateRules.rarities && rateRules.rarities.transcend) || rateRules.totalWaves >= 500);
         var rows = [];
         rows.push('<div class="rates-section-title">뽑기 확률 (1회 ' + rateRules.drawCost + ' 게임 코인)</div>');
         for (var i = 0; i < rateRules.mergeOrder.length; i++) {
@@ -1792,15 +1792,35 @@
         }
         rows.push('<div class="rates-row"><span>판매</span><strong>환급 ' + rateRules.sell.refund + ' 코인 · 웨이브당 최대 ' + rateRules.sell.perWaveLimit + '회</strong></div>');
         if (isInfRates) {
-          rows.push('<div class="rates-row"><span>보스 보상</span><strong>10웨이브마다(' + rateRules.totalWaves + '웨이브까지) +' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회(희귀 이상)</strong></div>');
-          if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스</span><strong>5·15·25… 웨이브마다 처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
+          var bossMult = (rateRules.infinite === true && rateRules.tuning && typeof rateRules.tuning.bossBonusCoinsMult === 'number')
+            ? rateRules.tuning.bossBonusCoinsMult : 1;
+          var effBossCoins = Math.max(0, Math.round(rateRules.bossReward.bonusCoins * bossMult));
+          var midBossMult = (rateRules.infinite === true && rateRules.tuning && typeof rateRules.tuning.midBossBonusMult === 'number')
+            ? rateRules.tuning.midBossBonusMult : 1;
+          var effMidBossCoins = rateRules.midBossReward
+            ? Math.max(0, Math.round(rateRules.midBossReward.bonusCoins * midBossMult)) : 0;
+          var bossRangeTxt = rateRules.infinite === true ? '10웨이브마다(무한 계속)' : ('10웨이브마다(' + rateRules.totalWaves + '웨이브까지)');
+          rows.push('<div class="rates-row"><span>보스 보상</span><strong>' + bossRangeTxt + ' +' + effBossCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회(희귀 이상)</strong></div>');
+          if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스</span><strong>5·15·25… 웨이브마다 처치 시 +' + effMidBossCoins + ' 코인</strong></div>');
+          if (rateRules.infinite === true) {
+            var coinMultPost500 = (rateRules.tuning && typeof rateRules.tuning.coinMultPost500 === 'number') ? rateRules.tuning.coinMultPost500 : 0.5;
+            var lastWaveReward = (rateRules.waves && rateRules.waves.length && typeof rateRules.waves[rateRules.waves.length - 1].rewardMult === 'number') ? rateRules.waves[rateRules.waves.length - 1].rewardMult : 0;
+            var post500Reward = Number((lastWaveReward * coinMultPost500).toFixed(3));
+            rows.push('<div class="rates-row"><span>501웨이브 이후</span><strong>적 처치 코인 배율 ×' + post500Reward + ' (500W 대비 ×' + coinMultPost500 + ')</strong></div>');
+          }
         } else {
           rows.push('<div class="rates-row"><span>보스 보상 (' + rateRules.bossReward.waves.join('·') + 'W)</span><strong>+' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회 (희귀 이상)</strong></div>');
           if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스 (' + rateRules.midBossReward.waves.join('·') + 'W)</span><strong>처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
         }
         if (rateRules.costScaling) {
-          var csStepPct = Math.round(rateRules.costScaling.pctPerStep * 100);
-          rows.push('<div class="rates-row"><span>비용 상승</span><strong>위 비용은 기본값 · ' + rateRules.costScaling.everyWaves + '웨이브마다 +' + csStepPct + '%(최대 ×' + rateRules.costScaling.maxMult + ') — 뽑기·강화·교환</strong></div>');
+          var csEvery = (rateRules.infinite === true && rateRules.tuning && typeof rateRules.tuning.costEveryWaves === 'number')
+            ? rateRules.tuning.costEveryWaves : rateRules.costScaling.everyWaves;
+          var csPct = (rateRules.infinite === true && rateRules.tuning && typeof rateRules.tuning.costPctPerStep === 'number')
+            ? rateRules.tuning.costPctPerStep : rateRules.costScaling.pctPerStep;
+          var csMax = (rateRules.infinite === true && rateRules.tuning && typeof rateRules.tuning.costMaxMult === 'number')
+            ? rateRules.tuning.costMaxMult : rateRules.costScaling.maxMult;
+          var csStepPct = Math.round(csPct * 100);
+          rows.push('<div class="rates-row"><span>비용 상승</span><strong>위 비용은 기본값 · ' + csEvery + '웨이브마다 +' + csStepPct + '%(최대 ×' + csMax + ') — 뽑기·강화·교환</strong></div>');
         }
 
         ratesContent.innerHTML = rows.join('');
@@ -2607,12 +2627,15 @@
           ? ('승리! ' + RULES.totalWaves + '웨이브 돌파')
           : (mode === 'inf' ? ('도달 웨이브 ' + state.wave) : '패배 · 기지 체력 0');
         resWave.textContent = mode === 'inf' ? String(state.wave) : (state.wave + ' / ' + RULES.totalWaves);
+        var milestoneEvery = (RULES && RULES.tuning && Number.isInteger(RULES.tuning.milestoneEvery) && RULES.tuning.milestoneEvery >= 50)
+          ? RULES.tuning.milestoneEvery
+          : 100;
         if (resMilestones) {
           if (mode === 'inf') {
-            var milestones = [100, 200, 300, 400, 500];
+            var maxMilestone = Math.max(milestoneEvery * 5, Math.ceil(state.wave / milestoneEvery) * milestoneEvery);
+            var startMilestone = maxMilestone - milestoneEvery * 4;
             var mh = [];
-            for (var mi = 0; mi < milestones.length; mi++) {
-              var mw = milestones[mi];
+            for (var mw = startMilestone; mw <= maxMilestone; mw += milestoneEvery) {
               var reached = state.wave >= mw;
               mh.push('<span class="res-milestone-badge' + (reached ? ' done' : '') + '">' + mw + 'W' + (reached ? ' ✓' : '') + '</span>');
             }
@@ -2648,6 +2671,7 @@
           className: clsObj ? clsObj.nameKo : '길잡이',
           victory: !!state.victory,
           wave: state.wave,
+          milestoneEvery: milestoneEvery,
           score: wScore,
           rawScore: rawScore,
           kills: state.kills || 0,
@@ -2711,7 +2735,9 @@
           if (state.wave !== lastEmittedWave) {
             lastEmittedWave = state.wave;
             var hasBossQ = Array.isArray(state.spawnQueue) && state.spawnQueue.some(function (q) { return q && (q.type === 'boss' || q.type === 'midboss'); });
-            var isBossW = hasBossQ || (RULES.bossReward && Array.isArray(RULES.bossReward.waves) && RULES.bossReward.waves.indexOf(state.wave) >= 0);
+            var isBossW = hasBossQ || (RULES.infinite === true
+              ? (state.wave >= 5 && state.wave % 5 === 0)
+              : (RULES.bossReward && Array.isArray(RULES.bossReward.waves) && RULES.bossReward.waves.indexOf(state.wave) >= 0));
             emitBus('waveStart', { wave: state.wave, isBoss: !!isBossW });
           }
           if (Array.isArray(state.enemies)) {
@@ -2726,8 +2752,11 @@
           collectShotEffects(prevCd);
           var curBossCount = (state.bossRewardedWaves && state.bossRewardedWaves.length) || 0;
           if (curBossCount > prevBossCount) {
+            var tickBossMult = (RULES.infinite === true && RULES.tuning && typeof RULES.tuning.bossBonusCoinsMult === 'number')
+              ? RULES.tuning.bossBonusCoinsMult : 1;
+            var tickBossCoins = Math.max(0, Math.round(RULES.bossReward.bonusCoins * tickBossMult));
             setStatus(
-              '보스 처치 보상! +' + RULES.bossReward.bonusCoins +
+              '보스 처치 보상! +' + tickBossCoins +
               ' 게임 코인 · 무료 뽑기 +' + RULES.bossReward.freeDraws + ' (희귀 이상)',
               'ok'
             );
@@ -3479,6 +3508,15 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-21-f', date: '2026-12-21', title: '100웨이브·무한 모드 코인 절반', items: [
+          '100웨이브·무한 모드: 적 처치 코인과 보스·중간 보스 보상 코인이 절반으로 줄었어요. (무료 뽑기는 그대로)',
+          '코인이 남아돌지 않아서 올인·강화 선택이 더 중요해져요.'
+        ] },
+        { id: '2026-12-21-e', date: '2026-12-21', title: '무한 모드 501웨이브 이후 끝없는 도전', items: [
+          '무한 모드: 500웨이브에서 승리로 끝나지 않고 패배할 때까지 계속 도전할 수 있어요.',
+          '501웨이브 이후에는 적 체력이 더 빠르게 오르고 처치 코인 배율이 더 낮아져요("확률" 창에서 숫자를 볼 수 있어요).',
+          '결과 창과 공유 문구의 마일스톤이 100웨이브 단위로 500W 이후에도 계속 이어져요.'
+        ] },
         { id: '2026-12-21-c', date: '2026-12-21', title: '100웨이브·무한 모드 비용 상승', items: [
           '100웨이브·무한 모드: 웨이브가 오를수록 뽑기·강화·교환 비용이 올라요'
         ] },
@@ -3609,10 +3647,11 @@
       function getTutSlides() {
         var totalWaves = (RULES && RULES.totalWaves) ? RULES.totalWaves : 30;
         var hasTranscend = !!(RULES && Array.isArray(RULES.mergeOrder) && RULES.mergeOrder.indexOf('transcend') >= 0);
+        var isInfTut = !!(RULES && RULES.infinite === true);
         return [
           { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요' },
           { icon: 'assets/icon-merge.svg', text: hasTranscend ? '같은 유닛 3개를 합성하면 한 단계 위로! (신화 3개→초월)' : '같은 유닛 3개를 합성하면 한 단계 위로!' },
-          { icon: 'assets/icon-allin.svg', text: totalWaves + '웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요' }
+          { icon: 'assets/icon-allin.svg', text: isInfTut ? '패배할 때까지 끝없이 도전! 교환·강화·올인으로 버티세요' : (totalWaves + '웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요') }
         ];
       }
       function renderTutSlide() {

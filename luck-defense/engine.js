@@ -210,8 +210,96 @@
     return { damage: damage, range: range, attackInterval: attackInterval };
   }
 
+  function getTuning(rules, key, fallback) {
+    if (rules && rules.tuning && typeof rules.tuning === 'object' && Object.prototype.hasOwnProperty.call(rules.tuning, key)) {
+      var val = rules.tuning[key];
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+    }
+    return fallback;
+  }
+
+  function buildGroupsForWave(waveNum) {
+    if (waveNum % 10 === 0) {
+      return [
+        { type: 'tank', count: 8 },
+        { type: 'boss', count: 1 }
+      ];
+    }
+    if (waveNum % 10 === 5) {
+      return [
+        { type: 'normal', count: 15 },
+        { type: 'fast', count: 10 },
+        { type: 'tank', count: 5 },
+        { type: 'midboss', count: 1 }
+      ];
+    }
+    return [
+      { type: 'normal', count: 12 },
+      { type: 'fast', count: 14 },
+      { type: 'tank', count: 8 }
+    ];
+  }
+
+  function waveDef(rules, waveNum) {
+    if (!rules || !Array.isArray(rules.waves) || !Number.isInteger(waveNum) || waveNum < 1) {
+      return null;
+    }
+    if (waveNum <= rules.waves.length) {
+      return rules.waves[waveNum - 1] || null;
+    }
+    if (rules.infinite === true && rules.waves.length > 0) {
+      var baseWave = rules.waves[rules.waves.length - 1];
+      var delta = waveNum - rules.waves.length;
+      var hpRate = getTuning(rules, 'hpRatePost500', 1.014);
+      var speedCap = getTuning(rules, 'speedCap', 1.60);
+      var coinMultPost500 = getTuning(rules, 'coinMultPost500', 0.5);
+      var rawHpMult = baseWave.hpMult * Math.pow(hpRate, delta);
+      var clampedHp = Number.isFinite(rawHpMult) ? Math.min(1e100, rawHpMult) : 1e100;
+      var hpMult = clampedHp < 1e15 ? Number(clampedHp.toFixed(3)) : clampedHp;
+      if (!Number.isFinite(hpMult)) hpMult = 1e100;
+      var speedMult = speedCap;
+      var baseReward = typeof baseWave.rewardMult === 'number' && Number.isFinite(baseWave.rewardMult) ? baseWave.rewardMult : 5.3;
+      var rewardMult = Number((baseReward * coinMultPost500).toFixed(4));
+      return {
+        wave: waveNum,
+        hpMult: hpMult,
+        speedMult: speedMult,
+        rewardMult: rewardMult,
+        groups: buildGroupsForWave(waveNum)
+      };
+    }
+    return null;
+  }
+
+  function isAbilityWave(rules, wave) {
+    if (!rules || !Number.isInteger(wave) || wave < 1) return false;
+    if (wave <= rules.totalWaves) {
+      return Array.isArray(rules.abilityWaves) && rules.abilityWaves.indexOf(wave) >= 0;
+    }
+    if (rules.infinite === true) {
+      return wave % 5 === 0;
+    }
+    return false;
+  }
+
+  function isBossWave(rules, wave) {
+    if (!rules || !Number.isInteger(wave) || wave < 1) return false;
+    if (rules.infinite === true) {
+      return wave >= 10 && wave % 10 === 0;
+    }
+    return !!(rules.bossReward && Array.isArray(rules.bossReward.waves) && rules.bossReward.waves.indexOf(wave) >= 0);
+  }
+
+  function isMidBossWave(rules, wave) {
+    if (!rules || !Number.isInteger(wave) || wave < 1) return false;
+    if (rules.infinite === true) {
+      return wave >= 5 && wave % 10 === 5;
+    }
+    return !!(rules.midBossReward && Array.isArray(rules.midBossReward.waves) && rules.midBossReward.waves.indexOf(wave) >= 0);
+  }
+
   function buildWaveQueue(waveNum, rules) {
-    var def = rules.waves[waveNum - 1];
+    var def = waveDef(rules, waveNum);
     if (!def) return [];
     var queue = [];
     for (var g = 0; g < def.groups.length; g++) {
@@ -280,6 +368,10 @@
       if (typeof cs.maxMult !== 'number' || !Number.isFinite(cs.maxMult) || cs.maxMult < 1) return false;
       if (!Array.isArray(cs.targets)) return false;
     }
+    if (rules.infinite !== undefined && typeof rules.infinite !== 'boolean') return false;
+    if (rules.tuning !== undefined) {
+      if (!rules.tuning || typeof rules.tuning !== 'object' || Array.isArray(rules.tuning)) return false;
+    }
     return true;
   }
 
@@ -293,10 +385,15 @@
     else return 0;
     if (!Number.isFinite(baseCost)) return 0;
     var cs = rules.costScaling;
-    if (cs && Array.isArray(cs.targets) && cs.targets.indexOf(kind) !== -1 && cs.everyWaves > 0) {
-      var wave = state && Number.isFinite(state.wave) ? state.wave : 1;
-      var mult = Math.min(cs.maxMult, 1 + cs.pctPerStep * Math.floor(wave / cs.everyWaves));
-      return Math.round(baseCost * mult);
+    if (cs && Array.isArray(cs.targets) && cs.targets.indexOf(kind) !== -1) {
+      var everyWaves = rules.infinite === true ? getTuning(rules, 'costEveryWaves', cs.everyWaves) : cs.everyWaves;
+      var pctPerStep = rules.infinite === true ? getTuning(rules, 'costPctPerStep', cs.pctPerStep) : cs.pctPerStep;
+      var maxMult = rules.infinite === true ? getTuning(rules, 'costMaxMult', cs.maxMult) : cs.maxMult;
+      if (everyWaves > 0) {
+        var wave = state && Number.isFinite(state.wave) ? state.wave : 1;
+        var mult = Math.min(maxMult, 1 + pctPerStep * Math.floor(wave / everyWaves));
+        return Math.round(baseCost * mult);
+      }
     }
     return baseCost;
   }
@@ -863,12 +960,12 @@
     // 1. 웨이브 대기 또는 스폰
     if (state.waveWaitTicks > 0) {
       state.waveWaitTicks -= 1;
-      if (state.waveWaitTicks === 0 && state.wave < rules.totalWaves) {
+      if (state.waveWaitTicks === 0 && (rules.infinite === true || state.wave < rules.totalWaves)) {
         state.wave += 1;
         state.waveSells = 0;
         state.spawnQueue = buildWaveQueue(state.wave, rules);
         state.spawnCooldown = 0;
-        if (rules.abilityWaves.indexOf(state.wave) >= 0) {
+        if (isAbilityWave(rules, state.wave)) {
           state.pendingAbility = {
             wave: state.wave,
             choices: rollAbilityChoices(state, rules)
@@ -971,23 +1068,24 @@
         state.coins += Math.max(0, Math.floor((e.coins || 0) * mods.coinGainMult));
         state.kills += 1;
         state.killScore += e.score;
-        if (e.type === 'midboss' && rules.midBossReward && Array.isArray(rules.midBossReward.waves) &&
-            rules.midBossReward.waves.indexOf(state.wave) >= 0) {
+        if (e.type === 'midboss' && rules.midBossReward && isMidBossWave(rules, state.wave)) {
           // 중간 보스: 한 웨이브에 한 마리라 처치당 한 번만 코인 보상(무료 뽑기는 대형 보스만)
-          state.coins += rules.midBossReward.bonusCoins;
+          var mbMult = rules.infinite === true ? getTuning(rules, 'midBossBonusMult', 1) : 1;
+          state.coins += Math.max(0, Math.round(rules.midBossReward.bonusCoins * mbMult));
         }
         if (e.type === 'boss') {
           if (
-            rules.bossReward.waves.indexOf(state.wave) >= 0 &&
+            isBossWave(rules, state.wave) &&
             (!Array.isArray(state.bossRewardedWaves) || state.bossRewardedWaves.indexOf(state.wave) < 0)
           ) {
             if (!Array.isArray(state.bossRewardedWaves)) state.bossRewardedWaves = [];
             state.bossRewardedWaves.push(state.wave);
-            state.coins += rules.bossReward.bonusCoins;
+            var bMult = rules.infinite === true ? getTuning(rules, 'bossBonusCoinsMult', 1) : 1;
+            state.coins += Math.max(0, Math.round(rules.bossReward.bonusCoins * bMult));
             state.freeDraws = (state.freeDraws || 0) + rules.bossReward.freeDraws;
             state.bossRewardsGiven = (state.bossRewardsGiven || 0) + rules.bossReward.freeDraws;
           }
-          if (state.wave >= rules.totalWaves) {
+          if (rules.infinite !== true && state.wave >= rules.totalWaves) {
             state.finalBossKilled = true;
           }
         }
@@ -998,7 +1096,7 @@
     state.enemies = aliveAfter;
 
     if (state.spawnQueue.length === 0 && state.enemies.length === 0) {
-      if (state.wave >= rules.totalWaves) {
+      if (rules.infinite !== true && state.wave >= rules.totalWaves) {
         if (state.finalBossKilled) {
           state.ended = true;
           state.victory = true;
@@ -1024,10 +1122,12 @@
   function score(stateInput, rules) {
     var state = unwrapState(stateInput);
     if (!state || typeof state !== 'object') return 0;
-    var base = (state.killScore || 0) + (state.wave || 1) * 100;
-    var bonus = state.victory ? 5000 + (state.hp || 0) * 50 : 0;
+    var isInf = !!(rules && rules.infinite === true);
+    var waveWeight = isInf ? getTuning(rules, 'scoreWaveWeight', 100) : 100;
+    var base = (state.killScore || 0) + (state.wave || 1) * waveWeight;
+    var bonus = isInf ? 0 : (state.victory ? 5000 + (state.hp || 0) * 50 : 0);
     var timeBonus = 0;
-    if (rules && rules.totalWaves === 100 && state.victory) {
+    if (rules && !isInf && rules.totalWaves === 100 && state.victory) {
       var tick = typeof state.tick === 'number' && Number.isFinite(state.tick) ? state.tick : 0;
       timeBonus = Math.min(20000, Math.max(0, Math.floor((80000 - tick) * 0.5)));
     }
@@ -1049,25 +1149,33 @@
 
   function isValidRestoredState(obj, rules) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    var isInf = rules.infinite === true;
     if (!Number.isInteger(obj.seed) || obj.seed < 1 || obj.seed > 99999999) return false;
     if (obj.rulesVersion !== rules.rulesVersion) return false;
     if (typeof obj.ecoRngState !== 'number' || !Number.isFinite(obj.ecoRngState)) return false;
     if (typeof obj.combatRngState !== 'number' || !Number.isFinite(obj.combatRngState)) return false;
     if (!Number.isInteger(obj.tick) || obj.tick < 0) return false;
-    if (!Number.isInteger(obj.wave) || obj.wave < 1 || obj.wave > rules.totalWaves) return false;
+    if (isInf) {
+      if (!Number.isSafeInteger(obj.wave) || obj.wave < 1) return false;
+    } else {
+      if (!Number.isInteger(obj.wave) || obj.wave < 1 || obj.wave > rules.totalWaves) return false;
+    }
     if (!Number.isInteger(obj.hp) || obj.hp < 0 || obj.hp > rules.maxHp) return false;
     if (!Number.isInteger(obj.coins) || obj.coins < 0) return false;
     if (typeof obj.luck !== 'number' || !Number.isFinite(obj.luck) || obj.luck < rules.luck.min || obj.luck > rules.luck.max) return false;
     if (!Number.isInteger(obj.pityCount) || obj.pityCount < 0 || obj.pityCount > rules.pityLimit - 1) return false;
     if (!Number.isInteger(obj.mythicPityCount) || obj.mythicPityCount < 0 || obj.mythicPityCount > rules.mythicPityLimit - 1) return false;
-    var maxFreeDraws = rules.bossReward.waves.length * rules.bossReward.freeDraws;
+    var maxFreeDraws = isInf
+      ? (Math.floor(obj.wave / 10) * rules.bossReward.freeDraws)
+      : (rules.bossReward.waves.length * rules.bossReward.freeDraws);
     if (!Number.isInteger(obj.freeDraws) || obj.freeDraws < 0 || obj.freeDraws > maxFreeDraws) return false;
     if (!Number.isInteger(obj.waveSells) || obj.waveSells < 0 || obj.waveSells > rules.sell.perWaveLimit) return false;
     if (!Array.isArray(obj.bossRewardedWaves)) return false;
     var seenBossWaves = Object.create(null);
     for (var bw = 0; bw < obj.bossRewardedWaves.length; bw++) {
       var bWave = obj.bossRewardedWaves[bw];
-      if (!Number.isInteger(bWave) || rules.bossReward.waves.indexOf(bWave) < 0 || bWave > obj.wave || seenBossWaves[bWave]) {
+      var validBossWave = isInf ? isBossWave(rules, bWave) : (rules.bossReward.waves.indexOf(bWave) >= 0);
+      if (!Number.isInteger(bWave) || !validBossWave || bWave > obj.wave || seenBossWaves[bWave]) {
         return false;
       }
       seenBossWaves[bWave] = true;
@@ -1088,15 +1196,24 @@
         seenType[tid] = true;
       }
     }
+    var passedAbilityWaves = 0;
+    for (var aw = 0; aw < rules.abilityWaves.length; aw++) {
+      if (rules.abilityWaves[aw] <= obj.wave) passedAbilityWaves += 1;
+    }
+    if (isInf && obj.wave > rules.totalWaves) {
+      passedAbilityWaves += Math.floor((obj.wave - rules.totalWaves) / 5);
+    }
     var abilityMap = buildAbilityMap(rules);
-    if (!Array.isArray(obj.abilities) || obj.abilities.length > rules.abilityWaves.length) return false;
+    var maxAbilities = isInf ? passedAbilityWaves : rules.abilityWaves.length;
+    if (!Array.isArray(obj.abilities) || obj.abilities.length > maxAbilities) return false;
     for (var ab = 0; ab < obj.abilities.length; ab++) {
       if (typeof obj.abilities[ab] !== 'string' || !abilityMap[obj.abilities[ab]]) return false;
     }
     if (obj.pendingAbility !== null) {
       var pa = obj.pendingAbility;
       if (!pa || typeof pa !== 'object' || Array.isArray(pa)) return false;
-      if (!Number.isInteger(pa.wave) || rules.abilityWaves.indexOf(pa.wave) < 0 || pa.wave > obj.wave) return false;
+      var validAbilityWave = isInf ? isAbilityWave(rules, pa.wave) : (rules.abilityWaves.indexOf(pa.wave) >= 0);
+      if (!Number.isInteger(pa.wave) || !validAbilityWave || pa.wave > obj.wave) return false;
       if (!Array.isArray(pa.choices) || pa.choices.length !== 3) return false;
       var seenChoices = Object.create(null);
       for (var pc = 0; pc < pa.choices.length; pc++) {
@@ -1104,10 +1221,6 @@
         if (typeof cid !== 'string' || !abilityMap[cid] || seenChoices[cid]) return false;
         seenChoices[cid] = true;
       }
-    }
-    var passedAbilityWaves = 0;
-    for (var aw = 0; aw < rules.abilityWaves.length; aw++) {
-      if (rules.abilityWaves[aw] <= obj.wave) passedAbilityWaves += 1;
     }
     if (obj.abilities.length > passedAbilityWaves) return false;
     if (obj.abilities.length < passedAbilityWaves) {
@@ -1117,9 +1230,13 @@
     if (!Array.isArray(obj.units) || !Array.isArray(obj.enemies) || !Array.isArray(obj.spawnQueue)) return false;
     if (obj.units.length > rules.maxSlots) return false;
 
-    // 최종 보스를 먼저 잡고 남은 적이 아직 있는 중간 상태도 정상이다(승리는 남은 적까지 전부 정리돼야 확정)
-    if (obj.finalBossKilled && (obj.wave !== rules.totalWaves || obj.hp <= 0)) {
-      return false;
+    if (isInf) {
+      if (obj.victory !== false) return false;
+    } else {
+      // 최종 보스를 먼저 잡고 남은 적이 아직 있는 중간 상태도 정상이다(승리는 남은 적까지 전부 정리돼야 확정)
+      if (obj.finalBossKilled && (obj.wave !== rules.totalWaves || obj.hp <= 0)) {
+        return false;
+      }
     }
 
     var unitMap = buildUnitMap(rules);
@@ -1160,6 +1277,9 @@
         return envelope(true, fb1.payload, null, { restored: false, fallback: true, reason: 'INVALID_SCHEMA' });
       }
       var cloned = JSON.parse(JSON.stringify(parsed));
+      if (rules.infinite === true && cloned.finalBossKilled === true) {
+        cloned.finalBossKilled = false;
+      }
       return envelope(true, cloned, null, { restored: true, fallback: false });
     } catch (_) {
       var fb2 = createGame({ rules: rules });
@@ -1174,6 +1294,7 @@
     isOver: isOver,
     score: score,
     costOf: costOf,
+    waveDef: waveDef,
     serialize: serialize,
     restore: restore
   };

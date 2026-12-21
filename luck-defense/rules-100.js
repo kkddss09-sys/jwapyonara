@@ -63,7 +63,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       90,
       100
     ],
-    "bonusCoins": 120,
+    "bonusCoins": 60,
     "freeDraws": 1
   },
   "abilityWaves": [
@@ -419,7 +419,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 1,
       "hpMult": 1.3,
       "speedMult": 1,
-      "rewardMult": 1,
+      "rewardMult": 0.5,
       "groups": [
         {
           "type": "normal",
@@ -431,7 +431,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 2,
       "hpMult": 1.56,
       "speedMult": 1,
-      "rewardMult": 1,
+      "rewardMult": 0.5,
       "groups": [
         {
           "type": "normal",
@@ -443,7 +443,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 3,
       "hpMult": 1.82,
       "speedMult": 1,
-      "rewardMult": 1.05,
+      "rewardMult": 0.53,
       "groups": [
         {
           "type": "normal",
@@ -459,7 +459,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 4,
       "hpMult": 2.21,
       "speedMult": 1,
-      "rewardMult": 1.05,
+      "rewardMult": 0.53,
       "groups": [
         {
           "type": "normal",
@@ -475,7 +475,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 5,
       "hpMult": 2.6,
       "speedMult": 1.02,
-      "rewardMult": 1.1,
+      "rewardMult": 0.55,
       "groups": [
         {
           "type": "fast",
@@ -495,7 +495,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 6,
       "hpMult": 3.12,
       "speedMult": 1.02,
-      "rewardMult": 1.1,
+      "rewardMult": 0.55,
       "groups": [
         {
           "type": "normal",
@@ -511,7 +511,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 7,
       "hpMult": 3.64,
       "speedMult": 1.04,
-      "rewardMult": 1.15,
+      "rewardMult": 0.57,
       "groups": [
         {
           "type": "fast",
@@ -527,7 +527,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 8,
       "hpMult": 4.29,
       "speedMult": 1.04,
-      "rewardMult": 1.15,
+      "rewardMult": 0.57,
       "groups": [
         {
           "type": "normal",
@@ -543,7 +543,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 9,
       "hpMult": 5.07,
       "speedMult": 1.05,
-      "rewardMult": 1.2,
+      "rewardMult": 0.6,
       "groups": [
         {
           "type": "tank",
@@ -559,7 +559,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 10,
       "hpMult": 5.85,
       "speedMult": 1.05,
-      "rewardMult": 1.3,
+      "rewardMult": 0.65,
       "groups": [
         {
           "type": "normal",
@@ -575,7 +575,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 11,
       "hpMult": 5.486,
       "speedMult": 1.06,
-      "rewardMult": 1.3,
+      "rewardMult": 0.65,
       "groups": [
         {
           "type": "normal",
@@ -591,7 +591,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 12,
       "hpMult": 6.279,
       "speedMult": 1.06,
-      "rewardMult": 1.35,
+      "rewardMult": 0.68,
       "groups": [
         {
           "type": "fast",
@@ -607,7 +607,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 13,
       "hpMult": 7.111,
       "speedMult": 1.08,
-      "rewardMult": 1.35,
+      "rewardMult": 0.68,
       "groups": [
         {
           "type": "tank",
@@ -623,7 +623,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 14,
       "hpMult": 8.073,
       "speedMult": 1.08,
-      "rewardMult": 1.4,
+      "rewardMult": 0.7,
       "groups": [
         {
           "type": "fast",
@@ -639,7 +639,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 15,
       "hpMult": 9.087,
       "speedMult": 1.1,
-      "rewardMult": 1.45,
+      "rewardMult": 0.72,
       "groups": [
         {
           "type": "tank",
@@ -659,7 +659,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 16,
       "hpMult": 10.309,
       "speedMult": 1.1,
-      "rewardMult": 1.45,
+      "rewardMult": 0.72,
       "groups": [
         {
           "type": "normal",
@@ -675,7 +675,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 17,
       "hpMult": 11.713,
       "speedMult": 1.12,
-      "rewardMult": 1.5,
+      "rewardMult": 0.75,
       "groups": [
         {
           "type": "fast",
@@ -691,7 +691,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 18,
       "hpMult": 13.299,
       "speedMult": 1.12,
-      "rewardMult": 1.5,
+      "rewardMult": 0.75,
       "groups": [
         {
           "type": "tank",
@@ -707,7 +707,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 19,
       "hpMult": 15.054,
       "speedMult": 1.14,
-      "rewardMult": 1.55,
+      "rewardMult": 0.78,
       "groups": [
         {
           "type": "normal",
@@ -723,7 +723,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 20,
       "hpMult": 17.069,
       "speedMult": 1.14,
-      "rewardMult": 1.7,
+      "rewardMult": 0.85,
       "groups": [
         {
           "type": "tank",
@@ -739,7 +739,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 21,
       "hpMult": 18.2,
       "speedMult": 1.15,
-      "rewardMult": 1.7,
+      "rewardMult": 0.85,
       "groups": [
         {
           "type": "fast",
@@ -755,7 +755,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 22,
       "hpMult": 20.41,
       "speedMult": 1.16,
-      "rewardMult": 1.75,
+      "rewardMult": 0.88,
       "groups": [
         {
           "type": "tank",
@@ -771,7 +771,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 23,
       "hpMult": 22.932,
       "speedMult": 1.16,
-      "rewardMult": 1.8,
+      "rewardMult": 0.9,
       "groups": [
         {
           "type": "fast",
@@ -787,7 +787,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 24,
       "hpMult": 25.766,
       "speedMult": 1.18,
-      "rewardMult": 1.85,
+      "rewardMult": 0.93,
       "groups": [
         {
           "type": "tank",
@@ -803,7 +803,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 25,
       "hpMult": 28.834,
       "speedMult": 1.18,
-      "rewardMult": 1.9,
+      "rewardMult": 0.95,
       "groups": [
         {
           "type": "normal",
@@ -823,7 +823,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 26,
       "hpMult": 31.941,
       "speedMult": 1.2,
-      "rewardMult": 1.95,
+      "rewardMult": 0.97,
       "groups": [
         {
           "type": "fast",
@@ -839,7 +839,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 27,
       "hpMult": 35.295,
       "speedMult": 1.2,
-      "rewardMult": 2,
+      "rewardMult": 1,
       "groups": [
         {
           "type": "tank",
@@ -855,7 +855,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 28,
       "hpMult": 38.87,
       "speedMult": 1.22,
-      "rewardMult": 2.1,
+      "rewardMult": 1.05,
       "groups": [
         {
           "type": "tank",
@@ -871,7 +871,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 29,
       "hpMult": 42.835,
       "speedMult": 1.22,
-      "rewardMult": 2.2,
+      "rewardMult": 1.1,
       "groups": [
         {
           "type": "normal",
@@ -887,7 +887,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 30,
       "hpMult": 54.925,
       "speedMult": 1.25,
-      "rewardMult": 2.5,
+      "rewardMult": 1.25,
       "groups": [
         {
           "type": "tank",
@@ -904,7 +904,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 31,
       "hpMult": 57.946,
       "speedMult": 1.25,
-      "rewardMult": 2.54,
+      "rewardMult": 1.27,
       "groups": [
         {
           "type": "normal",
@@ -924,7 +924,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 32,
       "hpMult": 61.133,
       "speedMult": 1.26,
-      "rewardMult": 2.58,
+      "rewardMult": 1.29,
       "groups": [
         {
           "type": "normal",
@@ -944,7 +944,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 33,
       "hpMult": 64.495,
       "speedMult": 1.26,
-      "rewardMult": 2.62,
+      "rewardMult": 1.31,
       "groups": [
         {
           "type": "normal",
@@ -964,7 +964,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 34,
       "hpMult": 68.042,
       "speedMult": 1.27,
-      "rewardMult": 2.66,
+      "rewardMult": 1.33,
       "groups": [
         {
           "type": "normal",
@@ -984,7 +984,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 35,
       "hpMult": 71.784,
       "speedMult": 1.27,
-      "rewardMult": 2.7,
+      "rewardMult": 1.35,
       "groups": [
         {
           "type": "normal",
@@ -1008,7 +1008,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 36,
       "hpMult": 75.732,
       "speedMult": 1.28,
-      "rewardMult": 2.74,
+      "rewardMult": 1.37,
       "groups": [
         {
           "type": "normal",
@@ -1028,7 +1028,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 37,
       "hpMult": 79.897,
       "speedMult": 1.28,
-      "rewardMult": 2.78,
+      "rewardMult": 1.39,
       "groups": [
         {
           "type": "normal",
@@ -1048,7 +1048,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 38,
       "hpMult": 84.291,
       "speedMult": 1.29,
-      "rewardMult": 2.82,
+      "rewardMult": 1.41,
       "groups": [
         {
           "type": "normal",
@@ -1068,7 +1068,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 39,
       "hpMult": 88.927,
       "speedMult": 1.29,
-      "rewardMult": 2.86,
+      "rewardMult": 1.43,
       "groups": [
         {
           "type": "normal",
@@ -1088,7 +1088,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 40,
       "hpMult": 93.818,
       "speedMult": 1.3,
-      "rewardMult": 2.9,
+      "rewardMult": 1.45,
       "groups": [
         {
           "type": "tank",
@@ -1104,7 +1104,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 41,
       "hpMult": 98.978,
       "speedMult": 1.3,
-      "rewardMult": 2.94,
+      "rewardMult": 1.47,
       "groups": [
         {
           "type": "normal",
@@ -1124,7 +1124,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 42,
       "hpMult": 104.422,
       "speedMult": 1.31,
-      "rewardMult": 2.98,
+      "rewardMult": 1.49,
       "groups": [
         {
           "type": "normal",
@@ -1144,7 +1144,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 43,
       "hpMult": 110.165,
       "speedMult": 1.31,
-      "rewardMult": 3.02,
+      "rewardMult": 1.51,
       "groups": [
         {
           "type": "normal",
@@ -1164,7 +1164,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 44,
       "hpMult": 116.224,
       "speedMult": 1.32,
-      "rewardMult": 3.06,
+      "rewardMult": 1.53,
       "groups": [
         {
           "type": "normal",
@@ -1184,7 +1184,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 45,
       "hpMult": 122.616,
       "speedMult": 1.32,
-      "rewardMult": 3.1,
+      "rewardMult": 1.55,
       "groups": [
         {
           "type": "normal",
@@ -1208,7 +1208,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 46,
       "hpMult": 129.36,
       "speedMult": 1.33,
-      "rewardMult": 3.14,
+      "rewardMult": 1.57,
       "groups": [
         {
           "type": "normal",
@@ -1228,7 +1228,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 47,
       "hpMult": 136.475,
       "speedMult": 1.33,
-      "rewardMult": 3.18,
+      "rewardMult": 1.59,
       "groups": [
         {
           "type": "normal",
@@ -1248,7 +1248,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 48,
       "hpMult": 143.981,
       "speedMult": 1.34,
-      "rewardMult": 3.22,
+      "rewardMult": 1.61,
       "groups": [
         {
           "type": "normal",
@@ -1268,7 +1268,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 49,
       "hpMult": 151.9,
       "speedMult": 1.34,
-      "rewardMult": 3.26,
+      "rewardMult": 1.63,
       "groups": [
         {
           "type": "normal",
@@ -1288,7 +1288,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 50,
       "hpMult": 160.255,
       "speedMult": 1.35,
-      "rewardMult": 3.3,
+      "rewardMult": 1.65,
       "groups": [
         {
           "type": "tank",
@@ -1304,7 +1304,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 51,
       "hpMult": 169.069,
       "speedMult": 1.35,
-      "rewardMult": 3.34,
+      "rewardMult": 1.67,
       "groups": [
         {
           "type": "normal",
@@ -1324,7 +1324,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 52,
       "hpMult": 178.368,
       "speedMult": 1.36,
-      "rewardMult": 3.38,
+      "rewardMult": 1.69,
       "groups": [
         {
           "type": "normal",
@@ -1344,7 +1344,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 53,
       "hpMult": 188.178,
       "speedMult": 1.36,
-      "rewardMult": 3.42,
+      "rewardMult": 1.71,
       "groups": [
         {
           "type": "normal",
@@ -1364,7 +1364,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 54,
       "hpMult": 198.528,
       "speedMult": 1.37,
-      "rewardMult": 3.46,
+      "rewardMult": 1.73,
       "groups": [
         {
           "type": "normal",
@@ -1384,7 +1384,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 55,
       "hpMult": 209.447,
       "speedMult": 1.37,
-      "rewardMult": 3.5,
+      "rewardMult": 1.75,
       "groups": [
         {
           "type": "normal",
@@ -1408,7 +1408,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 56,
       "hpMult": 220.967,
       "speedMult": 1.38,
-      "rewardMult": 3.54,
+      "rewardMult": 1.77,
       "groups": [
         {
           "type": "normal",
@@ -1428,7 +1428,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 57,
       "hpMult": 233.12,
       "speedMult": 1.38,
-      "rewardMult": 3.58,
+      "rewardMult": 1.79,
       "groups": [
         {
           "type": "normal",
@@ -1448,7 +1448,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 58,
       "hpMult": 245.942,
       "speedMult": 1.39,
-      "rewardMult": 3.62,
+      "rewardMult": 1.81,
       "groups": [
         {
           "type": "normal",
@@ -1468,7 +1468,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 59,
       "hpMult": 259.469,
       "speedMult": 1.39,
-      "rewardMult": 3.66,
+      "rewardMult": 1.83,
       "groups": [
         {
           "type": "normal",
@@ -1488,7 +1488,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 60,
       "hpMult": 273.74,
       "speedMult": 1.4,
-      "rewardMult": 3.7,
+      "rewardMult": 1.85,
       "groups": [
         {
           "type": "tank",
@@ -1504,7 +1504,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 61,
       "hpMult": 288.796,
       "speedMult": 1.4,
-      "rewardMult": 3.74,
+      "rewardMult": 1.87,
       "groups": [
         {
           "type": "normal",
@@ -1524,7 +1524,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 62,
       "hpMult": 304.68,
       "speedMult": 1.41,
-      "rewardMult": 3.78,
+      "rewardMult": 1.89,
       "groups": [
         {
           "type": "normal",
@@ -1544,7 +1544,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 63,
       "hpMult": 321.437,
       "speedMult": 1.41,
-      "rewardMult": 3.82,
+      "rewardMult": 1.91,
       "groups": [
         {
           "type": "normal",
@@ -1564,7 +1564,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 64,
       "hpMult": 339.116,
       "speedMult": 1.42,
-      "rewardMult": 3.86,
+      "rewardMult": 1.93,
       "groups": [
         {
           "type": "normal",
@@ -1584,7 +1584,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 65,
       "hpMult": 357.767,
       "speedMult": 1.42,
-      "rewardMult": 3.9,
+      "rewardMult": 1.95,
       "groups": [
         {
           "type": "normal",
@@ -1608,7 +1608,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 66,
       "hpMult": 377.444,
       "speedMult": 1.43,
-      "rewardMult": 3.94,
+      "rewardMult": 1.97,
       "groups": [
         {
           "type": "normal",
@@ -1628,7 +1628,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 67,
       "hpMult": 398.203,
       "speedMult": 1.43,
-      "rewardMult": 3.98,
+      "rewardMult": 1.99,
       "groups": [
         {
           "type": "normal",
@@ -1648,7 +1648,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 68,
       "hpMult": 420.104,
       "speedMult": 1.44,
-      "rewardMult": 4.02,
+      "rewardMult": 2.01,
       "groups": [
         {
           "type": "normal",
@@ -1668,7 +1668,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 69,
       "hpMult": 443.21,
       "speedMult": 1.44,
-      "rewardMult": 4.06,
+      "rewardMult": 2.03,
       "groups": [
         {
           "type": "normal",
@@ -1688,7 +1688,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 70,
       "hpMult": 467.587,
       "speedMult": 1.45,
-      "rewardMult": 4.1,
+      "rewardMult": 2.05,
       "groups": [
         {
           "type": "tank",
@@ -1704,7 +1704,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 71,
       "hpMult": 474.601,
       "speedMult": 1.45,
-      "rewardMult": 4.14,
+      "rewardMult": 2.07,
       "groups": [
         {
           "type": "normal",
@@ -1724,7 +1724,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 72,
       "hpMult": 481.72,
       "speedMult": 1.46,
-      "rewardMult": 4.18,
+      "rewardMult": 2.09,
       "groups": [
         {
           "type": "normal",
@@ -1744,7 +1744,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 73,
       "hpMult": 488.946,
       "speedMult": 1.46,
-      "rewardMult": 4.22,
+      "rewardMult": 2.11,
       "groups": [
         {
           "type": "normal",
@@ -1764,7 +1764,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 74,
       "hpMult": 496.28,
       "speedMult": 1.47,
-      "rewardMult": 4.26,
+      "rewardMult": 2.13,
       "groups": [
         {
           "type": "normal",
@@ -1784,7 +1784,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 75,
       "hpMult": 503.724,
       "speedMult": 1.47,
-      "rewardMult": 4.3,
+      "rewardMult": 2.15,
       "groups": [
         {
           "type": "normal",
@@ -1808,7 +1808,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 76,
       "hpMult": 511.28,
       "speedMult": 1.48,
-      "rewardMult": 4.34,
+      "rewardMult": 2.17,
       "groups": [
         {
           "type": "normal",
@@ -1828,7 +1828,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 77,
       "hpMult": 518.949,
       "speedMult": 1.48,
-      "rewardMult": 4.38,
+      "rewardMult": 2.19,
       "groups": [
         {
           "type": "normal",
@@ -1848,7 +1848,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 78,
       "hpMult": 526.733,
       "speedMult": 1.49,
-      "rewardMult": 4.42,
+      "rewardMult": 2.21,
       "groups": [
         {
           "type": "normal",
@@ -1868,7 +1868,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 79,
       "hpMult": 534.634,
       "speedMult": 1.49,
-      "rewardMult": 4.46,
+      "rewardMult": 2.23,
       "groups": [
         {
           "type": "normal",
@@ -1888,7 +1888,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 80,
       "hpMult": 542.654,
       "speedMult": 1.5,
-      "rewardMult": 4.5,
+      "rewardMult": 2.25,
       "groups": [
         {
           "type": "tank",
@@ -1904,7 +1904,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 81,
       "hpMult": 550.794,
       "speedMult": 1.5,
-      "rewardMult": 4.54,
+      "rewardMult": 2.27,
       "groups": [
         {
           "type": "normal",
@@ -1924,7 +1924,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 82,
       "hpMult": 559.056,
       "speedMult": 1.51,
-      "rewardMult": 4.58,
+      "rewardMult": 2.29,
       "groups": [
         {
           "type": "normal",
@@ -1944,7 +1944,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 83,
       "hpMult": 567.442,
       "speedMult": 1.51,
-      "rewardMult": 4.62,
+      "rewardMult": 2.31,
       "groups": [
         {
           "type": "normal",
@@ -1964,7 +1964,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 84,
       "hpMult": 575.954,
       "speedMult": 1.52,
-      "rewardMult": 4.66,
+      "rewardMult": 2.33,
       "groups": [
         {
           "type": "normal",
@@ -1984,7 +1984,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 85,
       "hpMult": 584.593,
       "speedMult": 1.52,
-      "rewardMult": 4.7,
+      "rewardMult": 2.35,
       "groups": [
         {
           "type": "normal",
@@ -2008,7 +2008,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 86,
       "hpMult": 593.362,
       "speedMult": 1.53,
-      "rewardMult": 4.74,
+      "rewardMult": 2.37,
       "groups": [
         {
           "type": "normal",
@@ -2028,7 +2028,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 87,
       "hpMult": 602.262,
       "speedMult": 1.53,
-      "rewardMult": 4.78,
+      "rewardMult": 2.39,
       "groups": [
         {
           "type": "normal",
@@ -2048,7 +2048,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 88,
       "hpMult": 611.296,
       "speedMult": 1.54,
-      "rewardMult": 4.82,
+      "rewardMult": 2.41,
       "groups": [
         {
           "type": "normal",
@@ -2068,7 +2068,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 89,
       "hpMult": 620.465,
       "speedMult": 1.54,
-      "rewardMult": 4.86,
+      "rewardMult": 2.43,
       "groups": [
         {
           "type": "normal",
@@ -2088,7 +2088,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 90,
       "hpMult": 629.772,
       "speedMult": 1.55,
-      "rewardMult": 4.9,
+      "rewardMult": 2.45,
       "groups": [
         {
           "type": "tank",
@@ -2104,7 +2104,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 91,
       "hpMult": 639.219,
       "speedMult": 1.55,
-      "rewardMult": 4.94,
+      "rewardMult": 2.47,
       "groups": [
         {
           "type": "normal",
@@ -2124,7 +2124,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 92,
       "hpMult": 648.807,
       "speedMult": 1.56,
-      "rewardMult": 4.98,
+      "rewardMult": 2.49,
       "groups": [
         {
           "type": "normal",
@@ -2144,7 +2144,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 93,
       "hpMult": 658.539,
       "speedMult": 1.56,
-      "rewardMult": 5.02,
+      "rewardMult": 2.51,
       "groups": [
         {
           "type": "normal",
@@ -2164,7 +2164,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 94,
       "hpMult": 668.417,
       "speedMult": 1.57,
-      "rewardMult": 5.06,
+      "rewardMult": 2.53,
       "groups": [
         {
           "type": "normal",
@@ -2184,7 +2184,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 95,
       "hpMult": 678.443,
       "speedMult": 1.57,
-      "rewardMult": 5.1,
+      "rewardMult": 2.55,
       "groups": [
         {
           "type": "normal",
@@ -2208,7 +2208,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 96,
       "hpMult": 688.62,
       "speedMult": 1.58,
-      "rewardMult": 5.14,
+      "rewardMult": 2.57,
       "groups": [
         {
           "type": "normal",
@@ -2228,7 +2228,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 97,
       "hpMult": 698.949,
       "speedMult": 1.58,
-      "rewardMult": 5.18,
+      "rewardMult": 2.59,
       "groups": [
         {
           "type": "normal",
@@ -2248,7 +2248,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 98,
       "hpMult": 709.433,
       "speedMult": 1.59,
-      "rewardMult": 5.22,
+      "rewardMult": 2.61,
       "groups": [
         {
           "type": "normal",
@@ -2268,7 +2268,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 99,
       "hpMult": 720.074,
       "speedMult": 1.59,
-      "rewardMult": 5.26,
+      "rewardMult": 2.63,
       "groups": [
         {
           "type": "normal",
@@ -2288,7 +2288,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       "wave": 100,
       "hpMult": 730.875,
       "speedMult": 1.6,
-      "rewardMult": 5.3,
+      "rewardMult": 2.65,
       "groups": [
         {
           "type": "tank",
@@ -2315,7 +2315,7 @@ window.LUCK_DEFENSE_RULES_100 = {
       85,
       95
     ],
-    "bonusCoins": 60
+    "bonusCoins": 30
   },
   "costScaling": {
     "everyWaves": 30,

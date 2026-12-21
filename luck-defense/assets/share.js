@@ -14,8 +14,13 @@
     var rankNum = Number(r.todayRank);
 
     var clearWaves = Number(r.totalWaves) || (r.mode === 'inf' ? 500 : (r.mode === 'w100' ? 100 : (wave > 30 ? wave : 30)));
+    var milestoneEvery = Math.max(50, Math.floor(Number(r.milestoneEvery) || 100));
+    var reachedMilestone = Math.floor(wave / milestoneEvery) * milestoneEvery;
+    var milestonePart = (r.mode === 'inf' && reachedMilestone >= milestoneEvery)
+      ? (' · 🏅 ' + reachedMilestone + 'W 돌파')
+      : '';
     var wavePart = (r.mode === 'inf')
-      ? (wave + '웨이브 도전')
+      ? (wave + '웨이브 도전' + milestonePart)
       : (victory ? (clearWaves + '웨이브 클리어') : (wave + '웨이브 도전'));
     var rankPart = (Number.isInteger(rankNum) && rankNum > 0)
       ? (' (오늘 ' + rankNum + '위)')
