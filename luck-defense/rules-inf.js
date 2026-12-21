@@ -211,38 +211,38 @@ window.LUCK_DEFENSE_RULES_INF = {
   "abilities": [
     {
       "id": "atk_up_10",
-      "nameKo": "전체 공격력 +10%",
-      "desc": "모든 유닛 공격력 +10%",
+      "nameKo": "전체 공격력 +7.5%",
+      "desc": "모든 유닛 공격력 +7.5%",
       "effect": "damageMult",
-      "value": 0.1
+      "value": 0.075
     },
     {
       "id": "atk_up_15",
-      "nameKo": "전체 공격력 +15%",
-      "desc": "모든 유닛 공격력 +15%",
+      "nameKo": "전체 공격력 +11.2%",
+      "desc": "모든 유닛 공격력 +11.2%",
       "effect": "damageMult",
-      "value": 0.15
+      "value": 0.112
     },
     {
       "id": "speed_up_10",
-      "nameKo": "공격 속도 +10%",
-      "desc": "모든 유닛 공격 간격 -10%",
+      "nameKo": "공격 속도 +7.5%",
+      "desc": "모든 유닛 공격 간격 -7.5%",
       "effect": "intervalMult",
-      "value": -0.1
+      "value": -0.075
     },
     {
       "id": "range_up_10",
-      "nameKo": "사거리 +10%",
-      "desc": "모든 유닛 사거리 +10%",
+      "nameKo": "사거리 +7.5%",
+      "desc": "모든 유닛 사거리 +7.5%",
       "effect": "rangeMult",
-      "value": 0.1
+      "value": 0.075
     },
     {
       "id": "coin_gain_20",
-      "nameKo": "적 처치 코인 +20%",
-      "desc": "적 처치 시 얻는 코인 +20%",
+      "nameKo": "적 처치 코인 +15%",
+      "desc": "적 처치 시 얻는 코인 +15%",
       "effect": "coinGainMult",
-      "value": 0.2
+      "value": 0.15
     },
     {
       "id": "pity_minus_3",
@@ -260,10 +260,10 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "id": "upgrade_rate_5",
-      "nameKo": "강화 성공률 +5%p",
-      "desc": "강화 성공 확률 +5%p",
+      "nameKo": "강화 성공률 +3.8%p",
+      "desc": "강화 성공 확률 +3.8%p",
       "effect": "upgradeSuccessAdd",
-      "value": 0.05
+      "value": 0.038
     },
     {
       "id": "hp_heal_3",
@@ -274,10 +274,10 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "id": "boss_dmg_20",
-      "nameKo": "보스 추가 피해 +20%",
-      "desc": "보스 대상 공격력 +20%",
+      "nameKo": "보스 추가 피해 +15%",
+      "desc": "보스 대상 공격력 +15%",
       "effect": "bossDamageMult",
-      "value": 0.2
+      "value": 0.15
     }
   ],
   "luck": {
@@ -10494,6 +10494,14 @@ window.LUCK_DEFENSE_RULES_INF = {
       "upgrade",
       "exchange"
     ]
+  },
+  "abilityCaps": {
+    "damageMult": 1,
+    "rangeMult": 0.5,
+    "coinGainMult": 0.5,
+    "bossDamageMult": 1,
+    "intervalMult": -0.5,
+    "upgradeSuccessAdd": 0.3
   },
   "infinite": true,
   "tuning": {

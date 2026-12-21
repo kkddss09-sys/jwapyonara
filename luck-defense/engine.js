@@ -161,6 +161,12 @@
     return map;
   }
 
+  // 전설 천장 능력으로 줄일 수 있는 바닥(능력 설명 '최소 5회'와 setup.js 의 최소값과 같다). 예전에는 1까지 내려가 매 뽑기가 전설이 되는 오류가 있었다.
+  var PITY_FLOOR = 5;
+  function effectivePityLimitOf(rules, mods) {
+    return Math.max(Math.min(PITY_FLOOR, rules.pityLimit), rules.pityLimit - mods.pityReduce);
+  }
+
   function getAbilityModifiers(state, rules) {
     var mods = {
       damageMult: 1,
@@ -188,6 +194,15 @@
       else if (def.effect === 'pityReduce') mods.pityReduce += def.value;
       else if (def.effect === 'upgradeSuccessAdd') mods.upgradeSuccessAdd += def.value;
       else if (def.effect === 'bossDamageMult') bossAdd += def.value;
+    }
+    var caps = rules.abilityCaps;
+    if (caps && typeof caps === 'object') {
+      if (typeof caps.damageMult === 'number') dmgAdd = Math.min(caps.damageMult, dmgAdd);
+      if (typeof caps.intervalMult === 'number') intAdd = Math.max(caps.intervalMult, intAdd);
+      if (typeof caps.rangeMult === 'number') rngAdd = Math.min(caps.rangeMult, rngAdd);
+      if (typeof caps.coinGainMult === 'number') coinAdd = Math.min(caps.coinGainMult, coinAdd);
+      if (typeof caps.upgradeSuccessAdd === 'number') mods.upgradeSuccessAdd = Math.min(caps.upgradeSuccessAdd, mods.upgradeSuccessAdd);
+      if (typeof caps.bossDamageMult === 'number') bossAdd = Math.min(caps.bossDamageMult, bossAdd);
     }
     mods.damageMult = Math.max(0.1, 1 + dmgAdd);
     mods.intervalMult = Math.max(0.5, 1 + intAdd);
@@ -547,7 +562,7 @@
     }
 
     var mods = getAbilityModifiers(state, rules);
-    var effectivePityLimit = Math.max(1, rules.pityLimit - mods.pityReduce);
+    var effectivePityLimit = effectivePityLimitOf(rules, mods);
     var mythicPityLimit = rules.mythicPityLimit;
     var drawnUnits = [];
     for (var i = 0; i < count; i++) {
@@ -917,8 +932,27 @@
 
   function rollAbilityChoices(state, rules) {
     var pool = [];
+    var mods = getAbilityModifiers(state, rules);
+    // 전설 천장이 이미 바닥(PITY_FLOOR)에 닿았으면 '전설 천장 감소' 능력은 더 이상 목록에 내지 않는다(30웨이브는 바닥에 못 닿아 목록·난수가 그대로다).
+    var atPityFloor = effectivePityLimitOf(rules, mods) <= Math.min(PITY_FLOOR, rules.pityLimit);
+    var caps = rules.abilityCaps && typeof rules.abilityCaps === 'object' ? rules.abilityCaps : null;
+    var luckMaxed = Boolean(caps && rules.luck && typeof rules.luck.max === 'number' && state.luck >= rules.luck.max);
+    var eps = 1e-9;
     for (var i = 0; i < rules.abilities.length; i++) {
-      pool.push(rules.abilities[i].id);
+      var ab = rules.abilities[i];
+      if (atPityFloor && ab.effect === 'pityReduce') continue;
+      if (ab.effect !== 'hpHeal') {
+        if (luckMaxed && ab.effect === 'luckAdd') continue;
+        if (caps) {
+          if (ab.effect === 'damageMult' && typeof caps.damageMult === 'number' && (mods.damageMult - 1) >= caps.damageMult - eps) continue;
+          if (ab.effect === 'intervalMult' && typeof caps.intervalMult === 'number' && (mods.intervalMult - 1) <= caps.intervalMult + eps) continue;
+          if (ab.effect === 'rangeMult' && typeof caps.rangeMult === 'number' && (mods.rangeMult - 1) >= caps.rangeMult - eps) continue;
+          if (ab.effect === 'coinGainMult' && typeof caps.coinGainMult === 'number' && (mods.coinGainMult - 1) >= caps.coinGainMult - eps) continue;
+          if (ab.effect === 'upgradeSuccessAdd' && typeof caps.upgradeSuccessAdd === 'number' && mods.upgradeSuccessAdd >= caps.upgradeSuccessAdd - eps) continue;
+          if (ab.effect === 'bossDamageMult' && typeof caps.bossDamageMult === 'number' && (mods.bossDamageMult - 1) >= caps.bossDamageMult - eps) continue;
+        }
+      }
+      pool.push(ab.id);
     }
     var choices = [];
     for (var k = 0; k < 3 && pool.length > 0; k++) {
@@ -1214,7 +1248,9 @@
       if (!pa || typeof pa !== 'object' || Array.isArray(pa)) return false;
       var validAbilityWave = isInf ? isAbilityWave(rules, pa.wave) : (rules.abilityWaves.indexOf(pa.wave) >= 0);
       if (!Number.isInteger(pa.wave) || !validAbilityWave || pa.wave > obj.wave) return false;
-      if (!Array.isArray(pa.choices) || pa.choices.length !== 3) return false;
+      // 상한에 닿아 후보가 줄어든 판(abilityCaps 규칙)은 1~3개를 허용하고, 그 밖의 규칙은 예전처럼 정확히 3개여야 한다.
+      var minChoices = rules.abilityCaps ? 1 : 3;
+      if (!Array.isArray(pa.choices) || pa.choices.length < minChoices || pa.choices.length > 3) return false;
       var seenChoices = Object.create(null);
       for (var pc = 0; pc < pa.choices.length; pc++) {
         var cid = pa.choices[pc];
@@ -1296,6 +1332,7 @@
     costOf: costOf,
     waveDef: waveDef,
     serialize: serialize,
-    restore: restore
+    restore: restore,
+    getAbilityModifiers: getAbilityModifiers
   };
 }));
