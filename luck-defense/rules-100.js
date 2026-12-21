@@ -2316,5 +2316,15 @@ window.LUCK_DEFENSE_RULES_100 = {
       95
     ],
     "bonusCoins": 60
+  },
+  "costScaling": {
+    "everyWaves": 30,
+    "pctPerStep": 0.25,
+    "maxMult": 4,
+    "targets": [
+      "draw",
+      "upgrade",
+      "exchange"
+    ]
   }
 };

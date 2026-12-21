@@ -272,7 +272,33 @@
       if (!Number.isInteger(mb.bonusCoins) || mb.bonusCoins < 0) return false;
     }
     if (!Array.isArray(rules.abilityWaves) || !Array.isArray(rules.abilities) || rules.abilities.length < 3) return false;
+    if (rules.costScaling !== undefined) {
+      var cs = rules.costScaling;
+      if (!cs || typeof cs !== 'object' || Array.isArray(cs)) return false;
+      if (!Number.isInteger(cs.everyWaves) || cs.everyWaves < 1) return false;
+      if (typeof cs.pctPerStep !== 'number' || !Number.isFinite(cs.pctPerStep) || cs.pctPerStep < 0) return false;
+      if (typeof cs.maxMult !== 'number' || !Number.isFinite(cs.maxMult) || cs.maxMult < 1) return false;
+      if (!Array.isArray(cs.targets)) return false;
+    }
     return true;
+  }
+
+  function costOf(state, customRules, kind) {
+    var rules = resolveRules(customRules);
+    if (!rules) return 0;
+    var baseCost = 0;
+    if (kind === 'draw') baseCost = rules.drawCost;
+    else if (kind === 'upgrade') baseCost = rules.upgrade && rules.upgrade.cost;
+    else if (kind === 'exchange') baseCost = rules.exchange && rules.exchange.cost;
+    else return 0;
+    if (!Number.isFinite(baseCost)) return 0;
+    var cs = rules.costScaling;
+    if (cs && Array.isArray(cs.targets) && cs.targets.indexOf(kind) !== -1 && cs.everyWaves > 0) {
+      var wave = state && Number.isFinite(state.wave) ? state.wave : 1;
+      var mult = Math.min(cs.maxMult, 1 + cs.pctPerStep * Math.floor(wave / cs.everyWaves));
+      return Math.round(baseCost * mult);
+    }
+    return baseCost;
   }
 
   // 한 판에 쓰는 유닛 종류 고르기: rules.typesPerRun(예: 6)종을 시드로 고정해 뽑는다.
@@ -407,7 +433,7 @@
       wantSlot = ws;
     }
 
-    var totalCost = useFree ? 0 : rules.drawCost * count;
+    var totalCost = useFree ? 0 : costOf(state, rules, 'draw') * count;
     if (state.coins < totalCost) {
       return envelope(false, state, 'INSUFFICIENT_COINS', { required: totalCost, coins: state.coins });
     }
@@ -591,7 +617,7 @@
     if (unit.enhance >= rules.upgrade.maxLevel) {
       return envelope(false, state, 'MAX_ENHANCE_REACHED', { enhance: unit.enhance });
     }
-    var cost = rules.upgrade.cost;
+    var cost = costOf(state, rules, 'upgrade');
     if (state.coins < cost) {
       return envelope(false, state, 'INSUFFICIENT_COINS', { required: cost, coins: state.coins });
     }
@@ -662,7 +688,7 @@
     if (unit.rarity === 'mythic' || unit.rarity === 'transcend') {
       return envelope(false, state, unit.rarity === 'transcend' ? 'TRANSCEND_CANNOT_EXCHANGE' : 'MYTHIC_CANNOT_EXCHANGE', { unitId: unitId });
     }
-    var cost = rules.exchange.cost;
+    var cost = costOf(state, rules, 'exchange');
     if (state.coins < cost) {
       return envelope(false, state, 'INSUFFICIENT_COINS', { required: cost, coins: state.coins });
     }
@@ -1147,6 +1173,7 @@
     step: step,
     isOver: isOver,
     score: score,
+    costOf: costOf,
     serialize: serialize,
     restore: restore
   };

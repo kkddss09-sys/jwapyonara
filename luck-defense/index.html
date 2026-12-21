@@ -1798,6 +1798,10 @@
           rows.push('<div class="rates-row"><span>보스 보상 (' + rateRules.bossReward.waves.join('·') + 'W)</span><strong>+' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회 (희귀 이상)</strong></div>');
           if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스 (' + rateRules.midBossReward.waves.join('·') + 'W)</span><strong>처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
         }
+        if (rateRules.costScaling) {
+          var csStepPct = Math.round(rateRules.costScaling.pctPerStep * 100);
+          rows.push('<div class="rates-row"><span>비용 상승</span><strong>위 비용은 기본값 · ' + rateRules.costScaling.everyWaves + '웨이브마다 +' + csStepPct + '%(최대 ×' + rateRules.costScaling.maxMult + ') — 뽑기·강화·교환</strong></div>');
+        }
 
         ratesContent.innerHTML = rows.join('');
         ratesOverlay.classList.add('show');
@@ -1858,11 +1862,14 @@
         elPityNote.textContent = pityText;
 
         var freeDraws = state.freeDraws || 0;
-        btnDraw.textContent = freeDraws > 0 ? ('무료 ' + freeDraws) : ('뽑기 (' + RULES.drawCost + ')');
-        btnUpgrade.textContent = '강화 (' + RULES.upgrade.cost + ')';
+        var curDrawCost = LuckDefense.costOf(state, RULES, 'draw');
+        var curUpgradeCost = LuckDefense.costOf(state, RULES, 'upgrade');
+        var curExchangeCost = LuckDefense.costOf(state, RULES, 'exchange');
+        btnDraw.textContent = freeDraws > 0 ? ('무료 ' + freeDraws) : ('뽑기 (' + curDrawCost + ')');
+        btnUpgrade.textContent = '강화 (' + curUpgradeCost + ')';
         var sellRemain = Math.max(0, RULES.sell.perWaveLimit - (state.waveSells || 0));
         btnSell.textContent = '판매(' + sellRemain + ')';
-        btnExchange.textContent = '교환(' + RULES.exchange.cost + ')';
+        btnExchange.textContent = '교환(' + curExchangeCost + ')';
         btnSpeed.textContent = speed + '배속';
         btnPause.textContent = paused ? '계속' : '일시정지';
         btnPause.className = 'btn-pause' + (paused ? ' paused' : '');
@@ -1892,11 +1899,11 @@
         }
 
         var disabledAll = state.ended;
-        btnDraw.disabled = disabledAll || (freeDraws <= 0 && state.coins < RULES.drawCost) || state.units.length >= RULES.maxSlots;
-        btnUpgrade.disabled = disabledAll || !selUnit || selUnit.enhance >= RULES.upgrade.maxLevel || state.coins < RULES.upgrade.cost;
+        btnDraw.disabled = disabledAll || (freeDraws <= 0 && state.coins < curDrawCost) || state.units.length >= RULES.maxSlots;
+        btnUpgrade.disabled = disabledAll || !selUnit || selUnit.enhance >= RULES.upgrade.maxLevel || state.coins < curUpgradeCost;
         btnAllin.disabled = disabledAll || state.coins <= 0;
         btnSell.disabled = disabledAll || !selUnit || sellRemain <= 0;
-        btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || selUnit.rarity === 'transcend' || state.coins < RULES.exchange.cost;
+        btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || selUnit.rarity === 'transcend' || state.coins < curExchangeCost;
         btnMerge.disabled = disabledAll || state.units.length < RULES.mergeCount;
 
         renderAbilityBar();
@@ -3428,7 +3435,7 @@
           );
           saveGame();
         } else {
-          setStatus(res.error === 'INSUFFICIENT_COINS' ? '교환 코인이 부족합니다 (' + RULES.exchange.cost + ' 필요)' : '교환할 수 없습니다', 'err');
+          setStatus(res.error === 'INSUFFICIENT_COINS' ? '교환 코인이 부족합니다 (' + LuckDefense.costOf(state, RULES, 'exchange') + ' 필요)' : '교환할 수 없습니다', 'err');
         }
         updateUI();
         drawCanvas();
@@ -3472,6 +3479,9 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-21-c', date: '2026-12-21', title: '100웨이브·무한 모드 비용 상승', items: [
+          '100웨이브·무한 모드: 웨이브가 오를수록 뽑기·강화·교환 비용이 올라요'
+        ] },
         { id: '2026-12-21-b', date: '2026-12-21', title: '무한 모드 초월 등급 추가', items: [
           '무한 모드에 초월 등급 추가: 신화 3개 합성'
         ] },
