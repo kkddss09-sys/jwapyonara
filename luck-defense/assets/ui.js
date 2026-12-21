@@ -103,7 +103,7 @@
     var R = window.LUCK_ACTIVE_RULES || window.LUCK_DEFENSE_RULES || window.LUCK_RULES || {};
     var order = R.mergeOrder || [];
     var kids = box.children, idx = 0, inDraw = false;
-    var colors = { common: '#a3abb9', rare: '#7d86f0', legend: '#e0a93a', mythic: 'linear-gradient(135deg,#ff6b8a,#ffc857,#6be0a0,#6bb6ff)' };
+    var colors = { common: '#a3abb9', rare: '#7d86f0', legend: '#e0a93a', mythic: 'linear-gradient(135deg,#ff6b8a,#ffc857,#6be0a0,#6bb6ff)', transcend: 'linear-gradient(135deg,#ffffff,#ffe680,#f6c445)' };
     for (var i = 0; i < kids.length; i++) {
       var k = kids[i];
       if (k.classList.contains('rates-section-title')) { inDraw = i === 0; continue; }

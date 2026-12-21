@@ -15,10 +15,11 @@
     common: ['#ffffff', '#dfe6f0', '#bcc8d8'],
     rare: ['#c78bff', '#9a5cff', '#e2c6ff'],
     legend: ['#ffd65a', '#ffb020', '#fff1b8', '#ff9a1f'],
-    mythic: ['#ff5e7e', '#ffb340', '#ffe85a', '#5be38a', '#4fc3ff', '#a77bff']
+    mythic: ['#ff5e7e', '#ffb340', '#ffe85a', '#5be38a', '#4fc3ff', '#a77bff'],
+    transcend: ['#ffffff', '#fff7cc', '#ffe066', '#ffd24d']
   };
-  var NEXT = { common: 'rare', rare: 'legend', legend: 'mythic', mythic: 'mythic' };
-  var REVEAL_MS = { common: 450, rare: 650, legend: 1100, mythic: 1600 };
+  var NEXT = { common: 'rare', rare: 'legend', legend: 'mythic', mythic: 'transcend', transcend: 'transcend' };
+  var REVEAL_MS = { common: 450, rare: 650, legend: 1100, mythic: 1600, transcend: 1800 };
 
   var mq = null;
   try { mq = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (_) {}
@@ -308,7 +309,7 @@
     els.pity.className = 'ldfx-badge ldfx-pity';
     els.cardImg.style.visibility = '';
     if (d.typeId) els.cardImg.src = 'assets/unit-' + d.typeId + '.svg'; else els.cardImg.removeAttribute('src');
-    var names = { common: '일반', rare: '희귀', legend: '전설', mythic: '신화' };
+    var names = { common: '일반', rare: '희귀', legend: '전설', mythic: '신화', transcend: '초월' };
     els.cardTag.textContent = names[rar];
     els.card.setAttribute('data-r', rar);
     var c = boardCenter();
@@ -385,12 +386,13 @@
       p.sx = p.x; p.sy = p.y; p.tx = c.x; p.ty = c.y;
     }
     later(function () {
-      var big = to === 'legend' || to === 'mythic';
+      var big = to === 'legend' || to === 'mythic' || to === 'transcend';
+      var top = to === 'mythic' || to === 'transcend';
       ring(c.x, c.y, (COLORS[to] || COLORS.rare)[0], big ? 60 : 36, big ? 650 : 480);
-      burst(c.x, c.y, big ? (to === 'mythic' ? 56 : 42) : 22, { colors: COLORS[to] || COLORS.rare, speed: big ? 6 : 4, life: big ? 1000 : 700, size: big ? 8 : 6, g: 0.06 });
-      if (big && !api.reduced) play(els.flash, to === 'mythic' ? 'white' : 'gold', 300);
-      if (big) shake(to === 'mythic' ? 8 : 5, 360);
-      if (to === 'mythic') { setCenter(els.shock, c); play(els.shock, 'rainbow', 800); }
+      burst(c.x, c.y, big ? (top ? 56 : 42) : 22, { colors: COLORS[to] || COLORS.rare, speed: big ? 6 : 4, life: big ? 1000 : 700, size: big ? 8 : 6, g: 0.06 });
+      if (big && !api.reduced) play(els.flash, top ? 'white' : 'gold', 300);
+      if (big) shake(top ? 8 : 5, 360);
+      if (top) { setCenter(els.shock, c); play(els.shock, 'rainbow', 800); }
     }, 420);
   }
 

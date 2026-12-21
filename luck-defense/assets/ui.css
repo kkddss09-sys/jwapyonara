@@ -140,6 +140,7 @@
 .rate-bar-row[data-rarity="rare"] .rate-bar i { background: linear-gradient(90deg, #5b5fd6, #9aa4ff); }
 .rate-bar-row[data-rarity="legend"] .rate-bar i { background: linear-gradient(90deg, #c98a26, #ffd86b); }
 .rate-bar-row[data-rarity="mythic"] .rate-bar i { background: linear-gradient(90deg, #ff6b8a, #ffc857, #6be0a0, #6bb6ff, #c08bff); }
+.rate-bar-row[data-rarity="transcend"] .rate-bar i { background: linear-gradient(90deg, #ffffff, #ffe680, #f6c445); }
 .rate-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 @keyframes barGrow { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 #ratesOverlay .modal h2 { padding: 0 34px; }

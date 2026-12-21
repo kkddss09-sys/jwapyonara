@@ -659,8 +659,8 @@
     if (!unit) {
       return envelope(false, state, 'UNIT_NOT_FOUND', { unitId: unitId });
     }
-    if (unit.rarity === 'mythic') {
-      return envelope(false, state, 'MYTHIC_CANNOT_EXCHANGE', { unitId: unitId });
+    if (unit.rarity === 'mythic' || unit.rarity === 'transcend') {
+      return envelope(false, state, unit.rarity === 'transcend' ? 'TRANSCEND_CANNOT_EXCHANGE' : 'MYTHIC_CANNOT_EXCHANGE', { unitId: unitId });
     }
     var cost = rules.exchange.cost;
     if (state.coins < cost) {

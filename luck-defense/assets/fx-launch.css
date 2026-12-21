@@ -43,6 +43,7 @@
   -webkit-mask: radial-gradient(circle, #000 18%, rgba(0,0,0,0) 68%); mask: radial-gradient(circle, #000 18%, rgba(0,0,0,0) 68%); }
 .ldfx-rays.legend { background: repeating-conic-gradient(from 0deg, rgba(255,214,90,.75) 0 7deg, rgba(255,214,90,0) 7deg 22deg); }
 .ldfx-rays.mythic { background: repeating-conic-gradient(from 0deg, rgba(255,94,126,.7) 0 6deg, rgba(0,0,0,0) 6deg 15deg, rgba(79,195,255,.7) 15deg 21deg, rgba(0,0,0,0) 21deg 30deg, rgba(255,232,90,.7) 30deg 36deg, rgba(0,0,0,0) 36deg 45deg); }
+.ldfx-rays.transcend { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.85) 0 6deg, rgba(0,0,0,0) 6deg 15deg, rgba(255,224,102,.8) 15deg 22deg, rgba(0,0,0,0) 22deg 32deg); }
 .ldfx-rays.on { animation: ldRays var(--d, 1100ms) ease-out both; }
 @keyframes ldRays { 0% { opacity: 0; transform: scale(.3) rotate(0deg); } 25% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; transform: scale(1.1) rotate(70deg); } }
 
@@ -83,7 +84,9 @@
     conic-gradient(#ff5e7e, #ffb340, #ffe85a, #5be38a, #4fc3ff, #a77bff, #ff5e7e) border-box;
   box-shadow: 0 0 34px 12px rgba(190,120,255,.8), 0 0 60px 20px rgba(255,120,160,.35); }
 .ldfx-card.r-mythic .ldfx-tag { background: linear-gradient(90deg, #ff5e7e, #ffe85a, #4fc3ff, #a77bff); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-.ldfx-card.r-mythic.on .ldfx-img, .ldfx-card.r-legend.on .ldfx-img { animation: ldImgPop var(--d) ease-out both; }
+.ldfx-card.r-transcend .ldfx-front { border-color: #ffd85a; background: radial-gradient(circle at 50% 38%, #6d5a24, #261e09 75%); box-shadow: 0 0 36px 12px rgba(255,230,120,.88), 0 0 64px 22px rgba(255,255,255,.45); }
+.ldfx-card.r-transcend .ldfx-tag { background: linear-gradient(90deg, #ffffff, #ffe680, #ffd24d); color: #3b2814; }
+.ldfx-card.r-transcend.on .ldfx-img, .ldfx-card.r-mythic.on .ldfx-img, .ldfx-card.r-legend.on .ldfx-img { animation: ldImgPop var(--d) ease-out both; }
 @keyframes ldImgPop { 0%, 45% { transform: scale(.4); } 62% { transform: scale(1.22); } 75%, 100% { transform: scale(1); } }
 
 /* 뱃지 */

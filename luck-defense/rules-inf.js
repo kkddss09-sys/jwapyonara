@@ -26,7 +26,8 @@ window.LUCK_DEFENSE_RULES_INF = {
     "common",
     "rare",
     "legend",
-    "mythic"
+    "mythic",
+    "transcend"
   ],
   "exchange": {
     "cost": 40
@@ -404,6 +405,12 @@ window.LUCK_DEFENSE_RULES_INF = {
       "damageMult": 16,
       "rangeMult": 1.4,
       "intervalMult": 0.68
+    },
+    "transcend": {
+      "nameKo": "초월",
+      "damageMult": 40,
+      "rangeMult": 1.55,
+      "intervalMult": 0.58
     }
   },
   "unitTypes": [

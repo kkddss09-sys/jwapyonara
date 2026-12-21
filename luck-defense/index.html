@@ -244,6 +244,7 @@
     .unit-sub.ok { color: #8fd694; font-weight: 700; }
     .unit-sub.err { color: #f2827a; font-weight: 700; }
     .unit-sub.mythic { color: #f0a6d8; font-weight: 800; }
+    .unit-sub.transcend { color: #ffe787; font-weight: 800; }
 
     .ability-bar {
       border-radius: 6px;
@@ -588,6 +589,8 @@
     .rar-badge { font-weight: 800; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
     .rar-badge.r-mythic { background: linear-gradient(90deg, #ff5a5a, #ffb020, #3ae07a, #3aa8ff, #c050ff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
     .rar-dot.r-mythic { background: conic-gradient(#ff5a5a, #ffb020, #3ae07a, #3aa8ff, #c050ff, #ff5a5a); }
+    .rar-badge.r-transcend { background: linear-gradient(90deg, #ffffff, #ffe680, #ffffff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 8px rgba(255, 224, 102, 0.55); }
+    .rar-dot.r-transcend { background: radial-gradient(circle at 35% 35%, #ffffff 45%, #ffe680 100%); border-color: #d49b1a; box-shadow: 0 0 4px rgba(255, 215, 90, 0.85); }
     .rates-row strong {
       color: #3b2814;
       text-align: right;
@@ -1268,9 +1271,10 @@
         common: '#e5e7eb',
         rare: '#3b9bff',
         legend: '#ffb81f',
-        mythic: '#ff5fb0'
+        mythic: '#ff5fb0',
+        transcend: '#fff7d6'
       };
-      var RARITY_COLOR_NAME = { common: '흰색', rare: '파랑', legend: '금색', mythic: '무지개빛' };
+      var RARITY_COLOR_NAME = { common: '흰색', rare: '파랑', legend: '금색', mythic: '무지개빛', transcend: '흰빛·금테' };
       var ENEMY_COLOR = {
         normal: '#ff4d6d',
         fast: '#7b2cbf',
@@ -1734,19 +1738,25 @@
         }
         window.LUCK_ACTIVE_RULES = rateRules;
 
+        var isInfRates = !!(rateRules.rarities && rateRules.rarities.transcend) || rateRules.totalWaves >= 500;
         var rows = [];
         rows.push('<div class="rates-section-title">뽑기 확률 (1회 ' + rateRules.drawCost + ' 게임 코인)</div>');
         for (var i = 0; i < rateRules.mergeOrder.length; i++) {
           var rKey = rateRules.mergeOrder[i];
           var rInfo = rateRules.rarities[rKey];
           var rName = rInfo ? rInfo.nameKo : rKey;
-          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + rKey + '" style="' + (rKey === 'mythic' ? '' : 'background:' + (RARITY_COLOR[rKey] || '#fff')) + '"></i>' + rName + '</span><strong>' + fmtPct(rateRules.drawRates[rKey]) + '</strong></div>');
+          var dotStyle = (rKey === 'mythic' || rKey === 'transcend') ? '' : 'background:' + (RARITY_COLOR[rKey] || '#fff');
+          var rateTxt = (rKey === 'transcend' || rateRules.drawRates[rKey] === undefined)
+            ? '신화 3개 합성으로만 얻음(뽑기 확률 없음)'
+            : fmtPct(rateRules.drawRates[rKey]);
+          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + rKey + '" style="' + dotStyle + '"></i>' + rName + '</span><strong>' + rateTxt + '</strong></div>');
         }
         rows.push('<div class="rates-section-title">밑판 색깔 (등급)</div>');
         for (var ci = 0; ci < rateRules.mergeOrder.length; ci++) {
           var ck = rateRules.mergeOrder[ci];
           var cInfo = rateRules.rarities[ck];
-          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + ck + '" style="' + (ck === 'mythic' ? '' : 'background:' + (RARITY_COLOR[ck] || '#fff')) + '"></i>' + (cInfo ? cInfo.nameKo : ck) + '</span><strong>' + (RARITY_COLOR_NAME[ck] || '') + ' 원</strong></div>');
+          var cDotStyle = (ck === 'mythic' || ck === 'transcend') ? '' : 'background:' + (RARITY_COLOR[ck] || '#fff');
+          rows.push('<div class="rates-row"><span><i class="rar-dot r-' + ck + '" style="' + cDotStyle + '"></i>' + (cInfo ? cInfo.nameKo : ck) + '</span><strong>' + (RARITY_COLOR_NAME[ck] || '') + ' 원</strong></div>');
         }
         var runTypes = (state && Array.isArray(state.activeTypes) && state.activeTypes.length) ? state.activeTypes : null;
         if (runTypes) {
@@ -1773,11 +1783,21 @@
 
         rows.push('<div class="rates-section-title">합성 · 교환 · 판매 규칙</div>');
         rows.push('<div class="rates-row"><span>합성</span><strong>같은 종류·등급 ' + rateRules.mergeCount + '개 → 다음 등급</strong></div>');
-        rows.push('<div class="rates-row"><span>등급 단계</span><strong>' + orderNames.join(' → ') + ' (' + maxName + ' 합성 불가)</strong></div>');
-        rows.push('<div class="rates-row"><span>교환</span><strong>' + rateRules.exchange.cost + ' 코인 · 같은 등급 다른 종류 (' + maxName + ' 불가)</strong></div>');
+        if (isInfRates) {
+          rows.push('<div class="rates-row"><span>등급 단계</span><strong>' + orderNames.join(' → ') + '(' + maxName + ' 합성 불가)</strong></div>');
+          rows.push('<div class="rates-row"><span>교환</span><strong>' + rateRules.exchange.cost + ' 코인 · 같은 등급 다른 종류(신화·초월 불가)</strong></div>');
+        } else {
+          rows.push('<div class="rates-row"><span>등급 단계</span><strong>' + orderNames.join(' → ') + ' (' + maxName + ' 합성 불가)</strong></div>');
+          rows.push('<div class="rates-row"><span>교환</span><strong>' + rateRules.exchange.cost + ' 코인 · 같은 등급 다른 종류 (' + maxName + ' 불가)</strong></div>');
+        }
         rows.push('<div class="rates-row"><span>판매</span><strong>환급 ' + rateRules.sell.refund + ' 코인 · 웨이브당 최대 ' + rateRules.sell.perWaveLimit + '회</strong></div>');
-        rows.push('<div class="rates-row"><span>보스 보상 (' + rateRules.bossReward.waves.join('·') + 'W)</span><strong>+' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회 (희귀 이상)</strong></div>');
-        if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스 (' + rateRules.midBossReward.waves.join('·') + 'W)</span><strong>처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
+        if (isInfRates) {
+          rows.push('<div class="rates-row"><span>보스 보상</span><strong>10웨이브마다(' + rateRules.totalWaves + '웨이브까지) +' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회(희귀 이상)</strong></div>');
+          if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스</span><strong>5·15·25… 웨이브마다 처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
+        } else {
+          rows.push('<div class="rates-row"><span>보스 보상 (' + rateRules.bossReward.waves.join('·') + 'W)</span><strong>+' + rateRules.bossReward.bonusCoins + ' 코인 · 무료 뽑기 ' + rateRules.bossReward.freeDraws + '회 (희귀 이상)</strong></div>');
+          if (rateRules.midBossReward) rows.push('<div class="rates-row"><span>중간 보스 (' + rateRules.midBossReward.waves.join('·') + 'W)</span><strong>처치 시 +' + rateRules.midBossReward.bonusCoins + ' 코인</strong></div>');
+        }
 
         ratesContent.innerHTML = rows.join('');
         ratesOverlay.classList.add('show');
@@ -1827,7 +1847,15 @@
 
         var mods = getAbilityModifiers();
         var effPity = Math.max(1, RULES.pityLimit - mods.pityReduce);
-        elPityNote.textContent = '전설 ' + state.pityCount + '/' + effPity + ' · 신화 ' + (state.mythicPityCount || 0) + '/' + RULES.mythicPityLimit;
+        var pityText = '전설 ' + state.pityCount + '/' + effPity + ' · 신화 ' + (state.mythicPityCount || 0) + '/' + RULES.mythicPityLimit;
+        if (RULES.rarities && RULES.rarities.transcend) {
+          var trCount = 0;
+          for (var ui = 0; ui < state.units.length; ui++) {
+            if (state.units[ui].rarity === 'transcend') trCount += 1;
+          }
+          pityText += ' · 초월 ' + trCount;
+        }
+        elPityNote.textContent = pityText;
 
         var freeDraws = state.freeDraws || 0;
         btnDraw.textContent = freeDraws > 0 ? ('무료 ' + freeDraws) : ('뽑기 (' + RULES.drawCost + ')');
@@ -1847,7 +1875,7 @@
           elUnitMain.appendChild(document.createTextNode('[' + (selectedSlot + 1) + '번] ' + st.def.nameKo + ' · '));
           var rarSpan = document.createElement('span');
           rarSpan.className = 'rar-badge r-' + selUnit.rarity;
-          if (selUnit.rarity !== 'mythic') rarSpan.style.color = RARITY_COLOR[selUnit.rarity] || '#ffffff';
+          if (selUnit.rarity !== 'mythic' && selUnit.rarity !== 'transcend') rarSpan.style.color = RARITY_COLOR[selUnit.rarity] || '#ffffff';
           rarSpan.textContent = '● ' + st.rDef.nameKo;
           elUnitMain.appendChild(rarSpan);
           elUnitMain.appendChild(document.createTextNode(' · +' + selUnit.enhance + ' · 공격력 ' + st.damage));
@@ -1868,7 +1896,7 @@
         btnUpgrade.disabled = disabledAll || !selUnit || selUnit.enhance >= RULES.upgrade.maxLevel || state.coins < RULES.upgrade.cost;
         btnAllin.disabled = disabledAll || state.coins <= 0;
         btnSell.disabled = disabledAll || !selUnit || sellRemain <= 0;
-        btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || state.coins < RULES.exchange.cost;
+        btnExchange.disabled = disabledAll || !selUnit || selUnit.rarity === 'mythic' || selUnit.rarity === 'transcend' || state.coins < RULES.exchange.cost;
         btnMerge.disabled = disabledAll || state.units.length < RULES.mergeCount;
 
         renderAbilityBar();
@@ -2041,12 +2069,13 @@
         ctx.globalAlpha = 1;
       }
 
-      // 유닛 밑판: 희귀도 색으로 판 전체를 꽉 채운다(일반 회색·희귀 파랑·전설 금색·신화 무지개)
+      // 유닛 밑판: 희귀도 색으로 판 전체를 꽉 채운다(일반 회색·희귀 파랑·전설 금색·신화 무지개·초월 흰빛+금테)
       var PLATE_STYLE = {
         common: { top: '#e5e7eb', mid: '#9aa3ad', dark: '#4b535c' },
         rare: { top: '#8fc4ff', mid: '#2f86ff', dark: '#0f3f9e' },
         legend: { top: '#ffe08a', mid: '#ffb81f', dark: '#9a5b00' },
-        mythic: { top: '#ffd1f0', mid: '#ff4fb0', dark: '#6a1a8a' }
+        mythic: { top: '#ffd1f0', mid: '#ff4fb0', dark: '#6a1a8a' },
+        transcend: { top: '#ffffff', mid: '#fff3bd', dark: '#c98a18' }
       };
       function plateEllipse(x, y, rx, ry) {
         ctx.beginPath();
@@ -2073,6 +2102,12 @@
           var mg = ctx.createLinearGradient(x - rx, cy, x + rx, cy);
           for (var k = 0; k <= 6; k++) mg.addColorStop(k / 6, 'hsl(' + ((shift + k * 60) % 360) + ', 90%, 62%)');
           ctx.fillStyle = mg;
+        } else if (unit.rarity === 'transcend') {
+          var tg = ctx.createRadialGradient(x, cy - ry * 0.2, 2, x, cy, rx);
+          tg.addColorStop(0, '#ffffff');
+          tg.addColorStop(0.65, '#fff6cc');
+          tg.addColorStop(1, '#ffd966');
+          ctx.fillStyle = tg;
         } else {
           var pg = ctx.createLinearGradient(x, cy - ry, x, cy + ry);
           pg.addColorStop(0, ps.top);
@@ -2081,8 +2116,8 @@
           ctx.fillStyle = pg;
         }
         ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = unit.rarity === 'mythic' ? '#ffffff' : ps.dark;
+        ctx.lineWidth = unit.rarity === 'transcend' ? 2.1 : 1.5;
+        ctx.strokeStyle = unit.rarity === 'mythic' ? '#ffffff' : (unit.rarity === 'transcend' ? '#ffd54a' : ps.dark);
         ctx.stroke();
         // 윗면 광택
         plateEllipse(x, cy - ry * 0.12, rx * 0.78, ry * 0.78);
@@ -2090,14 +2125,16 @@
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.globalAlpha = 1;
-        // 전설·신화: 바깥 빛 맥동
-        if (unit.rarity === 'legend' || unit.rarity === 'mythic') {
+        // 전설·신화·초월: 바깥 빛 맥동
+        if (unit.rarity === 'legend' || unit.rarity === 'mythic' || unit.rarity === 'transcend') {
           var lp = 0.5 + 0.5 * Math.sin(now / 260);
           plateEllipse(x, cy, rx * (1.07 + lp * 0.05), ry * (1.1 + lp * 0.08));
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = unit.rarity === 'transcend' ? 2.0 : 1.6;
           ctx.strokeStyle = unit.rarity === 'legend'
             ? 'rgba(255, 225, 120, ' + (0.5 + 0.4 * lp).toFixed(2) + ')'
-            : 'rgba(255, 255, 255, ' + (0.5 + 0.4 * lp).toFixed(2) + ')';
+            : unit.rarity === 'transcend'
+              ? 'rgba(255, 232, 120, ' + (0.65 + 0.35 * lp).toFixed(2) + ')'
+              : 'rgba(255, 255, 255, ' + (0.5 + 0.4 * lp).toFixed(2) + ')';
           ctx.stroke();
         }
         ctx.restore();
@@ -2111,12 +2148,17 @@
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        // 신화: 별 반짝임
+        // 신화·초월: 별 반짝임
         if (unit.rarity === 'mythic') {
           var t = now / 380;
           drawStar(x - 13 + Math.sin(t) * 2, y - 12, 3.2, 0.5 + 0.5 * Math.sin(t * 2.3), '#fff6c2');
           drawStar(x + 13, y - 4 + Math.cos(t) * 2, 2.6, 0.5 + 0.5 * Math.sin(t * 2.3 + 2), '#ffd1f0');
           drawStar(x + 2, y - 19, 2.2, 0.5 + 0.5 * Math.sin(t * 2.3 + 4), '#c9f3ff');
+        } else if (unit.rarity === 'transcend') {
+          var tt = now / 320;
+          drawStar(x - 14 + Math.sin(tt) * 2, y - 13, 3.8, 0.55 + 0.45 * Math.sin(tt * 2.4), '#ffffff');
+          drawStar(x + 14, y - 5 + Math.cos(tt) * 2, 3.2, 0.55 + 0.45 * Math.sin(tt * 2.4 + 2), '#ffe066');
+          drawStar(x + 1, y - 20, 2.8, 0.55 + 0.45 * Math.sin(tt * 2.4 + 4), '#fff7cc');
         }
       }
 
@@ -3160,8 +3202,11 @@
                 });
                 checkResourceDiff();
                 if (mu) spawnSlotSparkle(mu.slotIndex, mu.rarity);
-                if (mu && mu.rarity === 'mythic') {
-                  setStatus('★ 신화 진화! 최고 등급 유닛이 탄생했습니다', 'mythic');
+                var maxMergeRar = RULES && Array.isArray(RULES.mergeOrder) ? RULES.mergeOrder[RULES.mergeOrder.length - 1] : 'mythic';
+                if (mu && mu.rarity === 'transcend') {
+                  setStatus('★ 초월 진화! 최고 등급 유닛이 탄생했습니다', 'transcend');
+                } else if (mu && mu.rarity === 'mythic') {
+                  setStatus(maxMergeRar === 'mythic' ? '★ 신화 진화! 최고 등급 유닛이 탄생했습니다' : '★ 신화 진화! 3개를 모으면 초월로 진화합니다', 'mythic');
                 } else {
                   setStatus('합성 성공! 상위 등급 유닛이 탄생했습니다', 'ok');
                 }
@@ -3313,8 +3358,11 @@
               selectedSlot = mu.slotIndex;
               spawnSlotSparkle(mu.slotIndex, mu.rarity);
             }
-            if (mu && mu.rarity === 'mythic') {
-              setStatus('★ 신화 진화! 최고 등급 유닛이 탄생했습니다', 'mythic');
+            var maxMergeRar2 = RULES && Array.isArray(RULES.mergeOrder) ? RULES.mergeOrder[RULES.mergeOrder.length - 1] : 'mythic';
+            if (mu && mu.rarity === 'transcend') {
+              setStatus('★ 초월 진화! 최고 등급 유닛이 탄생했습니다', 'transcend');
+            } else if (mu && mu.rarity === 'mythic') {
+              setStatus(maxMergeRar2 === 'mythic' ? '★ 신화 진화! 최고 등급 유닛이 탄생했습니다' : '★ 신화 진화! 3개를 모으면 초월로 진화합니다', 'mythic');
             } else {
               setStatus('같은 유닛 3개를 합쳐 상위 등급으로 진화!', 'ok');
             }
@@ -3362,8 +3410,8 @@
           setStatus('교환할 유닛을 먼저 선택하세요', 'warn');
           return;
         }
-        if (unit.rarity === 'mythic') {
-          setStatus('신화 등급 유닛은 교환할 수 없습니다', 'warn');
+        if (unit.rarity === 'mythic' || unit.rarity === 'transcend') {
+          setStatus((unit.rarity === 'transcend' ? '초월' : '신화') + ' 등급 유닛은 교환할 수 없습니다', 'warn');
           return;
         }
         var res = game.act({ type: 'exchange', unitId: unit.id });
@@ -3424,6 +3472,9 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-21-b', date: '2026-12-21', title: '무한 모드 초월 등급 추가', items: [
+          '무한 모드에 초월 등급 추가: 신화 3개 합성'
+        ] },
         { id: '2026-12-21-a', date: '2026-12-21', title: '무한 모드 추가', items: [
           '100웨이브 이후도 계속 도전할 수 있는 무한 모드를 추가했어요. (도달 웨이브 순위 · 마일스톤 100~500W)',
           '무한 모드 진행 판과 보류 기록은 이 폰에만 저장돼요.'
@@ -3547,9 +3598,10 @@
 
       function getTutSlides() {
         var totalWaves = (RULES && RULES.totalWaves) ? RULES.totalWaves : 30;
+        var hasTranscend = !!(RULES && Array.isArray(RULES.mergeOrder) && RULES.mergeOrder.indexOf('transcend') >= 0);
         return [
           { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 유닛을 뽑아 슬롯에 놓아요' },
-          { icon: 'assets/icon-merge.svg', text: '같은 유닛 3개를 합성하면 한 단계 위로!' },
+          { icon: 'assets/icon-merge.svg', text: hasTranscend ? '같은 유닛 3개를 합성하면 한 단계 위로! (신화 3개→초월)' : '같은 유닛 3개를 합성하면 한 단계 위로!' },
           { icon: 'assets/icon-allin.svg', text: totalWaves + '웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요' }
         ];
       }

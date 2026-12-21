@@ -196,15 +196,18 @@
         // 새 유닛: 뽑기 또는 합성 결과
         slotPop(u.slotIndex, hadRemoval ? 'summon' : 'pop', u.rarity, now);
         var sp = C.getSlotPos(u.slotIndex);
-        if (u.rarity === 'legend' || u.rarity === 'mythic') {
+        if (u.rarity === 'legend' || u.rarity === 'mythic' || u.rarity === 'transcend') {
           slotPop(u.slotIndex, 'pillar', u.rarity, now);
-          burstAt(sp.x, sp.y - 6, u.rarity === 'mythic' ? 22 : 14,
-            u.rarity === 'mythic' ? ['#ff6b8a', '#ffd34a', '#6ff0a0', '#6cc8ff', '#c78bff'] : ['#ffe38a', '#fff6c2', '#f5b52e'],
+          var spCols = u.rarity === 'transcend'
+            ? ['#ffffff', '#fff6cc', '#ffe066', '#ffd24d']
+            : (u.rarity === 'mythic' ? ['#ff6b8a', '#ffd34a', '#6ff0a0', '#6cc8ff', '#c78bff'] : ['#ffe38a', '#fff6c2', '#f5b52e']);
+          burstAt(sp.x, sp.y - 6, (u.rarity === 'mythic' || u.rarity === 'transcend') ? 22 : 14,
+            spCols,
             0.07, 700, now, 'star');
         } else {
           burstAt(sp.x, sp.y - 6, 6, u.rarity === 'rare' ? ['#c4b5fd', '#ffffff'] : ['#ffffff', '#fdf2c4'], 0.05, 420, now, 'dot');
         }
-        if (u.rarity === 'mythic') {
+        if (u.rarity === 'mythic' || u.rarity === 'transcend') {
           flashStart = now;
           for (var m = 0; m < 26; m++) {
             addParticle(Math.random() * C.WORLD_W, -6 - Math.random() * 30, (Math.random() - 0.5) * 0.02,
@@ -372,7 +375,7 @@
       if (p.kind !== 'summon') continue;
       var q = (now - p.t0) / p.life;
       if (q >= 1) continue;
-      var col = p.rarity === 'mythic' ? '#ff8ad8' : p.rarity === 'legend' ? '#ffd34a' : p.rarity === 'rare' ? '#a78bfa' : '#9fe7ff';
+      var col = p.rarity === 'transcend' ? '#ffe680' : p.rarity === 'mythic' ? '#ff8ad8' : p.rarity === 'legend' ? '#ffd34a' : p.rarity === 'rare' ? '#a78bfa' : '#9fe7ff';
       ctx.save();
       ctx.translate(p.x, p.y + 6);
       ctx.scale(1, 0.42 * AF);
