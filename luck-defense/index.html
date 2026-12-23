@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>운빨 디펜스 — 합성·강화·올인 30웨이브</title>
-  <meta name="description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 30웨이브 보스를 막는 운빨 디펜스!">
+  <title>운빨 디펜스 — 합성·강화·올인 갈래길</title>
+  <meta name="description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 두 갈래 길의 적을 막는 운빨 디펜스!">
   <meta name="robots" content="index,follow">
-  <meta property="og:title" content="운빨 디펜스 — 합성·강화·올인 30웨이브">
-  <meta property="og:description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 30웨이브 보스를 막는 1인 디펜스!">
+  <meta property="og:title" content="운빨 디펜스 — 합성·강화·올인 갈래길">
+  <meta property="og:description" content="코인으로 유닛을 뽑고 합성·강화·올인으로 두 갈래 길의 적을 막는 1인 디펜스!">
   <meta property="og:url" content="https://jwapyonara.com/luck-defense/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://jwapyonara.com/luck-defense/og.png">
@@ -48,6 +48,13 @@
       gap: 5px;
       position: relative;
       overflow: hidden;
+    }
+    .phone.mode-branch {
+      max-height: none;
+    }
+    .phone.mode-branch .board-wrap {
+      flex-shrink: 1;
+      min-height: 0;
     }
     button {
       min-height: 44px;
@@ -665,7 +672,7 @@
     <div class="unit-bar" id="unitBar">
       <img id="unitThumb" class="unit-thumb" alt="선택 유닛" onerror="this.style.display='none'">
       <div class="unit-info-text">
-        <div class="unit-main" id="unitMain">슬롯(1~12)을 눌러 유닛을 선택하세요</div>
+        <div class="unit-main" id="unitMain">슬롯을 눌러 유닛을 선택하세요</div>
         <div class="unit-sub" id="statusMsg">게임 코인으로 유닛을 뽑아 웨이브를 막으세요</div>
       </div>
     </div>
@@ -735,6 +742,7 @@
         <div class="start-menu">
           <button type="button" class="btn-primary" id="btnStartNew">새 판 시작</button>
           <button type="button" id="btnResume" style="display:none;">이어하기</button>
+          <div id="resumeMultiWrap" class="resume-multi-wrap" style="display:none; gap:8px; flex-wrap:wrap; justify-content:center; width:100%;"></div>
           <div class="start-sub-actions launch-sub-grid">
             <button type="button" id="btnStartRank">🏆 순위</button>
             <button type="button" id="btnStartHelp">❔ 도움말</button>
@@ -772,6 +780,7 @@
             <div class="ng-grid mode-grid" id="modeGrid">
               <button type="button" class="ng-card selected" id="btnModeW30" data-mode="w30"><span>30웨이브 기본</span></button>
               <button type="button" class="ng-card" id="btnModeW100" data-mode="w100"><span>100웨이브 장기전</span></button>
+              <button type="button" class="ng-card" id="btnModeBranch" data-mode="branch" style="display:none;"><span>갈래길 (100W)</span></button>
               <button type="button" class="ng-card" id="btnModeInf" data-mode="inf"><span>무한</span></button>
             </div>
             <div class="ng-info" id="modeInfo">기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.</div>
@@ -953,6 +962,7 @@
         <div class="rank-mode-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankModeW30">30웨이브</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeW100">100웨이브</button>
+          <button type="button" class="rank-tab-btn" id="btnRankModeBranch" style="display:none;">갈래길</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeInf">무한</button>
         </div>
         <div class="rank-tabs">
@@ -1004,6 +1014,7 @@
   <script src="rules.js"></script>
   <script src="rules-100.js"></script>
   <script src="rules-inf.js"></script>
+  <script src="rules-branch.js"></script>
   <script src="engine.js"></script>
   <script src="setup.js"></script>
   <script src="assets/sprites.js"></script>
@@ -1018,9 +1029,34 @@
       'use strict';
 
       var DEFAULT_MAP_ID = 'spring';
+      var BRANCH_OPEN_MS = 1798005600000;
+      function getNowMs(overrideMs) {
+        if (typeof overrideMs === 'number' && Number.isFinite(overrideMs)) return overrideMs;
+        try {
+          if (typeof location !== 'undefined' && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:')) {
+            var m = /[?&]now=([^&#]+)/.exec(location.search || '');
+            if (m) {
+              var n = Number(decodeURIComponent(m[1]));
+              if (Number.isFinite(n)) return n;
+            }
+            if (typeof window.__LUCK_TEST_NOW__ === 'number' && Number.isFinite(window.__LUCK_TEST_NOW__)) {
+              return window.__LUCK_TEST_NOW__;
+            }
+          }
+        } catch (_) {}
+        return Date.now();
+      }
+      function isBranchOpen(overrideMs) {
+        return getNowMs(overrideMs) >= BRANCH_OPEN_MS;
+      }
+      window.__LUCK_BRANCH_OPEN_MS__ = BRANCH_OPEN_MS;
+      window.__LUCK_GET_NOW_MS__ = getNowMs;
+      window.__LUCK_IS_BRANCH_OPEN__ = isBranchOpen;
+
       var SAVE_KEY_W30 = 'zw_luck_defense_save_v2';
       var SAVE_KEY_W100 = 'zw_luck_defense_100_save_v2';
       var SAVE_KEY_INF = 'zw_luck_defense_inf_save_v2';
+      var SAVE_KEY_BRANCH = 'zw_luck_defense_branch_save_v2';
       var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
       var MODE_CFG = {
         w30: {
@@ -1042,6 +1078,16 @@
           cloudSync: false,
           desc: '한 판이 길어요(1배속 약 50~60분 추정, 10배속까지 빠르게 할 수 있어요). 이어하기로 나눠 할 수 있어요. 시간 보너스로 순위가 갈려요.',
           cloudNote: '100웨이브 판은 이 폰에만 저장돼요.'
+        },
+        branch: {
+          key: 'branch',
+          label: '갈래길',
+          saveKey: SAVE_KEY_BRANCH,
+          pendingKey: PENDING_KEY + '_branch',
+          bestSuffix: '_branch',
+          cloudSync: false,
+          desc: '두 갈래 길 · 판마다 랜덤 16자리 · 100웨이브 모드예요.',
+          cloudNote: '갈래길 모드 판은 이 폰에만 저장돼요.'
         },
         inf: {
           key: 'inf',
@@ -1225,6 +1271,7 @@
       function getBestKey(mapId, mode) {
         var base = 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
         if (mode === 'inf') return base + '_inf';
+        if (mode === 'branch') return base + '_branch';
         if (mode === 'w100') return base + '_100';
         return base;
       }
@@ -1233,18 +1280,91 @@
         var m = normalizeMode(mode);
         if (LS && typeof LS.resolveBaseRules === 'function') {
           var r = LS.resolveBaseRules(null, m);
-          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100) || (m === 'inf' && (r.infinite === true || r.totalWaves >= 500)))) return r;
+          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100 && r.modeId !== 'branch') || (m === 'branch' && r.modeId === 'branch') || (m === 'inf' && (r.infinite === true || r.totalWaves >= 500)))) return r;
         }
         if (m === 'inf' && window.LUCK_DEFENSE_RULES_INF) return window.LUCK_DEFENSE_RULES_INF;
+        if (m === 'branch' && window.LUCK_DEFENSE_RULES_BRANCH) return window.LUCK_DEFENSE_RULES_BRANCH;
         if (m === 'w100' && window.LUCK_DEFENSE_RULES_100) return window.LUCK_DEFENSE_RULES_100;
         return window.LUCK_DEFENSE_RULES || window.LUCK_RULES || BASE_RULES;
+      }
+
+      function updateBranchCanvasLayout() {
+        if (!canvas) return;
+        var phoneEl = document.getElementById('phoneRoot');
+        if (currentMode === 'branch') {
+          if (phoneEl) phoneEl.classList.add('mode-branch');
+          canvas.width = 320 * CANVAS_DPR;
+          canvas.height = 460 * CANVAS_DPR;
+          var nonCanvasH = 0;
+          if (phoneEl) {
+            var ch = phoneEl.children;
+            for (var ci = 0; ci < ch.length; ci++) {
+              var el = ch[ci];
+              if (el.id === 'ldFxLayer' || (el.classList && (el.classList.contains('board-wrap') || el.classList.contains('overlay')))) continue;
+              var posStyle = window.getComputedStyle ? window.getComputedStyle(el).position : '';
+              if (posStyle === 'absolute' || posStyle === 'fixed') continue;
+              if (el.offsetHeight > 0) nonCanvasH += el.offsetHeight + 5;
+            }
+            nonCanvasH += 80; // body/phone/board-wrap 여백 + 동적 여유
+          }
+          if (nonCanvasH < 200) nonCanvasH = 296;
+          var availH = Math.max(220, (window.innerHeight || 667) - nonCanvasH);
+          var availW = Math.min(320, ((phoneEl && phoneEl.clientWidth) ? phoneEl.clientWidth : 375) - 24);
+          var scale = Math.min(1, availH / 460, availW / 320);
+          canvas.style.width = Math.round(320 * scale) + 'px';
+          canvas.style.height = Math.round(460 * scale) + 'px';
+        } else {
+          if (phoneEl) phoneEl.classList.remove('mode-branch');
+          canvas.width = 320 * CANVAS_DPR;
+          canvas.height = 340 * CANVAS_DPR;
+          canvas.style.width = '';
+          canvas.style.height = '';
+        }
+      }
+
+      function syncWorldMetrics() {
+        WORLD_W = (RULES && RULES.grid && RULES.grid.width) ? RULES.grid.width : 324;
+        WORLD_H = (RULES && RULES.grid && RULES.grid.height) ? RULES.grid.height : 396;
+        SCALE_X = canvas.width / WORLD_W;
+        SCALE_Y = canvas.height / WORLD_H;
+        ASPECT_FIX = SCALE_X / SCALE_Y;
+        bgLayer = null;
+        bgLayerKey = '';
+        bossEdgeGrad = null;
+        activeSlotCache = { key: '', slots: null };
+        if (typeof FX !== 'undefined' && FX && RULES) {
+          FX.setup({
+            ctx: ctx,
+            RULES: RULES,
+            ASPECT_FIX: ASPECT_FIX,
+            WORLD_W: WORLD_W,
+            getSprite: getSprite,
+            getSlotPos: getSlotPos,
+            getWhite: function (name, img) { return getWhiteSprite(name, img); },
+            coinTarget: function () {
+              var el = document.getElementById('hudCoins');
+              if (!el) return { x: WORLD_W * 0.6, y: -20 };
+              var r = el.getBoundingClientRect();
+              var c = canvas.getBoundingClientRect();
+              if (!c.width) return { x: WORLD_W * 0.6, y: -20 };
+              return {
+                x: (r.left + r.width / 2 - c.left) * (WORLD_W / c.width),
+                y: (r.top + r.height / 2 - c.top) * (WORLD_H / c.height)
+              };
+            }
+          });
+        }
       }
 
       function setActiveMode(mode) {
         currentMode = normalizeMode(mode);
         BASE_RULES = resolveModeRules(currentMode);
-        RULES = (game && game.rules) ? game.rules : BASE_RULES;
+        // 지금 판이 같은 모드일 때만 그 판의 규칙을 쓴다(갈래길 판 규칙이 30·100 화면에 섞이지 않게)
+        var sameModeGame = game && game.rules && normalizeMode(game.setup && game.setup.mode) === currentMode;
+        RULES = sameModeGame ? game.rules : BASE_RULES;
         window.LUCK_ACTIVE_RULES = RULES;
+        updateBranchCanvasLayout();
+        syncWorldMetrics();
         var logoSub = document.getElementById('startLogoSub');
         if (logoSub) logoSub.textContent = currentMode === 'inf' ? '무한 웨이브 · 1인 디펜스' : (RULES.totalWaves + ' 웨이브 · 1인 디펜스');
         if (!state && elStatusMsg) {
@@ -1256,9 +1376,13 @@
       }
 
       function syncGameRefs() {
+        var prevRules = RULES;
         state = game ? game.state : null;
         RULES = (game && game.rules) ? game.rules : BASE_RULES;
         window.LUCK_ACTIVE_RULES = RULES;
+        if (prevRules !== RULES) {
+          syncWorldMetrics();
+        }
       }
 
       var canvas = document.getElementById('gameCanvas');
@@ -1272,6 +1396,7 @@
       var WORLD_H = RULES ? RULES.grid.height : 396;
       var SCALE_X = canvas.width / WORLD_W;
       var SCALE_Y = canvas.height / WORLD_H;
+      var activeSlotCache = { key: '', slots: null };
 
       var unitMap = {};
       if (RULES && RULES.unitTypes) {
@@ -1442,6 +1567,7 @@
       var modalNewGame = document.getElementById('modal-new-game');
       var btnModeW30 = document.getElementById('btnModeW30');
       var btnModeW100 = document.getElementById('btnModeW100');
+      var btnModeBranch = document.getElementById('btnModeBranch');
       var btnModeInf = document.getElementById('btnModeInf');
       var modeInfo = document.getElementById('modeInfo');
       var modeCloudNote = document.getElementById('modeCloudNote');
@@ -1496,6 +1622,7 @@
       var rankOverlay = document.getElementById('rankOverlay');
       var btnRankModeW30 = document.getElementById('btnRankModeW30');
       var btnRankModeW100 = document.getElementById('btnRankModeW100');
+      var btnRankModeBranch = document.getElementById('btnRankModeBranch');
       var btnRankModeInf = document.getElementById('btnRankModeInf');
       var rankModeNote = document.getElementById('rankModeNote');
       var activeRankMode = 'w30';
@@ -1553,19 +1680,24 @@
         return next;
       }
 
+      // 저장 칸은 화면에서 고른 모드가 아니라 '지금 판의 모드'로 정한다(다른 모드 저장 덮어쓰기 방지)
+      function gameSaveMode() {
+        return game ? normalizeMode(game.setup && game.setup.mode) : currentMode;
+      }
+
       function saveGame() {
         if (!game) return;
         try {
           var res = game.serialize();
           if (res && res.ok && res.payload) {
-            localStorage.setItem(saveKeyFor(currentMode), res.payload);
+            localStorage.setItem(saveKeyFor(gameSaveMode()), res.payload);
           }
         } catch (_) {}
       }
 
       function clearSave() {
         try {
-          localStorage.removeItem(saveKeyFor(currentMode));
+          localStorage.removeItem(saveKeyFor(gameSaveMode()));
         } catch (_) {}
       }
 
@@ -1577,16 +1709,51 @@
         } catch (_) { return false; }
       }
 
-      function hasSavedGame() {
-        if (!LG) return false;
-        try {
-          var raw = localStorage.getItem(saveKeyFor(currentMode));
-          if (!raw) return false;
-          var res = LG.restore(raw);
-          return Boolean(res && res.ok && res.payload && res.payload.state && !res.payload.state.ended && savedClassAllowed(res.payload));
-        } catch (_) {
-          return false;
+      function findSavedGameMode(preferredMode) {
+        if (!LG) return null;
+        var order = [];
+        var pref = normalizeMode(preferredMode || currentMode);
+        if (pref !== 'branch' || isBranchOpen()) order.push(pref);
+        var allModes = isBranchOpen() ? ['branch', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
+        for (var i = 0; i < allModes.length; i++) {
+          if (order.indexOf(allModes[i]) < 0) order.push(allModes[i]);
         }
+        for (var j = 0; j < order.length; j++) {
+          var m = order[j];
+          try {
+            var raw = localStorage.getItem(saveKeyFor(m));
+            if (!raw) continue;
+            var res = LG.restore(raw);
+            if (res && res.ok && res.payload && res.payload.state && !res.payload.state.ended && savedClassAllowed(res.payload)
+              && normalizeMode(res.payload.setup && res.payload.setup.mode) === m) { // 칸과 판의 모드가 다르면 이어하지 않는다(다른 저장 덮어쓰기 방지)
+              return m;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      function findAllSavedGameModes() {
+        var list = [];
+        if (!LG) return list;
+        var allModes = isBranchOpen() ? ['branch', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
+        for (var i = 0; i < allModes.length; i++) {
+          var m = allModes[i];
+          try {
+            var raw = localStorage.getItem(saveKeyFor(m));
+            if (!raw) continue;
+            var res = LG.restore(raw);
+            if (res && res.ok && res.payload && res.payload.state && !res.payload.state.ended && savedClassAllowed(res.payload)
+              && normalizeMode(res.payload.setup && res.payload.setup.mode) === m) { // 칸과 판의 모드가 다르면 이어하지 않는다(다른 저장 덮어쓰기 방지)
+              list.push({ mode: m, wave: Number(res.payload.state.wave) || 1 });
+            }
+          } catch (_) {}
+        }
+        return list;
+      }
+
+      function hasSavedGame() {
+        return Boolean(findSavedGameMode(currentMode));
       }
 
       function setStatus(msg, tone) {
@@ -1594,11 +1761,31 @@
         elStatusMsg.className = 'unit-sub' + (tone ? ' ' + tone : '');
       }
 
+      function getActiveSlots() {
+        if (!RULES) return [];
+        if (RULES.randomSlots && window.LuckDefense && typeof window.LuckDefense.getLayoutSlots === 'function') {
+          var seedVal = (state && state.seed) ? state.seed : (RULES.defaultSeed || 20261217);
+          var cKey = String(seedVal) + '|' + String(RULES.layoutVersion || 1) + '|' + String(RULES.maxSlots || 16) + '|' + String(RULES.modeId || '');
+          if (activeSlotCache.key !== cKey || !activeSlotCache.slots) {
+            var gen = window.LuckDefense.getLayoutSlots(seedVal, RULES);
+            activeSlotCache.key = cKey;
+            activeSlotCache.slots = (gen && Array.isArray(gen.slots)) ? gen.slots : (RULES.slots || []);
+            window.LUCK_ACTIVE_SLOTS = activeSlotCache.slots;
+          }
+          return activeSlotCache.slots;
+        }
+        window.LUCK_ACTIVE_SLOTS = RULES.slots || [];
+        return RULES.slots || [];
+      }
+
       function getSlotPos(slotIdx) {
-        var pt = RULES.slots[slotIdx];
+        var slots = getActiveSlots();
+        var pt = slots[slotIdx];
+        if (!pt) return { x: 0, y: 0 };
         var ts = RULES.grid.tileSize;
         return { x: pt[0] * ts + ts / 2, y: pt[1] * ts + ts / 2 };
       }
+      window.LUCK_GET_SLOT_POS = getSlotPos;
 
       function getUnitAtSlot(slotIdx) {
         if (!state) return null;
@@ -1940,7 +2127,7 @@
           elUnitMain.textContent = '[' + (selectedSlot + 1) + '번 슬롯] 비어 있음 · 뽑기를 누르면 여기에 놓여요';
           if (elUnitThumb) elUnitThumb.style.display = 'none';
         } else {
-          elUnitMain.textContent = '슬롯(1~12)을 눌러 유닛을 선택하세요 (' + state.units.length + '/' + RULES.maxSlots + ')';
+          elUnitMain.textContent = '슬롯(1~' + getActiveSlots().length + ')을 눌러 유닛을 선택하세요 (' + state.units.length + '/' + RULES.maxSlots + ')';
           if (elUnitThumb) elUnitThumb.style.display = 'none';
         }
 
@@ -2036,10 +2223,22 @@
       }
 
       function buildBgLayer() {
-        var bgImg = getSprite('bg-map');
+        var isMultiPath = Array.isArray(RULES.paths) && RULES.paths.length > 1;
+        var bgImg = isMultiPath ? null : getSprite('bg-map');
         var startImg = getSprite('marker-start');
         var baseImg = getSprite('marker-base');
-        var key = (bgImg ? 'b' : '-') + (startImg ? 's' : '-') + (baseImg ? 'c' : '-');
+        var slots = getActiveSlots();
+        var slotSig = slots.map(function (s) { return s[0] + ',' + s[1]; }).join(';');
+        var key = [
+          currentMode,
+          WORLD_W,
+          WORLD_H,
+          state ? state.seed : (RULES.defaultSeed || 0),
+          slotSig,
+          bgImg ? 'b' : '-',
+          startImg ? 's' : '-',
+          baseImg ? 'c' : '-'
+        ].join('|');
         if (bgLayer && key === bgLayerKey) return bgLayer;
         var layer = document.createElement('canvas');
         layer.width = canvas.width;
@@ -2047,7 +2246,7 @@
         var g = layer.getContext('2d');
         g.scale(SCALE_X, SCALE_Y);
         var ts = RULES.grid.tileSize;
-        var wps = RULES.pathWaypoints;
+        var pathList = isMultiPath ? RULES.paths : [RULES.pathWaypoints];
         if (bgImg) {
           g.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
         } else {
@@ -2055,20 +2254,28 @@
           g.fillRect(0, 0, WORLD_W, WORLD_H);
           g.lineCap = 'round';
           g.lineJoin = 'round';
-          g.beginPath();
-          for (var wi0 = 0; wi0 < wps.length; wi0++) {
-            var wx0 = wps[wi0][0] * ts + ts / 2;
-            var wy0 = wps[wi0][1] * ts + ts / 2;
-            if (wi0 === 0) g.moveTo(0, wy0);
-            else g.lineTo(wx0, wy0);
+          for (var pi = 0; pi < pathList.length; pi++) {
+            var wps = pathList[pi];
+            g.beginPath();
+            for (var wi0 = 0; wi0 < wps.length; wi0++) {
+              var wx0 = wps[wi0][0] * ts + ts / 2;
+              var wy0 = wps[wi0][1] * ts + ts / 2;
+              if (wi0 === 0) {
+                var edgeX = wps[wi0][0] === 0 ? 0 : (wps[wi0][0] >= RULES.grid.cols - 1 ? WORLD_W : wx0);
+                g.moveTo(edgeX, wy0);
+                if (edgeX !== wx0) g.lineTo(wx0, wy0);
+              } else {
+                g.lineTo(wx0, wy0);
+              }
+            }
+            g.strokeStyle = '#6b4220';
+            g.lineWidth = 32;
+            g.stroke();
+            g.strokeStyle = '#dcbf86';
+            g.lineWidth = 26;
+            g.stroke();
           }
-          g.strokeStyle = '#6b4220';
-          g.lineWidth = 32;
-          g.stroke();
-          g.strokeStyle = '#dcbf86';
-          g.lineWidth = 26;
-          g.stroke();
-          for (var fs = 0; fs < RULES.slots.length; fs++) {
+          for (var fs = 0; fs < slots.length; fs++) {
             var fp = getSlotPos(fs);
             g.beginPath();
             g.ellipse(fp.x, fp.y + 1, 15, 13, 0, 0, Math.PI * 2);
@@ -2076,26 +2283,29 @@
             g.fill();
           }
         }
-        var s0 = wps[0];
-        var sLast = wps[wps.length - 1];
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.font = 'bold 10px sans-serif';
-        if (startImg) {
-          var sw = 40;
-          var sh = sw * 1.2 * ASPECT_FIX;
-          g.drawImage(startImg, s0[0] * ts + ts / 2 - sw / 2 - 4, s0[1] * ts + ts / 2 + 15 - sh, sw, sh);
-        } else {
-          g.fillStyle = '#9a3412';
-          g.fillText('입구', s0[0] * ts + ts / 2, s0[1] * ts + ts / 2);
-        }
-        if (baseImg) {
-          var cw = 46;
-          var ch = cw * 1.2 * ASPECT_FIX;
-          g.drawImage(baseImg, sLast[0] * ts + ts / 2 - cw / 2, sLast[1] * ts + ts / 2 + 20 - ch, cw, ch);
-        } else {
-          g.fillStyle = '#b91c1c';
-          g.fillText('기지', sLast[0] * ts + ts / 2, sLast[1] * ts + ts / 2);
+        for (var mi = 0; mi < pathList.length; mi++) {
+          var mp = pathList[mi];
+          var s0 = mp[0];
+          var sLast = mp[mp.length - 1];
+          if (startImg) {
+            var sw = 40;
+            var sh = sw * 1.2 * ASPECT_FIX;
+            g.drawImage(startImg, s0[0] * ts + ts / 2 - sw / 2 - (s0[0] >= RULES.grid.cols - 1 ? -4 : 4), s0[1] * ts + ts / 2 + 15 - sh, sw, sh);
+          } else {
+            g.fillStyle = '#9a3412';
+            g.fillText('입구', s0[0] * ts + ts / 2, s0[1] * ts + ts / 2);
+          }
+          if (baseImg) {
+            var cw = 46;
+            var ch = cw * 1.2 * ASPECT_FIX;
+            g.drawImage(baseImg, sLast[0] * ts + ts / 2 - cw / 2, sLast[1] * ts + ts / 2 + 20 - ch, cw, ch);
+          } else {
+            g.fillStyle = '#b91c1c';
+            g.fillText('기지', sLast[0] * ts + ts / 2, sLast[1] * ts + ts / 2);
+          }
         }
         bgLayer = layer;
         bgLayerKey = key;
@@ -2295,9 +2505,10 @@
           }
         }
 
-        // 2. 슬롯 12칸 및 유닛
+        // 2. 슬롯 및 유닛
         var slotImg = getSprite('tile-slot');
-        for (var si = 0; si < RULES.slots.length; si++) {
+        var activeSlots = getActiveSlots();
+        for (var si = 0; si < activeSlots.length; si++) {
           var pos = getSlotPos(si);
           var unit = getUnitAtSlot(si);
           var isSelected = si === selectedSlot;
@@ -2385,7 +2596,7 @@
             if (FX && typeof en.progress === 'number') {
               // 그리는 위치만 둥근 길 중심선 위로(엔진 좌표는 그대로)
               var prg = prevP && typeof prevP.p === 'number' ? prevP.p + (en.progress - prevP.p) * interp : en.progress;
-              FX.pathPoint(prg, fxPt);
+              FX.pathPoint(prg, fxPt, en.pathIndex || 0);
               ex = fxPt.x; ey = fxPt.y; dirX = fxPt.dx; dirY = fxPt.dy;
             } else {
               ex = prevP ? prevP.x + (en.x - prevP.x) * interp : en.x;
@@ -2492,19 +2703,27 @@
             var st = calcUnitStats(u);
             var rSq = st.range * st.range;
             var bestTarget = null;
+            var bestRem = Infinity;
+            var isMulti = RULES && Array.isArray(RULES.paths) && RULES.paths.length > 1;
             for (var e = 0; e < state.enemies.length; e++) {
               var en = state.enemies[e];
               var dx = en.x - pos.x;
               var dy = en.y - pos.y;
               if (dx * dx + dy * dy <= rSq) {
-                if (!bestTarget || en.progress > bestTarget.progress) {
+                if (isMulti && FX && typeof FX.remainingLen === 'function') {
+                  var rem = FX.remainingLen(en.progress, en.pathIndex || 0);
+                  if (!bestTarget || rem < bestRem || (rem === bestRem && en.id < bestTarget.id)) {
+                    bestTarget = en;
+                    bestRem = rem;
+                  }
+                } else if (!bestTarget || en.progress > bestTarget.progress) {
                   bestTarget = en;
                 }
               }
             }
             if (bestTarget && FX) {
-              var tProg = typeof bestTarget.progress === 'number' ? bestTarget.progress : FX.projectProgress(bestTarget.x, bestTarget.y);
-              var tPt = FX.pathPoint(tProg, {});
+              var tProg = typeof bestTarget.progress === 'number' ? bestTarget.progress : FX.projectProgress(bestTarget.x, bestTarget.y, bestTarget.pathIndex || 0);
+              var tPt = FX.pathPoint(tProg, {}, bestTarget.pathIndex || 0);
               FX.onAttack(u, pos.x, pos.y, { id: bestTarget.id, drawX: tPt.x, drawY: tPt.y },
                 ORB_KIND[u.typeId] || 'magic', UNIT_FX_COLOR[u.typeId] || RARITY_COLOR[u.rarity] || '#93c5fd', now);
             } else if (bestTarget && shots.length < MAX_SHOTS) {
@@ -2721,6 +2940,7 @@
         lastResultInfo = {
           mapId: mapId,
           mode: currentMode,
+          totalWaves: RULES.totalWaves,
           difficulty: diffObj ? diffObj.nameKo : '보통',
           className: clsObj ? clsObj.nameKo : '길잡이',
           victory: !!state.victory,
@@ -2779,7 +2999,7 @@
           if (i === 0 && state.enemies) {
             for (var pe = 0; pe < state.enemies.length; pe++) {
               var pen = state.enemies[pe];
-              nextPrevPos[pen.id] = { x: pen.x, y: pen.y, p: pen.progress, t: pen.type };
+              nextPrevPos[pen.id] = { x: pen.x, y: pen.y, p: pen.progress, t: pen.type, pi: pen.pathIndex || 0 };
               prevHpMap[pen.id] = pen.hp;
             }
           }
@@ -2830,7 +3050,7 @@
             if (prevHpMap[cen.id] !== undefined && cen.hp < prevHpMap[cen.id]) {
               enemyHitFlash[cen.id] = lastTickTime + 90;
               if (FX) {
-                var hp0 = FX.pathPoint(cen.progress, {});
+                var hp0 = FX.pathPoint(cen.progress, {}, cen.pathIndex || 0);
                 FX.onDamage(cen.id, prevHpMap[cen.id] - cen.hp, hp0.x, hp0.y - 14, lastTickTime);
               }
             }
@@ -2840,8 +3060,8 @@
           for (var kid in nextPrevPos) {
             if (!aliveMap[kid]) {
               var kp = nextPrevPos[kid];
-              if (FX && typeof kp.p === 'number' && FX.nearEnd(kp.p)) continue;
-              var kpt = FX ? FX.pathPoint(typeof kp.p === 'number' ? kp.p : FX.projectProgress(kp.x, kp.y), {}) : { x: kp.x, y: kp.y };
+              if (FX && typeof kp.p === 'number' && FX.nearEnd(kp.p, kp.pi)) continue;
+              var kpt = FX ? FX.pathPoint(typeof kp.p === 'number' ? kp.p : FX.projectProgress(kp.x, kp.y, kp.pi), {}, kp.pi) : { x: kp.x, y: kp.y };
               emitBus('enemyDeath', { type: kp.t, x: Math.round(kpt.x * SCALE_X), y: Math.round(kpt.y * SCALE_Y) });
               if (FX) {
                 FX.onKill(kpt.x, kpt.y, kp.t, lastTickTime, getSprite('enemy-' + kp.t));
@@ -2911,7 +3131,7 @@
         return randomNick();
       }
       function loadSavedSetup() {
-        var def = { mapId: DEFAULT_MAP_ID, mode: 'w30', diffId: 1, classId: 0, perkId: null, flawId: null };
+        var def = { mapId: DEFAULT_MAP_ID, mode: isBranchOpen() ? 'branch' : 'w30', diffId: 1, classId: 0, perkId: null, flawId: null };
         try {
           var raw = localStorage.getItem(SETUP_LAST_KEY);
           if (!raw) return def;
@@ -2990,10 +3210,24 @@
         if (!LS || !modalNewGame) return;
         showSetupError('');
 
+        var branchOpen = isBranchOpen();
+        if (btnModeW30) btnModeW30.style.display = branchOpen ? 'none' : '';
+        if (btnModeW100) btnModeW100.style.display = branchOpen ? 'none' : '';
+        if (btnModeBranch) btnModeBranch.style.display = branchOpen ? '' : 'none';
+        if (btnModeInf) btnModeInf.style.display = '';
+
         var m = normalizeMode(draftSetup.mode);
+        if (branchOpen && (m === 'w30' || m === 'w100')) {
+          m = 'branch';
+          draftSetup.mode = 'branch';
+        } else if (!branchOpen && m === 'branch') {
+          m = 'w30';
+          draftSetup.mode = 'w30';
+        }
         var modeCfg = MODE_CFG[m];
         if (btnModeW30) btnModeW30.classList.toggle('selected', m === 'w30');
         if (btnModeW100) btnModeW100.classList.toggle('selected', m === 'w100');
+        if (btnModeBranch) btnModeBranch.classList.toggle('selected', m === 'branch');
         if (btnModeInf) btnModeInf.classList.toggle('selected', m === 'inf');
         if (modeInfo) modeInfo.textContent = modeCfg.desc;
         if (modeCloudNote) {
@@ -3193,10 +3427,16 @@
         startLoop();
       }
 
-      function resumeSavedGame() {
+      function resumeSavedGame(explicitMode) {
         if (!LG) return;
         try {
-          var raw = localStorage.getItem(saveKeyFor(currentMode));
+          var pickedMode = (typeof explicitMode === 'string' && explicitMode) ? explicitMode : ((btnResume && btnResume.dataset && btnResume.dataset.resumeMode) || currentMode);
+          var targetMode = findSavedGameMode(pickedMode);
+          if (!targetMode) {
+            openNewGameModal();
+            return;
+          }
+          var raw = localStorage.getItem(saveKeyFor(targetMode));
           var res = LG.restore(raw);
           if (res && res.ok && res.payload && !savedClassAllowed(res.payload)) {
             setStatus('이 저장 판은 아직 열리지 않은 직업이라 이어할 수 없어요', 'err');
@@ -3204,7 +3444,7 @@
           }
           if (res && res.ok && res.payload) {
             game = res.payload;
-            setActiveMode(normalizeMode(game.setup && game.setup.mode));
+            setActiveMode(normalizeMode((game.setup && game.setup.mode) || targetMode));
             syncGameRefs();
             selectedSlot = -1;
             mergeMode = false;
@@ -3235,11 +3475,47 @@
 
       function openStartMenu() {
         paused = true;
-        currentMode = loadSavedSetup().mode;
+        var savedSetupMode = loadSavedSetup().mode;
+        if (isBranchOpen() && (savedSetupMode === 'w30' || savedSetupMode === 'w100')) {
+          savedSetupMode = 'branch';
+        } else if (!isBranchOpen() && savedSetupMode === 'branch') {
+          savedSetupMode = 'w30';
+        }
+        currentMode = savedSetupMode;
         setActiveMode(currentMode);
         startBestVal.textContent = String(readBestScore(DEFAULT_MAP_ID, currentMode));
         if (seedInput) seedInput.value = String(getRandomSeed());
-        btnResume.style.display = hasSavedGame() ? 'inline-flex' : 'none';
+        var resumeMultiWrap = document.getElementById('resumeMultiWrap');
+        var resumableList = isBranchOpen() ? findAllSavedGameModes() : [];
+        if (isBranchOpen() && resumableList.length > 1) {
+          btnResume.style.display = 'none';
+          btnResume.dataset.resumeMode = '';
+          if (resumeMultiWrap) {
+            resumeMultiWrap.innerHTML = '';
+            var modeNames = { branch: '갈래길', inf: '무한', w30: '기본', w100: '100웨이브' };
+            for (var ri = 0; ri < resumableList.length; ri++) {
+              (function (item) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'btn-resume-mode';
+                b.dataset.resumeMode = item.mode;
+                b.textContent = (modeNames[item.mode] || item.mode) + ' 이어하기 (' + item.wave + '웨이브)';
+                b.addEventListener('click', function () { resumeSavedGame(item.mode); });
+                resumeMultiWrap.appendChild(b);
+              })(resumableList[ri]);
+            }
+            resumeMultiWrap.style.display = 'flex';
+          }
+        } else {
+          if (resumeMultiWrap) {
+            resumeMultiWrap.style.display = 'none';
+            resumeMultiWrap.innerHTML = '';
+          }
+          var resumableMode = findSavedGameMode(currentMode);
+          btnResume.style.display = resumableMode ? 'inline-flex' : 'none';
+          btnResume.textContent = '이어하기';
+          btnResume.dataset.resumeMode = resumableMode || '';
+        }
         if (modalNewGame) modalNewGame.classList.remove('show');
         startOverlay.classList.add('show');
         drawCanvas();
@@ -3253,7 +3529,8 @@
         var wy = (ev.clientY - rect.top) * (WORLD_H / rect.height);
 
         var hitSlot = -1;
-        for (var i = 0; i < RULES.slots.length; i++) {
+        var clickSlots = getActiveSlots();
+        for (var i = 0; i < clickSlots.length; i++) {
           var p = getSlotPos(i);
           if (Math.abs(wx - p.x) <= 17 && Math.abs(wy - p.y) <= 17) {
             hitSlot = i;
@@ -3595,6 +3872,9 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-23-branch', date: '2026-12-23', openAt: BRANCH_OPEN_MS, title: '갈래길 모드 추가 (15시부터 열림)', items: [
+          '두 갈래 길 · 판마다 랜덤 16자리 · 100웨이브 갈래길 모드가 추가됐어요. (기존 30·100·무한 진행 판 이어하기는 그대로 가능)'
+        ] },
         { id: '2026-12-21-h', date: '2026-12-21', title: '100웨이브·무한 모드 코인 상점 추가', items: [
           '100웨이브·무한 모드: 남는 코인으로 판 안에서 전체 공격력(+2%/단계, 최대 +40%)·공속(+1.5%/단계, 최대 15% 빨라짐)을 영구 강화할 수 있어요. 기본 모드는 그대로예요.',
           '상점으로 점수가 달라질 수 있어요, 기존 순위와 섞여요.'
@@ -3656,12 +3936,20 @@
       var patchOverlay = document.getElementById('patchOverlay');
       var patchListEl = document.getElementById('patchList');
       var patchNewBadge = document.getElementById('patchNewBadge');
+      function visiblePatchNotes() {
+        var nowMs = getNowMs();
+        return PATCH_NOTES.filter(function (n) {
+          return !(n.openAt && nowMs < n.openAt);
+        });
+      }
       function patchSeen() { try { return localStorage.getItem(PATCH_SEEN_KEY); } catch (_) { return null; } }
-      if (patchNewBadge && PATCH_NOTES[0] && patchSeen() !== PATCH_NOTES[0].id) patchNewBadge.style.display = 'inline-block';
+      var initVisiblePatches = visiblePatchNotes();
+      if (patchNewBadge && initVisiblePatches[0] && patchSeen() !== initVisiblePatches[0].id) patchNewBadge.style.display = 'inline-block';
       if (btnStartPatch && patchOverlay && patchListEl) {
         btnStartPatch.addEventListener('click', function () {
+          var notes = visiblePatchNotes();
           patchListEl.innerHTML = '';
-          PATCH_NOTES.forEach(function (n) {
+          notes.forEach(function (n) {
             var d = document.createElement('div'); d.className = 'patch-item';
             var t = document.createElement('h4'); t.textContent = n.date + ' · ' + n.title; d.appendChild(t);
             var ul = document.createElement('ul');
@@ -3669,7 +3957,7 @@
             d.appendChild(ul); patchListEl.appendChild(d);
           });
           patchOverlay.classList.add('show');
-          try { localStorage.setItem(PATCH_SEEN_KEY, PATCH_NOTES[0].id); } catch (_) {}
+          if (notes[0]) { try { localStorage.setItem(PATCH_SEEN_KEY, notes[0].id); } catch (_) {} }
           if (patchNewBadge) patchNewBadge.style.display = 'none';
         });
         document.getElementById('btnPatchClose').addEventListener('click', function () { patchOverlay.classList.remove('show'); });
@@ -3875,9 +4163,13 @@
 
       function loadRankBoard(period, mode) {
         activeRankPeriod = (period === 'today' || period === 'yesterday') ? period : 'all';
+        var branchOpen = isBranchOpen();
+        if (btnRankModeBranch) btnRankModeBranch.style.display = branchOpen ? '' : 'none';
         if (mode && Object.prototype.hasOwnProperty.call(MODE_CFG, mode)) activeRankMode = mode;
+        if (!branchOpen && activeRankMode === 'branch') activeRankMode = 'w30';
         if (btnRankModeW30) btnRankModeW30.classList.toggle('active', activeRankMode === 'w30');
         if (btnRankModeW100) btnRankModeW100.classList.toggle('active', activeRankMode === 'w100');
+        if (btnRankModeBranch) btnRankModeBranch.classList.toggle('active', activeRankMode === 'branch');
         if (btnRankModeInf) btnRankModeInf.classList.toggle('active', activeRankMode === 'inf');
         var rankCfg = MODE_CFG[normalizeMode(activeRankMode)];
         if (rankModeNote) {
@@ -3900,7 +4192,7 @@
           } else if (res.ok) {
             renderRankRows(res.top);
           } else if (res.kind === 'bad_request') {
-            renderRankMessage('아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
+            renderRankMessage(activeRankMode === 'branch' ? '순위 서버 준비 중' : '아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
           } else {
             renderRankMessage('순위를 불러오지 못했어요.', true);
           }
@@ -3916,6 +4208,7 @@
 
       if (btnRankModeW30) btnRankModeW30.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w30'); });
       if (btnRankModeW100) btnRankModeW100.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'w100'); });
+      if (btnRankModeBranch) btnRankModeBranch.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'branch'); });
       if (btnRankModeInf) btnRankModeInf.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'inf'); });
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
@@ -3926,7 +4219,11 @@
       if (btnStartHelp) btnStartHelp.addEventListener('click', function () { openTutOverlay(null); });
       if (btnModeW30) btnModeW30.addEventListener('click', function () { draftSetup.mode = 'w30'; renderNewGameModal(); });
       if (btnModeW100) btnModeW100.addEventListener('click', function () { draftSetup.mode = 'w100'; renderNewGameModal(); });
+      if (btnModeBranch) btnModeBranch.addEventListener('click', function () { draftSetup.mode = 'branch'; renderNewGameModal(); });
       if (btnModeInf) btnModeInf.addEventListener('click', function () { draftSetup.mode = 'inf'; renderNewGameModal(); });
+      window.addEventListener('resize', function () {
+        if (currentMode === 'branch') updateBranchCanvasLayout();
+      });
 
       if (btnRankRetry) btnRankRetry.addEventListener('click', submitResultRank);
       if (btnRankRenameSubmit) btnRankRenameSubmit.addEventListener('click', submitResultRank);
@@ -4025,7 +4322,7 @@
           startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getRandomSeed());
         });
       }
-      btnResume.addEventListener('click', resumeSavedGame);
+      btnResume.addEventListener('click', function () { resumeSavedGame(); });
       btnRestart.addEventListener('click', function () {
         var s = (game && game.setup) ? game.setup : loadSavedSetup();
         startNewGameWithSetup(s, getRandomSeed());

@@ -35,16 +35,12 @@
 
   // ---------- 길: 꺾임점을 반지름 R 로 둥글게 ----------
   var R = 18;
-  var segs = [];
-  var corners = [];
-  var totalLen = 0;
+  var pathsData = [];
 
-  function buildPath() {
-    var wps = C.RULES.pathWaypoints;
-    var ts = C.RULES.grid.tileSize;
-    segs = [];
-    corners = [];
-    totalLen = 0;
+  function buildSinglePath(wps, ts) {
+    var segs = [];
+    var corners = [];
+    var totalLen = 0;
     for (var i = 0; i < wps.length - 1; i++) {
       var x0 = wps[i][0] * ts + ts / 2, y0 = wps[i][1] * ts + ts / 2;
       var x1 = wps[i + 1][0] * ts + ts / 2, y1 = wps[i + 1][1] * ts + ts / 2;
@@ -68,11 +64,31 @@
         sgn: cross > 0 ? 1 : -1
       });
     }
+    return { segs: segs, corners: corners, totalLen: totalLen };
+  }
+
+  function buildPath() {
+    var ts = C.RULES.grid.tileSize;
+    var rawPaths = (Array.isArray(C.RULES.paths) && C.RULES.paths.length)
+      ? C.RULES.paths
+      : [C.RULES.pathWaypoints];
+    pathsData = [];
+    for (var i = 0; i < rawPaths.length; i++) {
+      pathsData.push(buildSinglePath(rawPaths[i], ts));
+    }
+  }
+
+  function getPathData(pathIndex) {
+    if (!pathsData.length) return { segs: [], corners: [], totalLen: 0 };
+    var idx = (typeof pathIndex === 'number' && pathIndex >= 0 && pathIndex < pathsData.length) ? Math.floor(pathIndex) : 0;
+    return pathsData[idx];
   }
 
   // 진행 거리 → 그릴 위치(둥근 중심선 위) + 진행 방향
-  function pathPoint(prog, out) {
+  function pathPoint(prog, out, pathIndex) {
     out = out || {};
+    var pd = getPathData(pathIndex);
+    var segs = pd.segs, corners = pd.corners, totalLen = pd.totalLen;
     if (prog < 0) prog = 0;
     if (prog > totalLen) prog = totalLen;
     for (var c = 0; c < corners.length; c++) {
@@ -107,7 +123,9 @@
   }
 
   // 엔진 좌표 → 폴리라인에서 가장 가까운 점의 진행 거리(진행값이 없을 때 대비)
-  function projectProgress(x, y) {
+  function projectProgress(x, y, pathIndex) {
+    var pd = getPathData(pathIndex);
+    var segs = pd.segs;
     var best = 0, bestD = 1e18;
     for (var i = 0; i < segs.length; i++) {
       var sg = segs[i];
@@ -698,6 +716,9 @@
     observeUnits: observeUnits, unitPose: unitPose, enemyPose: enemyPose, forgetEnemies: forgetEnemies,
     onAttack: onAttack, onDamage: onDamage, onKill: onKill, onBossAppear: onBossAppear,
     drawWorldBack: drawWorldBack, drawWorld: drawWorld, drawScreen: drawScreen, shakeOffset: shakeOffset,
-    busy: busy, stats: stats, nearEnd: function (p) { return p > totalLen - 14; }, getCorners: function () { return corners; }
+    busy: busy, stats: stats,
+    nearEnd: function (p, pathIndex) { return p > getPathData(pathIndex).totalLen - 14; },
+    getCorners: function (pathIndex) { return getPathData(pathIndex).corners; },
+    remainingLen: function (p, pathIndex) { return Math.max(0, getPathData(pathIndex).totalLen - (Number(p) || 0)); }
   };
 })(window);

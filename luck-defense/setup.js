@@ -12,6 +12,9 @@
       },
       function getRulesInf() {
         return require('./rules-inf.json');
+      },
+      function getRulesBranch() {
+        return require('./rules-branch.json');
       }
     );
   } else {
@@ -27,12 +30,15 @@
       },
       function getRulesInf() {
         return root.LUCK_DEFENSE_RULES_INF || null;
+      },
+      function getRulesBranch() {
+        return root.LUCK_DEFENSE_RULES_BRANCH || null;
       }
     );
     root.LuckSetup = exportsObj.LuckSetup;
     root.LuckGame = exportsObj.LuckGame;
   }
-}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf) {
+}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf, getRulesBranch) {
   'use strict';
 
   function deepFreeze(obj) {
@@ -394,7 +400,8 @@
   var MODES = deepFreeze({
     w30: { key: 'w30', canonicalPrefix: '', setupPrefix: '' },
     w100: { key: 'w100', canonicalPrefix: 'w100|', setupPrefix: 'w100-' },
-    inf: { key: 'inf', canonicalPrefix: 'inf|', setupPrefix: 'inf-' }
+    inf: { key: 'inf', canonicalPrefix: 'inf|', setupPrefix: 'inf-' },
+    branch: { key: 'branch', canonicalPrefix: 'branch|', setupPrefix: 'branch-' }
   });
 
   var ALLOWED_SETUP_KEYS = {
@@ -435,7 +442,7 @@
       return errResult('CONFLICT_PERK_FLAW', '같은 번호의 장점과 약점은 함께 고를 수 없습니다.');
     }
     if (setup.mode !== undefined && !Object.prototype.hasOwnProperty.call(MODES, setup.mode)) {
-      return errResult('INVALID_MODE', 'mode는 w30, w100 또는 inf여야 합니다.');
+      return errResult('INVALID_MODE', 'mode는 w30, w100, inf 또는 branch여야 합니다.');
     }
     return okResult(true);
   }
@@ -751,6 +758,9 @@
   function resolveBaseRules(baseRules, mode) {
     if (baseRules) {
       return baseRules;
+    }
+    if (mode === 'branch') {
+      return typeof getRulesBranch === 'function' ? getRulesBranch() : null;
     }
     if (mode === 'inf') {
       return typeof getRulesInf === 'function' ? getRulesInf() : null;

@@ -10,7 +10,8 @@
 
   var MODE_GAME_IDS = {
     w100: 'luck-defense-100',
-    inf: 'luck-defense-inf'
+    inf: 'luck-defense-inf',
+    branch: 'luck-defense-branch'
   };
 
   function rankGameId(mapId, mode) {

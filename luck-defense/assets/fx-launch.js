@@ -119,11 +119,27 @@
   }
   function slotPoint(slot) {
     var g = geo();
-    var s = SLOTS[slot];
+    var rules = global.LUCK_ACTIVE_RULES || global.LUCK_DEFENSE_RULES;
+    var worldW = (rules && rules.grid && rules.grid.width) ? rules.grid.width : WORLD_W;
+    var worldH = (rules && rules.grid && rules.grid.height) ? rules.grid.height : WORLD_H;
+    var tile = (rules && rules.grid && rules.grid.tileSize) ? rules.grid.tileSize : TILE;
+    if (typeof global.LUCK_GET_SLOT_POS === 'function' && g.cr.width) {
+      var pos = global.LUCK_GET_SLOT_POS(slot);
+      if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+        return {
+          x: g.ox + pos.x * g.cr.width / worldW,
+          y: g.oy + pos.y * g.cr.height / worldH
+        };
+      }
+    }
+    var slots = (Array.isArray(global.LUCK_ACTIVE_SLOTS) && global.LUCK_ACTIVE_SLOTS.length)
+      ? global.LUCK_ACTIVE_SLOTS
+      : ((rules && Array.isArray(rules.slots) && rules.slots.length) ? rules.slots : SLOTS);
+    var s = slots[slot];
     if (!s || !g.cr.width) return { x: g.ox + g.cr.width / 2, y: g.oy + g.cr.height / 2 };
     return {
-      x: g.ox + (s[0] * TILE + TILE / 2) * g.cr.width / WORLD_W,
-      y: g.oy + (s[1] * TILE + TILE / 2) * g.cr.height / WORLD_H
+      x: g.ox + (s[0] * tile + tile / 2) * g.cr.width / worldW,
+      y: g.oy + (s[1] * tile + tile / 2) * g.cr.height / worldH
     };
   }
   function boardCenter() {

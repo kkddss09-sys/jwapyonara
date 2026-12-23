@@ -77,15 +77,11 @@
     return val;
   }
 
-  // ===== 단일 길 계산 (타워-대전-1206 길 방식 참고) =====
+  // ===== 단일 및 다중 길 계산 =====
   var pathCache = new WeakMap();
+  var layoutCache = new WeakMap();
 
-  function getPathInfo(rules) {
-    if (pathCache.has(rules)) {
-      return pathCache.get(rules);
-    }
-    var tileSize = rules.grid.tileSize;
-    var waypoints = rules.pathWaypoints;
+  function buildPathData(waypoints, tileSize) {
     var segments = [];
     var totalLen = 0;
     for (var i = 0; i < waypoints.length - 1; i++) {
@@ -109,6 +105,21 @@
       });
       totalLen += len;
     }
+    return { waypoints: waypoints, segments: segments, totalLen: totalLen };
+  }
+
+  function getPathInfo(rules) {
+    if (pathCache.has(rules)) {
+      return pathCache.get(rules);
+    }
+    var tileSize = rules.grid.tileSize;
+    var rawPaths = (Array.isArray(rules.paths) && rules.paths.length > 0)
+      ? rules.paths
+      : [rules.pathWaypoints];
+    var paths = [];
+    for (var p = 0; p < rawPaths.length; p++) {
+      paths.push(buildPathData(rawPaths[p], tileSize));
+    }
     var slotPoints = [];
     for (var s = 0; s < rules.slots.length; s++) {
       slotPoints.push({
@@ -116,17 +127,23 @@
         y: rules.slots[s][1] * tileSize + tileSize / 2
       });
     }
-    var info = { segments: segments, totalLen: totalLen, slotPoints: slotPoints };
+    var info = {
+      paths: paths,
+      segments: paths[0].segments,
+      totalLen: paths[0].totalLen,
+      slotPoints: slotPoints
+    };
     pathCache.set(rules, info);
     return info;
   }
 
-  function getPointAtProgress(pathInfo, progress) {
-    var segs = pathInfo.segments;
+  function getPointAtProgress(pathInfo, progress, pathIndex) {
+    var pObj = (pathInfo.paths && pathInfo.paths[pathIndex || 0]) || pathInfo;
+    var segs = pObj.segments;
     if (progress <= 0) {
       return { x: segs[0].x0, y: segs[0].y0 };
     }
-    if (progress >= pathInfo.totalLen) {
+    if (progress >= pObj.totalLen) {
       var last = segs[segs.length - 1];
       return { x: last.x1, y: last.y1 };
     }
@@ -142,6 +159,175 @@
     }
     var tail = segs[segs.length - 1];
     return { x: tail.x1, y: tail.y1 };
+  }
+
+  function distPointToSeg(px, py, seg) {
+    var lenSq = seg.dx * seg.dx + seg.dy * seg.dy;
+    if (lenSq <= 0) {
+      var ex = px - seg.x0;
+      var ey = py - seg.y0;
+      return Math.sqrt(ex * ex + ey * ey);
+    }
+    var t = ((px - seg.x0) * seg.dx + (py - seg.y0) * seg.dy) / lenSq;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    var cx = seg.x0 + seg.dx * t;
+    var cy = seg.y0 + seg.dy * t;
+    var dx = px - cx;
+    var dy = py - cy;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function getLayoutSlots(seed, rules) {
+    var pathInfo = getPathInfo(rules);
+    if (rules.randomSlots !== true) {
+      return {
+        slots: rules.slots,
+        slotPoints: pathInfo.slotPoints,
+        layoutVersion: rules.layoutVersion || 1
+      };
+    }
+    var normSeed = normalizeSeed(seed, rules);
+    var layoutVer = Number.isInteger(rules.layoutVersion) ? rules.layoutVersion : 1;
+    var cacheKey = String(normSeed) + ':' + String(layoutVer);
+    var ruleCache = layoutCache.get(rules);
+    if (ruleCache && ruleCache[cacheKey]) {
+      return ruleCache[cacheKey];
+    }
+
+    var grid = rules.grid;
+    var tileSize = grid.tileSize;
+    var cfg = rules.layoutConfig || {};
+    var slotCount = rules.maxSlots;
+    var minDist = typeof cfg.minDistFromPath === 'number' ? cfg.minDistFromPath : 32;
+    var maxDist = typeof cfg.maxDistFromPath === 'number' ? cfg.maxDistFromPath : 108;
+    var minGap = typeof cfg.minSlotGap === 'number' ? cfg.minSlotGap : 38;
+    var minGapSq = minGap * minGap;
+    var minCovered = Number.isInteger(cfg.minCoveredPerPath) ? cfg.minCoveredPerPath : 5;
+    var baseRange = typeof cfg.baseRange === 'number' ? cfg.baseRange : 105;
+
+    var pathTiles = Object.create(null);
+    for (var p = 0; p < pathInfo.paths.length; p++) {
+      var wps = pathInfo.paths[p].waypoints;
+      for (var w = 0; w < wps.length - 1; w++) {
+        var c0 = Math.round(wps[w][0]);
+        var r0 = Math.round(wps[w][1]);
+        var c1 = Math.round(wps[w + 1][0]);
+        var r1 = Math.round(wps[w + 1][1]);
+        var steps = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0), 1);
+        for (var st = 0; st <= steps; st++) {
+          var cc = Math.round(c0 + ((c1 - c0) * st) / steps);
+          var rr = Math.round(r0 + ((r1 - r0) * st) / steps);
+          pathTiles[cc + ',' + rr] = true;
+        }
+      }
+    }
+
+    var candidates = [];
+    for (var r = 0; r < grid.rows; r++) {
+      for (var c = 0; c < grid.cols; c++) {
+        if (pathTiles[c + ',' + r]) continue;
+        var px = c * tileSize + tileSize / 2;
+        var py = r * tileSize + tileSize / 2;
+        var pathDists = [];
+        var nearest = Infinity;
+        for (var pi = 0; pi < pathInfo.paths.length; pi++) {
+          var segs = pathInfo.paths[pi].segments;
+          var pd = Infinity;
+          for (var si = 0; si < segs.length; si++) {
+            var d = distPointToSeg(px, py, segs[si]);
+            if (d < pd) pd = d;
+          }
+          pathDists.push(pd);
+          if (pd < nearest) nearest = pd;
+        }
+        if (nearest >= minDist && nearest <= maxDist) {
+          candidates.push({ col: c, row: r, x: px, y: py, pathDists: pathDists });
+        }
+      }
+    }
+
+    var rngState = hash32(String(normSeed) + ':' + String(layoutVer), 'layout');
+    var chosen = null;
+    for (var attempt = 0; attempt < 200; attempt++) {
+      var pool = candidates.slice();
+      for (var i = pool.length - 1; i > 0; i--) {
+        var rStep = mulberry32Step(rngState);
+        rngState = rStep.state;
+        var j = Math.floor(rStep.value * (i + 1));
+        var tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      var picked = [];
+      for (var k = 0; k < pool.length && picked.length < slotCount; k++) {
+        var cand = pool[k];
+        var okGap = true;
+        for (var m = 0; m < picked.length; m++) {
+          var dx = cand.x - picked[m].x;
+          var dy = cand.y - picked[m].y;
+          if (dx * dx + dy * dy < minGapSq) {
+            okGap = false;
+            break;
+          }
+        }
+        if (okGap) picked.push(cand);
+      }
+      if (picked.length === slotCount) {
+        var okCov = true;
+        for (var cp = 0; cp < pathInfo.paths.length; cp++) {
+          var cov = 0;
+          for (var ps = 0; ps < picked.length; ps++) {
+            if (picked[ps].pathDists[cp] <= baseRange) cov += 1;
+          }
+          if (cov < minCovered) {
+            okCov = false;
+            break;
+          }
+        }
+        if (okCov) {
+          chosen = picked;
+          break;
+        }
+      }
+    }
+
+    var finalSlots = [];
+    var finalPoints = [];
+    if (chosen && chosen.length === slotCount) {
+      for (var fs = 0; fs < chosen.length; fs++) {
+        finalSlots.push([chosen[fs].col, chosen[fs].row]);
+        finalPoints.push({ x: chosen[fs].x, y: chosen[fs].y });
+      }
+    } else {
+      for (var fb = 0; fb < rules.slots.length; fb++) {
+        finalSlots.push([rules.slots[fb][0], rules.slots[fb][1]]);
+        finalPoints.push({
+          x: rules.slots[fb][0] * tileSize + tileSize / 2,
+          y: rules.slots[fb][1] * tileSize + tileSize / 2
+        });
+      }
+    }
+
+    var result = { slots: finalSlots, slotPoints: finalPoints, layoutVersion: layoutVer };
+    if (!ruleCache) {
+      ruleCache = Object.create(null);
+      layoutCache.set(rules, ruleCache);
+    }
+    var keys = Object.keys(ruleCache);
+    if (keys.length >= 256) {
+      ruleCache = Object.create(null);
+      layoutCache.set(rules, ruleCache);
+    }
+    ruleCache[cacheKey] = result;
+    return result;
+  }
+
+  function getSlotPoints(state, rules) {
+    if (rules.randomSlots === true) {
+      return getLayoutSlots(state.seed, rules).slotPoints;
+    }
+    return getPathInfo(rules).slotPoints;
   }
 
   function buildUnitMap(rules) {
@@ -363,12 +549,14 @@
   function buildWaveQueue(waveNum, rules) {
     var def = waveDef(rules, waveNum);
     if (!def) return [];
+    var pathCount = (Array.isArray(rules.paths) && rules.paths.length > 0) ? rules.paths.length : 1;
     var queue = [];
+    var spawnIdx = 0;
     for (var g = 0; g < def.groups.length; g++) {
       var grp = def.groups[g];
       var eDef = rules.enemyTypes[grp.type];
       for (var c = 0; c < grp.count; c++) {
-        queue.push({
+        var item = {
           type: grp.type,
           hp: Math.max(1, Math.round(eDef.hp * def.hpMult)),
           maxHp: Math.max(1, Math.round(eDef.hp * def.hpMult)),
@@ -376,7 +564,14 @@
           coins: Math.max(1, Math.round(eDef.coins * def.rewardMult)),
           baseDamage: eDef.baseDamage,
           score: eDef.score
-        });
+        };
+        if (pathCount > 1) {
+          item.pathIndex = (grp.type === 'boss' || grp.type === 'midboss')
+            ? ((waveNum - 1) % pathCount)
+            : (spawnIdx % pathCount);
+        }
+        spawnIdx += 1;
+        queue.push(item);
       }
     }
     return queue;
@@ -433,6 +628,17 @@
     if (rules.infinite !== undefined && typeof rules.infinite !== 'boolean') return false;
     if (rules.tuning !== undefined) {
       if (!rules.tuning || typeof rules.tuning !== 'object' || Array.isArray(rules.tuning)) return false;
+    }
+    if (rules.paths !== undefined) {
+      if (!Array.isArray(rules.paths) || rules.paths.length < 1) return false;
+      for (var rp = 0; rp < rules.paths.length; rp++) {
+        if (!Array.isArray(rules.paths[rp]) || rules.paths[rp].length < 2) return false;
+      }
+    }
+    if (rules.randomSlots === true) {
+      if (!Number.isInteger(rules.layoutVersion) || rules.layoutVersion < 1) return false;
+      if (!rules.grid || !Number.isInteger(rules.grid.cols) || !Number.isInteger(rules.grid.rows)) return false;
+      if (!Array.isArray(rules.slots) || rules.slots.length !== rules.maxSlots) return false;
     }
     return true;
   }
@@ -561,6 +767,16 @@
     if (rules.coinShop && typeof rules.coinShop === 'object') {
       state.shopLevels = { dmg: 0, speed: 0 };
       state.stats.shopBuys = 0;
+    }
+    if (rules.randomSlots === true) {
+      state.layoutVersion = rules.layoutVersion;
+      var genSlots = getLayoutSlots(seed, rules);
+      if (!genSlots || !Array.isArray(genSlots.slots) || genSlots.slots.length !== rules.maxSlots) {
+        return envelope(false, null, 'LAYOUT_SLOT_COUNT_MISMATCH', {
+          expected: rules.maxSlots,
+          got: genSlots && genSlots.slots ? genSlots.slots.length : 0
+        });
+      }
     }
     return envelope(true, state, null, { seed: seed, rulesVersion: rules.rulesVersion });
   }
@@ -1103,8 +1319,10 @@
     } else if (state.spawnQueue.length > 0) {
       if (state.spawnCooldown <= 0) {
         var spec = state.spawnQueue.shift();
-        var startPt = getPointAtProgress(pathInfo, 0);
-        state.enemies.push({
+        var isMultiPath = pathInfo.paths.length > 1;
+        var spawnPathIdx = (isMultiPath && Number.isInteger(spec.pathIndex)) ? (spec.pathIndex % pathInfo.paths.length) : 0;
+        var startPt = getPointAtProgress(pathInfo, 0, spawnPathIdx);
+        var enemyObj = {
           id: state.nextEnemyId++,
           type: spec.type,
           hp: spec.hp,
@@ -1116,7 +1334,11 @@
           progress: 0,
           x: startPt.x,
           y: startPt.y
-        });
+        };
+        if (isMultiPath) {
+          enemyObj.pathIndex = spawnPathIdx;
+        }
+        state.enemies.push(enemyObj);
         state.spawnCooldown = state.spawnQueue.length > 0 ? rules.spawnIntervalTicks - 1 : 0;
       } else {
         state.spawnCooldown -= 1;
@@ -1127,8 +1349,10 @@
     var surviving = [];
     for (var ei = 0; ei < state.enemies.length; ei++) {
       var enemy = state.enemies[ei];
+      var ePathIdx = (pathInfo.paths.length > 1 && Number.isInteger(enemy.pathIndex)) ? enemy.pathIndex : 0;
+      var ePathObj = pathInfo.paths[ePathIdx] || pathInfo.paths[0];
       enemy.progress += enemy.speed;
-      if (enemy.progress >= pathInfo.totalLen) {
+      if (enemy.progress >= ePathObj.totalLen) {
         state.hp = Math.max(0, state.hp - enemy.baseDamage);
         if (state.hp <= 0) {
           state.hp = 0;
@@ -1138,7 +1362,7 @@
           return envelope(true, state, null, { ended: true, victory: false });
         }
       } else {
-        var pt = getPointAtProgress(pathInfo, enemy.progress);
+        var pt = getPointAtProgress(pathInfo, enemy.progress, ePathIdx);
         enemy.x = pt.x;
         enemy.y = pt.y;
         surviving.push(enemy);
@@ -1147,23 +1371,37 @@
     state.enemies = surviving;
 
     // 3. 유닛 공격 처리
+    var slotPoints = getSlotPoints(state, rules);
+    var multiPathTarget = pathInfo.paths.length > 1;
     for (var ui = 0; ui < state.units.length; ui++) {
       var unit = state.units[ui];
       if (unit.cooldown > 0) {
         unit.cooldown -= 1;
       }
       if (unit.cooldown === 0 && state.enemies.length > 0) {
-        var uPt = pathInfo.slotPoints[unit.slotIndex];
+        var uPt = slotPoints[unit.slotIndex];
         var stats = getUnitStats(unit, rules, unitMap, mods, shopMods);
         var rangeSq = stats.range * stats.range;
         var target = null;
+        var targetRem = Infinity;
         for (var ti = 0; ti < state.enemies.length; ti++) {
           var cand = state.enemies[ti];
           if (cand.hp <= 0) continue;
           var dx = cand.x - uPt.x;
           var dy = cand.y - uPt.y;
           if (dx * dx + dy * dy <= rangeSq) {
-            if (
+            if (multiPathTarget) {
+              var cPath = pathInfo.paths[cand.pathIndex || 0] || pathInfo.paths[0];
+              var candRem = cPath.totalLen - cand.progress;
+              if (
+                !target ||
+                candRem < targetRem ||
+                (candRem === targetRem && cand.id < target.id)
+              ) {
+                target = cand;
+                targetRem = candRem;
+              }
+            } else if (
               !target ||
               cand.progress > target.progress ||
               (cand.progress === target.progress && cand.id < target.id)
@@ -1383,6 +1621,27 @@
       if (!Number.isInteger(u.cooldown) || u.cooldown < 0) return false;
     }
     if (!Number.isInteger(obj.nextUnitId) || obj.nextUnitId < 1 || obj.nextUnitId <= maxUnitId) return false;
+    if (rules.randomSlots === true) {
+      if (obj.layoutVersion !== rules.layoutVersion) return false;
+      var restoredSlots = getLayoutSlots(obj.seed, rules);
+      if (!restoredSlots || !Array.isArray(restoredSlots.slots) || restoredSlots.slots.length !== rules.maxSlots) {
+        return false;
+      }
+    }
+    if (Array.isArray(rules.paths) && rules.paths.length > 1) {
+      for (var ei = 0; ei < obj.enemies.length; ei++) {
+        var re = obj.enemies[ei];
+        if (!re || typeof re !== 'object' || !Number.isInteger(re.pathIndex) || re.pathIndex < 0 || re.pathIndex >= rules.paths.length) {
+          return false;
+        }
+      }
+      for (var qi = 0; qi < obj.spawnQueue.length; qi++) {
+        var rq = obj.spawnQueue[qi];
+        if (!rq || typeof rq !== 'object' || !Number.isInteger(rq.pathIndex) || rq.pathIndex < 0 || rq.pathIndex >= rules.paths.length) {
+          return false;
+        }
+      }
+    }
     if (rules.coinShop && typeof rules.coinShop === 'object' && obj.shopLevels !== undefined) {
       if (!obj.shopLevels || typeof obj.shopLevels !== 'object' || Array.isArray(obj.shopLevels)) return false;
       var shopKeys = ['dmg', 'speed'];
@@ -1443,6 +1702,7 @@
     waveDef: waveDef,
     serialize: serialize,
     restore: restore,
-    getAbilityModifiers: getAbilityModifiers
+    getAbilityModifiers: getAbilityModifiers,
+    getLayoutSlots: getLayoutSlots
   };
 }));

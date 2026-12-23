@@ -70,7 +70,7 @@
         var key = localStorage.key(i);
         if (!key || key.indexOf(K.bestPrefix) !== 0) continue;
         var mapId = key.slice(K.bestPrefix.length);
-        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) continue;
+        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_(100|branch)$/.test(mapId)) continue;
         var n = Number(lsGet(key));
         if (Number.isInteger(n) && n >= 0) best[mapId] = n;
       }
@@ -102,7 +102,15 @@
     return {
       best: readBestMap(),
       nick: lsGet(K.nick),
-      setupLast: parse(lsGet(K.setupLast)),
+      setupLast: (function () {
+        var s = parse(lsGet(K.setupLast));
+        if (s && s.mode === 'branch') {
+          var copy = Object.assign({}, s);
+          copy.mode = 'w30';
+          return copy;
+        }
+        return s;
+      })(),
       tut: lsGet(K.tut),
       pendingRank: parse(lsGet(K.pendingRank)),
       progress: normProgress(parse(lsGet(K.progress)))
@@ -110,10 +118,17 @@
   }
 
   function mainSig() {
+    var sLastSig = lsGet(K.setupLast);
+    var pLast = parse(sLastSig);
+    if (pLast && pLast.mode === 'branch') {
+      var cLast = Object.assign({}, pLast);
+      cLast.mode = 'w30';
+      sLastSig = JSON.stringify(cLast);
+    }
     return [
       JSON.stringify(readBestMap()),
       lsGet(K.nick),
-      lsGet(K.setupLast),
+      sLastSig,
       lsGet(K.tut),
       lsGet(K.pendingRank),
       JSON.stringify(normProgress(parse(lsGet(K.progress))))
@@ -139,7 +154,7 @@
     if (!backupLocal()) { toast('이 기기 기록을 백업하지 못해 불러오지 않았어요.'); return false; }
     if (isPlainObject(m.best)) {
       Object.keys(m.best).forEach(function (mapId) {
-        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) return;
+        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_(100|branch)$/.test(mapId)) return;
         var n = Number(m.best[mapId]);
         if (Number.isInteger(n) && n >= 0) {
           var curBest = Number(lsGet(K.bestPrefix + mapId));
@@ -153,7 +168,13 @@
       if (isValidNick(nk)) pinSet(K.nick, nk);
     }
     if (isPlainObject(m.setupLast)) {
-      pinSet(K.setupLast, JSON.stringify(m.setupLast));
+      var curSetup = parse(lsGet(K.setupLast));
+      if (curSetup && curSetup.mode === 'branch') {
+        var mergedSetup = Object.assign({}, m.setupLast, { mode: 'branch' });
+        pinSet(K.setupLast, JSON.stringify(mergedSetup));
+      } else {
+        pinSet(K.setupLast, JSON.stringify(m.setupLast));
+      }
     }
     if (m.tut === '1' || m.tut === 1 || m.tut === true) {
       pinSet(K.tut, '1');
