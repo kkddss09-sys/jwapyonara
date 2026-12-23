@@ -780,7 +780,7 @@
             <div class="ng-grid mode-grid" id="modeGrid">
               <button type="button" class="ng-card selected" id="btnModeW30" data-mode="w30"><span>30웨이브 기본</span></button>
               <button type="button" class="ng-card" id="btnModeW100" data-mode="w100"><span>100웨이브 장기전</span></button>
-              <button type="button" class="ng-card" id="btnModeBranch" data-mode="branch" style="display:none;"><span>갈래길 (100W)</span></button>
+              <button type="button" class="ng-card" id="btnModeBranch" data-mode="branch" style="display:none;"><span>갈래길 (무한)</span></button>
               <button type="button" class="ng-card" id="btnModeInf" data-mode="inf"><span>무한</span></button>
             </div>
             <div class="ng-info" id="modeInfo">기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.</div>
@@ -974,7 +974,7 @@
         <div class="rank-mode-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankModeW30">30웨이브</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeW100">100웨이브</button>
-          <button type="button" class="rank-tab-btn" id="btnRankModeBranch" style="display:none;">갈래길</button>
+          <button type="button" class="rank-tab-btn" id="btnRankModeBranch" style="display:none;">갈래길 (무한)</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeInf">무한</button>
         </div>
         <div class="rank-tabs">
@@ -1093,12 +1093,12 @@
         },
         branch: {
           key: 'branch',
-          label: '갈래길',
+          label: '갈래길 (무한)',
           saveKey: SAVE_KEY_BRANCH,
           pendingKey: PENDING_KEY + '_branch',
           bestSuffix: '_branch',
           cloudSync: false,
-          desc: '두 갈래 길 · 판마다 랜덤 16자리 · 100웨이브 모드예요.',
+          desc: '두 갈래 길 · 판마다 랜덤 16자리 · 끝없는 무한 모드예요.',
           cloudNote: '갈래길 모드 판은 이 폰에만 저장돼요.'
         },
         inf: {
@@ -1377,10 +1377,11 @@
         window.LUCK_ACTIVE_RULES = RULES;
         updateBranchCanvasLayout();
         syncWorldMetrics();
+        var isInfUi = currentMode === 'inf' || currentMode === 'branch' || !!(RULES && RULES.infinite === true);
         var logoSub = document.getElementById('startLogoSub');
-        if (logoSub) logoSub.textContent = currentMode === 'inf' ? '무한 웨이브 · 1인 디펜스' : (RULES.totalWaves + ' 웨이브 · 1인 디펜스');
+        if (logoSub) logoSub.textContent = isInfUi ? '무한 웨이브 · 1인 디펜스' : (RULES.totalWaves + ' 웨이브 · 1인 디펜스');
         if (!state && elStatusMsg) {
-          elStatusMsg.textContent = currentMode === 'inf'
+          elStatusMsg.textContent = isInfUi
             ? '게임 코인으로 유닛을 뽑아 끝없이 막아 보세요'
             : ('게임 코인으로 유닛을 뽑아 ' + RULES.totalWaves + '웨이브를 막으세요');
         }
@@ -2091,7 +2092,8 @@
         var best = readBestScore(mapId, mode);
         elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
         renderSetupChips();
-        elHudWave.textContent = mode === 'inf' ? String(state.wave) : (state.wave + '/' + RULES.totalWaves);
+        var isInfHud = mode === 'inf' || mode === 'branch' || !!(RULES && RULES.infinite === true);
+        elHudWave.textContent = isInfHud ? String(state.wave) : (state.wave + '/' + RULES.totalWaves);
         elHudHp.textContent = String(state.hp);
         elHudCoins.textContent = String(state.coins);
 
@@ -2913,15 +2915,16 @@
             resUnlockEl.style.display = 'none';
           }
         }
+        var isInfResult = mode === 'inf' || mode === 'branch' || !!(RULES && RULES.infinite === true);
         resultTitle.textContent = state.victory
           ? ('승리! ' + RULES.totalWaves + '웨이브 돌파')
-          : (mode === 'inf' ? ('도달 웨이브 ' + state.wave) : '패배 · 기지 체력 0');
-        resWave.textContent = mode === 'inf' ? String(state.wave) : (state.wave + ' / ' + RULES.totalWaves);
+          : (isInfResult ? ('도달 웨이브 ' + state.wave) : '패배 · 기지 체력 0');
+        resWave.textContent = isInfResult ? String(state.wave) : (state.wave + ' / ' + RULES.totalWaves);
         var milestoneEvery = (RULES && RULES.tuning && Number.isInteger(RULES.tuning.milestoneEvery) && RULES.tuning.milestoneEvery >= 50)
           ? RULES.tuning.milestoneEvery
           : 100;
         if (resMilestones) {
-          if (mode === 'inf') {
+          if (isInfResult) {
             var maxMilestone = Math.max(milestoneEvery * 5, Math.ceil(state.wave / milestoneEvery) * milestoneEvery);
             var startMilestone = maxMilestone - milestoneEvery * 4;
             var mh = [];
@@ -3231,10 +3234,10 @@
         if (btnModeW30) btnModeW30.style.display = branchOpen ? 'none' : '';
         if (btnModeW100) btnModeW100.style.display = branchOpen ? 'none' : '';
         if (btnModeBranch) btnModeBranch.style.display = branchOpen ? '' : 'none';
-        if (btnModeInf) btnModeInf.style.display = '';
+        if (btnModeInf) btnModeInf.style.display = branchOpen ? 'none' : '';
 
         var m = normalizeMode(draftSetup.mode);
-        if (branchOpen && (m === 'w30' || m === 'w100')) {
+        if (branchOpen && (m === 'w30' || m === 'w100' || m === 'inf')) {
           m = 'branch';
           draftSetup.mode = 'branch';
         } else if (!branchOpen && m === 'branch') {
@@ -3493,7 +3496,7 @@
       function openStartMenu() {
         paused = true;
         var savedSetupMode = loadSavedSetup().mode;
-        if (isBranchOpen() && (savedSetupMode === 'w30' || savedSetupMode === 'w100')) {
+        if (isBranchOpen() && (savedSetupMode === 'w30' || savedSetupMode === 'w100' || savedSetupMode === 'inf')) {
           savedSetupMode = 'branch';
         } else if (!isBranchOpen() && savedSetupMode === 'branch') {
           savedSetupMode = 'w30';
@@ -3929,6 +3932,9 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-23-branch-inf', date: '2026-12-23', title: '갈래길 무한 모드 전환', items: [
+          '갈래길이 끝없는 무한 모드가 됐고 새 판은 갈래길만 있어요. (기존 30·100·무한·갈래길 진행 판 이어하기는 그대로 가능)'
+        ] },
         { id: '2026-12-23-luck', date: '2026-12-23', title: '갈래길·무한 운 효과 강화', items: [
           '갈래길·무한에서 운 효과 강화, 올인에도 운 반영, 운 수치를 누르면 설명.'
         ] },

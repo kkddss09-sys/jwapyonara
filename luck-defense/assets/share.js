@@ -13,13 +13,14 @@
     var score = Math.max(0, Math.floor(Number(rawScore) || 0));
     var rankNum = Number(r.todayRank);
 
-    var clearWaves = Number(r.totalWaves) || (r.mode === 'inf' ? 500 : (r.mode === 'w100' ? 100 : (wave > 30 ? wave : 30)));
+    var isInf = r.mode === 'inf' || r.mode === 'branch';
+    var clearWaves = Number(r.totalWaves) || (isInf ? 500 : (r.mode === 'w100' ? 100 : (wave > 30 ? wave : 30)));
     var milestoneEvery = Math.max(50, Math.floor(Number(r.milestoneEvery) || 100));
     var reachedMilestone = Math.floor(wave / milestoneEvery) * milestoneEvery;
-    var milestonePart = (r.mode === 'inf' && reachedMilestone >= milestoneEvery)
+    var milestonePart = (isInf && reachedMilestone >= milestoneEvery)
       ? (' · 🏅 ' + reachedMilestone + 'W 돌파')
       : '';
-    var wavePart = (r.mode === 'inf')
+    var wavePart = isInf
       ? (wave + '웨이브 도전' + milestonePart)
       : (victory ? (clearWaves + '웨이브 클리어') : (wave + '웨이브 도전'));
     var rankPart = (Number.isInteger(rankNum) && rankNum > 0)

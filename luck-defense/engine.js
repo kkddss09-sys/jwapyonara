@@ -1587,7 +1587,8 @@
       }
     }
     if (obj.abilities.length > passedAbilityWaves) return false;
-    if (obj.abilities.length < passedAbilityWaves) {
+    var allowLegacyBranch100 = (isInf && rules.modeId === 'branch' && obj.wave === 100 && obj.abilities.length === passedAbilityWaves - 1 && obj.pendingAbility === null);
+    if (obj.abilities.length < passedAbilityWaves && !allowLegacyBranch100) {
       if (obj.pendingAbility === null || obj.abilities.length + 1 < passedAbilityWaves) return false;
     }
     if (typeof obj.ended !== 'boolean' || typeof obj.victory !== 'boolean' || typeof obj.finalBossKilled !== 'boolean') return false;
@@ -1675,6 +1676,14 @@
       var cloned = JSON.parse(JSON.stringify(parsed));
       if (rules.infinite === true && cloned.finalBossKilled === true) {
         cloned.finalBossKilled = false;
+      }
+      // 옛 100웨이브 갈래길 판만: 100웨이브 능력을 아직 안 받은(개수가 모자란) 경우에 한 번 채운다. 이미 골랐으면 다시 내지 않는다.
+      var owed100 = (rules.abilityWaves || []).filter(function (w) { return w <= 100; }).length;
+      if (rules.infinite === true && rules.modeId === 'branch' && cloned.wave === 100 && !cloned.pendingAbility && (cloned.abilities || []).length < owed100) {
+        var b100Choices = rollAbilityChoices(cloned, rules);
+        if (b100Choices.length > 0) {
+          cloned.pendingAbility = { wave: 100, choices: b100Choices };
+        }
       }
       if (rules.coinShop && typeof rules.coinShop === 'object') {
         if (!cloned.shopLevels || typeof cloned.shopLevels !== 'object' || Array.isArray(cloned.shopLevels)) {
