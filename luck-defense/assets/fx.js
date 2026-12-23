@@ -7,7 +7,16 @@
   var AF = 1;
   var TAU = Math.PI * 2;
 
-  var LIM = { particles: 150, shots: 60, popups: 20, impacts: 40, deaths: 40, coins: 40 };
+  var LIM = { particles: 120, shots: 60, popups: 20, impacts: 40, deaths: 40, coins: 40 };
+  var reducedMq = null;
+  var reducedMotion = false;
+  try {
+    reducedMq = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    reducedMotion = !!(reducedMq && reducedMq.matches);
+    if (reducedMq && typeof reducedMq.addEventListener === 'function') {
+      reducedMq.addEventListener('change', function (e) { reducedMotion = !!e.matches; });
+    }
+  } catch (_) {}
 
   // ---------- 객체 풀 ----------
   function Pool(make) { this.free = []; this.make = make; }
@@ -162,6 +171,7 @@
   }
 
   function shake(now, amp, dur) {
+    if (reducedMotion) return;
     if (now - shakeStart < shakeDur && amp < shakeAmp) return;
     shakeStart = now; shakeAmp = amp; shakeDur = dur;
   }
@@ -257,21 +267,23 @@
   function unitPose(unit, slot, now, selected) {
     var a = unitAnim[unit.id];
     if (!a) a = unitAnim[unit.id] = { atk: -1e9, dir: 1, face: 1, born: -1e9 };
+    POSE.ox = 0; POSE.oy = 0; POSE.rot = 0; POSE.flip = a.face;
+    POSE.sx = 1; POSE.sy = 1;
+    if (reducedMotion) return POSE;
     var ph = slot * 1.37;
     var breathe = Math.sin(now / 520 + ph);
-    POSE.ox = 0; POSE.oy = 0; POSE.rot = 0; POSE.flip = a.face;
     POSE.sx = 1 - breathe * 0.012;
     POSE.sy = 1 + breathe * 0.03;
-    // 공격: 앞으로 튐 → 반동 (110ms)
+    // 공격: 앞으로 튐 → 반동 (130ms)
     var t = now - a.atk;
-    if (t < 110) {
-      var k = t / 110;
+    if (t < 130) {
+      var k = t / 130;
       var lunge = k < 0.35 ? k / 0.35 : 1 - (k - 0.35) / 0.65;
       var dx = a.dx || 0, dy = a.dy || 0;
-      POSE.ox += dx * lunge * 3;
-      POSE.oy += dy * lunge * 2.2;
-      POSE.rot += (dx >= 0 ? 1 : -1) * lunge * 0.12;
-      if (k < 0.35) { POSE.sx *= 1 + lunge * 0.1; POSE.sy *= 1 - lunge * 0.08; }
+      POSE.ox += dx * lunge * 4.2;
+      POSE.oy += dy * lunge * 3.0;
+      POSE.rot += (dx >= 0 ? 1 : -1) * lunge * 0.14;
+      if (k < 0.35) { POSE.sx *= 1 + lunge * 0.11; POSE.sy *= 1 - lunge * 0.08; }
       else { POSE.sx *= 1 - lunge * 0.04; POSE.sy *= 1 + lunge * 0.06; }
     }
     // 등장 팝(뽑기·합성·교환·강화)
@@ -291,22 +303,32 @@
   function enemyPose(en, dirX, dirY, now) {
     var a = enemyAnim[en.id];
     if (!a) a = enemyAnim[en.id] = { hit: -1e9, face: 1, seed: (en.id * 0.618) % 1 };
-    if (dirX > 0.3) a.face = 1; else if (dirX < -0.3) a.face = -1;
+    if (dirX > 0.15) a.face = 1; else if (dirX < -0.15) a.face = -1;
+    EPOSE.flip = a.face;
+    if (reducedMotion) {
+      EPOSE.bob = 0; EPOSE.tilt = 0; EPOSE.kx = 0; EPOSE.ky = 0; EPOSE.sx = 1; EPOSE.sy = 1;
+      return EPOSE;
+    }
     var spd = en.speed || 2;
-    var rate = 0.006 + spd * 0.0035;
+    var isFast = en.type === 'fast';
+    var isTank = en.type === 'tank';
+    var isBoss = en.type === 'boss' || en.type === 'midboss';
+    var rate = isFast ? (0.009 + spd * 0.004) : isTank ? (0.0045 + spd * 0.0025) : isBoss ? 0.0055 : (0.0065 + spd * 0.0035);
     var ph = now * rate + a.seed * TAU;
     var step = Math.abs(Math.sin(ph));
-    EPOSE.bob = -step * (1.2 + spd * 0.5) * (en.type === 'boss' ? 0.8 : en.type === 'midboss' ? 0.9 : 1);
-    EPOSE.tilt = Math.sin(ph) * (0.05 + spd * 0.02);
-    EPOSE.sx = 1 + (1 - step) * 0.05;
-    EPOSE.sy = 1 - (1 - step) * 0.05;
-    EPOSE.flip = a.face;
+    var bobAmp = isFast ? (1.8 + spd * 0.55) : isTank ? 1.4 : isBoss ? 1.5 : (1.5 + spd * 0.45);
+    var tiltAmp = isFast ? (0.08 + spd * 0.022) : isTank ? 0.045 : isBoss ? 0.04 : (0.06 + spd * 0.018);
+    EPOSE.bob = -step * bobAmp;
+    EPOSE.tilt = Math.sin(ph) * tiltAmp;
+    var squash = isTank || isBoss ? 0.07 : 0.05;
+    EPOSE.sx = 1 + (1 - step) * squash;
+    EPOSE.sy = 1 - (1 - step) * squash;
     var h = now - a.hit;
     if (h < 140) {
       var k = 1 - h / 140;
-      EPOSE.kx = -dirX * k * 2.2;
-      EPOSE.ky = -dirY * k * 2.2;
-      EPOSE.sx *= 1 + k * 0.08; EPOSE.sy *= 1 - k * 0.08;
+      EPOSE.kx = -dirX * k * 2.4;
+      EPOSE.ky = -dirY * k * 2.4;
+      EPOSE.sx *= 1 + k * 0.14; EPOSE.sy *= 1 - k * 0.14;
     } else { EPOSE.kx = 0; EPOSE.ky = 0; }
     return EPOSE;
   }
@@ -350,11 +372,22 @@
     popups.push({ id: enemyId, v: amount, x: x + (Math.random() - 0.5) * 6, y: y, t0: now, big: false });
   }
 
+  var DEATH_CHIP_COLS = {
+    normal: ['#ff6b57', '#d62f29', '#ffc49a'],
+    fast: ['#a855f7', '#7b2cbf', '#e9d5ff'],
+    tank: ['#818cf8', '#4f46e5', '#c7d2fe'],
+    midboss: ['#a3e635', '#65a30d', '#fef08a'],
+    boss: ['#ff4d4d', '#ffd34a', '#ff7a3a', '#ffffff']
+  };
   function onKill(x, y, type, now, img) {
     var boss = type === 'boss' || type === 'midboss';
     if (deaths.length < LIM.deaths) deaths.push({ x: x, y: y, type: type, t0: now, img: img, life: boss ? 500 : 300 });
-    burstAt(x, y - 6, boss ? 30 : 7, boss ? ['#ffd34a', '#ff7a3a', '#ffffff', '#ff4d4d'] : ['#fff6c2', '#ffd76a', '#ffffff'],
-      boss ? 0.13 : 0.07, boss ? 700 : 380, now, 'star');
+    if (!reducedMotion) {
+      burstAt(x, y - 6, boss ? 20 : 5, boss ? ['#ffd34a', '#ff7a3a', '#ffffff', '#ff4d4d'] : ['#fff6c2', '#ffd76a', '#ffffff'],
+        boss ? 0.12 : 0.07, boss ? 650 : 340, now, 'star');
+      var chips = DEATH_CHIP_COLS[type] || DEATH_CHIP_COLS.normal;
+      burstAt(x, y - 5, boss ? 10 : 4, chips, boss ? 0.11 : 0.075, boss ? 520 : 320, now, 'chip');
+    }
     var n = boss ? 14 : 1;
     for (var i = 0; i < n && coins.length < LIM.coins; i++) {
       coins.push({
@@ -363,14 +396,13 @@
       });
     }
     if (boss) {
-      shake(now, 3.2, 500);
+      shake(now, 0.8, 260);
       impacts.push({ x: x, y: y - 8, kind: 'boom', t0: now, life: 520 });
     }
   }
 
   function onBossAppear(now) {
     bossStart = now;
-    shake(now, 1.6, 600);
   }
 
   // ---------- 그리기 ----------
@@ -561,7 +593,7 @@
       var d = deaths[i];
       var q = (now - d.t0) / d.life;
       if (q >= 1) { deaths.splice(i, 1); continue; }
-      var size = d.type === 'boss' ? 42 : d.type === 'midboss' ? 30 : d.type === 'tank' ? 25 : 21;
+      var size = d.type === 'boss' ? 54 : d.type === 'midboss' ? 43 : d.type === 'tank' ? 36 : 31;
       // 부풀며 하얗게 → 납작하게 사라짐
       var sx = 1 + q * 0.5, sy = 1 + q * 0.2 - q * q * 0.9;
       ctx.globalAlpha = Math.max(0, 1 - q);
@@ -632,7 +664,13 @@
       ctx.globalAlpha = q < 0.1 ? q / 0.1 : 1 - (q - 0.1) / 0.9;
       ctx.fillStyle = p.color;
       if (p.kind === 'star' || p.kind === 'rain') starShape(p.x, p.y, p.size * (1.2 - q * 0.5));
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - q * 0.5), 0, TAU); ctx.fill(); }
+      else if (p.kind === 'chip') {
+        var cs = Math.max(1.2, p.size * 1.15 * (1 - q * 0.45));
+        ctx.fillRect(p.x - cs / 2, p.y - cs / 2, cs, cs);
+        ctx.strokeStyle = '#2a1a12';
+        ctx.lineWidth = 0.7;
+        ctx.strokeRect(p.x - cs / 2, p.y - cs / 2, cs, cs);
+      } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - q * 0.5), 0, TAU); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }
@@ -694,7 +732,7 @@
       ctx.globalAlpha = 1;
     }
     var f = now - flashStart;
-    if (f < 400) {
+    if (!reducedMotion && f < 400) {
       ctx.globalAlpha = (f < 80 ? f / 80 : 1 - (f - 80) / 320) * 0.38;
       ctx.fillStyle = '#fff4fb';
       ctx.fillRect(0, 0, W, H);
