@@ -581,10 +581,67 @@
     state.luck = clamp(state.luck + delta, rules.luck.min, rules.luck.max);
   }
 
+  function segmentCoverLength(seg, px, py, range) {
+    var ox = seg.x0 - px;
+    var oy = seg.y0 - py;
+    var a = seg.dx * seg.dx + seg.dy * seg.dy;
+    var c = ox * ox + oy * oy - range * range;
+    if (a <= 0) return c <= 0 ? (seg.len || 0) : 0;
+    var b = 2 * (ox * seg.dx + oy * seg.dy);
+    var disc = b * b - 4 * a * c;
+    if (disc <= 0) return 0;
+    var sqrtD = Math.sqrt(disc);
+    var t1 = Math.max(0, (-b - sqrtD) / (2 * a));
+    var t2 = Math.min(1, (-b + sqrtD) / (2 * a));
+    return t2 > t1 ? (t2 - t1) * (seg.len || Math.sqrt(a)) : 0;
+  }
+
+  function getBranchSlotCover(state, rules) {
+    var pathInfo = getPathInfo(rules);
+    var slotPoints = getSlotPoints(state, rules);
+    var cfg = rules.layoutConfig || {};
+    var baseRange = typeof cfg.baseRange === 'number' ? cfg.baseRange : 105;
+    var covers = [];
+    for (var s = 0; s < rules.maxSlots; s++) {
+      var pt = slotPoints[s];
+      var c0 = 0;
+      var c1 = 0;
+      if (pt) {
+        var segs0 = pathInfo.paths[0].segments;
+        for (var i = 0; i < segs0.length; i++) c0 += segmentCoverLength(segs0[i], pt.x, pt.y, baseRange);
+        var segs1 = pathInfo.paths[1].segments;
+        for (var j = 0; j < segs1.length; j++) c1 += segmentCoverLength(segs1[j], pt.x, pt.y, baseRange);
+      }
+      covers.push([c0, c1, c1 > c0 ? 1 : 0]);
+    }
+    return covers;
+  }
+
   function findFreeSlotIndex(state, rules) {
     var used = Object.create(null);
     for (var i = 0; i < state.units.length; i++) {
       used[state.units[i].slotIndex] = true;
+    }
+    var pathInfo = getPathInfo(rules);
+    if (rules.randomSlots === true && pathInfo.paths && pathInfo.paths.length >= 2) {
+      var covers = getBranchSlotCover(state, rules);
+      var pathCounts = [0, 0];
+      for (var u = 0; u < state.units.length; u++) {
+        var si = state.units[u].slotIndex;
+        if (covers[si]) pathCounts[covers[si][2]] += 1;
+      }
+      var targetPath = pathCounts[0] <= pathCounts[1] ? 0 : 1;
+      var bestSlot = -1;
+      var bestCover = -1;
+      for (var s = 0; s < rules.maxSlots; s++) {
+        if (used[s]) continue;
+        var cov = covers[s][targetPath];
+        if (cov > bestCover + 1e-6) {
+          bestCover = cov;
+          bestSlot = s;
+        }
+      }
+      if (bestSlot >= 0) return bestSlot;
     }
     for (var s = 0; s < rules.maxSlots; s++) {
       if (!used[s]) return s;
