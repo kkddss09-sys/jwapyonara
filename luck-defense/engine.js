@@ -1041,7 +1041,9 @@
     var stake = state.coins;
     state.stats.allins += 1;
     var roll = nextEcoRand(state);
-    var won = roll < rules.allin.winRate;
+    var allinPerLuck = (rules.luck && typeof rules.luck.allinPerLuck === 'number') ? rules.luck.allinPerLuck : 0;
+    var winRate = clamp(rules.allin.winRate + state.luck * allinPerLuck, 0, 1);
+    var won = roll < winRate;
     if (won) {
       state.coins = Math.floor(stake * rules.allin.winMultiplier);
       addLuck(state, rules.luck.events.allinWin, rules);

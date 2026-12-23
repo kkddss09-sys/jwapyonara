@@ -661,7 +661,7 @@
       </div>
       <div class="hud-item">
         <img class="hud-ico" src="assets/icon-luck.svg" alt="" onerror="this.style.display='none'">
-        <div class="hud-txt"><div class="hud-label">운 수치</div><div class="hud-val luck-zero" id="hudLuck">0</div></div>
+        <div class="hud-txt" id="hudLuckBox" style="cursor:pointer;" title="운 설명 보기"><div class="hud-label">운 수치</div><div class="hud-val luck-zero" id="hudLuck">0</div></div>
       </div>
     </div>
 
@@ -838,11 +838,23 @@
         <div class="notice-box">
           현재 보유한 <strong id="allinStakeText">0</strong> 코인 전부가 걸립니다.<br>
           성공 시 2배, 실패 시 0 코인이 됩니다.<br>
+          현재 성공 확률: <strong id="allinWinRateText">50%</strong><br>
           (현금·상품이 아닌 <strong>게임 코인</strong>뿐입니다)
         </div>
         <div class="modal-actions">
           <button type="button" id="btnAllinCancel">취소</button>
           <button type="button" class="btn-danger" id="btnAllinConfirm">올인 실행</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 운 수치 설명 창 -->
+    <div class="overlay" id="luckOverlay">
+      <div class="modal">
+        <h2>🍀 운 수치 안내</h2>
+        <div class="notice-box" id="luckModalBody" style="text-align:left; line-height:1.6;"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnLuckClose">닫기</button>
         </div>
       </div>
     </div>
@@ -1122,7 +1134,7 @@
         },
         gambler: {
           unlock: { kind: 'wave', n: 10 },
-          lines: '올인 성공 확률 50% → 58%, 시작 코인 150 → 120.',
+          lines: '올인 성공 확률 50% → 58%(운 0 기준), 시작 코인 150 → 120.',
           pros: '올인(가진 코인을 전부 걸어 성공하면 2배)이 8%p 더 잘 맞아요.',
           cons: '시작 코인이 30 적어 초반이 느리고, 올인에 실패하면 코인이 0이 돼요.',
           tip: '보스 보상으로 코인이 넉넉할 때 올인하세요. 코인이 적을 땐 걸어도 얻는 게 작아요.',
@@ -1589,6 +1601,11 @@
 
       var allinOverlay = document.getElementById('allinOverlay');
       var allinStakeText = document.getElementById('allinStakeText');
+      var allinWinRateText = document.getElementById('allinWinRateText');
+      var hudLuckBox = document.getElementById('hudLuckBox');
+      var luckOverlay = document.getElementById('luckOverlay');
+      var luckModalBody = document.getElementById('luckModalBody');
+      var btnLuckClose = document.getElementById('btnLuckClose');
       var btnAllinCancel = document.getElementById('btnAllinCancel');
       var btnAllinConfirm = document.getElementById('btnAllinConfirm');
 
@@ -3665,6 +3682,11 @@
         if (!state || state.ended || state.coins <= 0) return;
         paused = true;
         allinStakeText.textContent = String(state.coins);
+        if (allinWinRateText && RULES && RULES.allin) {
+          var perLuck = (RULES.luck && typeof RULES.luck.allinPerLuck === 'number') ? RULES.luck.allinPerLuck : 0;
+          var wr = Math.max(0, Math.min(1, RULES.allin.winRate + (state.luck || 0) * perLuck));
+          allinWinRateText.textContent = Math.round(wr * 1000) / 10 + '%';
+        }
         allinOverlay.classList.add('show');
         drawCanvas();
       });
@@ -3870,8 +3892,46 @@
         });
       }
 
+      if (hudLuckBox && luckOverlay) {
+        hudLuckBox.addEventListener('click', function () {
+          if (!RULES || !state) return;
+          var rules = RULES;
+          var luck = state.luck || 0;
+          var minL = (rules.luck && typeof rules.luck.min === 'number') ? rules.luck.min : -5;
+          var maxL = (rules.luck && typeof rules.luck.max === 'number') ? rules.luck.max : 5;
+          var clampProb = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+          var fmtPct = function (v) { return (Math.round(v * 1000) / 10) + '%'; };
+          var mythicR = clampProb((rules.drawRates.mythic || 0) + luck * ((rules.luck && rules.luck.drawMythicPerLuck) || 0), 0.0005, 0.05);
+          var legendR = clampProb(rules.drawRates.legend + luck * ((rules.luck && rules.luck.drawLegendPerLuck) || 0), 0.005, 0.5);
+          var rareR = clampProb(rules.drawRates.rare + luck * ((rules.luck && rules.luck.drawRarePerLuck) || 0), 0.05, 0.95 - legendR - mythicR);
+          var upgR = clampProb(rules.upgrade.successRate + luck * ((rules.luck && rules.luck.upgradeSuccessPerLuck) || 0) + (getAbilityModifiers().upgradeSuccessAdd || 0), 0.10, 0.90);
+          var allinPer = (rules.luck && typeof rules.luck.allinPerLuck === 'number') ? rules.luck.allinPerLuck : 0;
+          var allinR = clampProb(rules.allin.winRate + luck * allinPer, 0, 1);
+
+          luckModalBody.innerHTML =
+            '<div><strong>지금 운:</strong> ' + (luck > 0 ? '+' + luck : luck) + ' (범위 ' + minL + ' ~ +' + maxL + ')</div>' +
+            '<div style="margin-top:6px;"><strong>올라가는 경우:</strong> 전설·신화 뽑기, 강화 성공, 올인 성공, 운 능력</div>' +
+            '<div><strong>내려가는 경우:</strong> 강화 하락, 올인 실패, 천장으로 전설</div>' +
+            '<div style="color:#94a3b8; font-size:12px;">※ 합성은 운을 바꾸지 않아요.</div>' +
+            '<div style="margin-top:8px;"><strong>지금 운으로 계산한 확률</strong><br>' +
+            '• 희귀 뽑기: ' + fmtPct(rareR) + '<br>' +
+            '• 전설 뽑기: ' + fmtPct(legendR) + '<br>' +
+            '• 신화 뽑기: ' + fmtPct(mythicR) + '<br>' +
+            '• 강화 성공: ' + fmtPct(upgR) + '<br>' +
+            '• 올인 성공: ' + fmtPct(allinR) + '</div>';
+          luckOverlay.classList.add('show');
+        });
+      }
+      if (btnLuckClose && luckOverlay) {
+        btnLuckClose.addEventListener('click', function () { luckOverlay.classList.remove('show'); });
+        luckOverlay.addEventListener('click', function (e) { if (e.target === luckOverlay) luckOverlay.classList.remove('show'); });
+      }
+
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-23-luck', date: '2026-12-23', title: '갈래길·무한 운 효과 강화', items: [
+          '갈래길·무한에서 운 효과 강화, 올인에도 운 반영, 운 수치를 누르면 설명.'
+        ] },
         { id: '2026-12-23-branch', date: '2026-12-23', openAt: BRANCH_OPEN_MS, title: '갈래길 모드 추가 (15시부터 열림)', items: [
           '두 갈래 길 · 판마다 랜덤 16자리 · 100웨이브 갈래길 모드가 추가됐어요. (기존 30·100·무한 진행 판 이어하기는 그대로 가능)'
         ] },

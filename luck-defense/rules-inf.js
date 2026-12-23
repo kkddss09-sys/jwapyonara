@@ -284,10 +284,10 @@ window.LUCK_DEFENSE_RULES_INF = {
     "min": -5,
     "max": 5,
     "initial": 0,
-    "drawRarePerLuck": 0.015,
-    "drawLegendPerLuck": 0.005,
-    "drawMythicPerLuck": 0.0005,
-    "upgradeSuccessPerLuck": 0.03,
+    "drawRarePerLuck": 0.025,
+    "drawLegendPerLuck": 0.01,
+    "drawMythicPerLuck": 0.001,
+    "upgradeSuccessPerLuck": 0.04,
     "events": {
       "drawLegend": 1,
       "drawMythic": 1,
@@ -296,7 +296,8 @@ window.LUCK_DEFENSE_RULES_INF = {
       "upgradeDrop": -1,
       "allinWin": 1,
       "allinLose": -1
-    }
+    },
+    "allinPerLuck": 0.02
   },
   "grid": {
     "cols": 9,
