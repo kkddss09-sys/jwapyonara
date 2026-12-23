@@ -1105,9 +1105,9 @@
           saveKey: SAVE_KEY_INF,
           pendingKey: PENDING_KEY + '_inf',
           bestSuffix: '_inf',
-          cloudSync: false,
+          cloudSync: true,
           desc: '100웨이브 이후도 계속 · 멀리 갈수록 점수가 높아져요',
-          cloudNote: '외길 모드 판은 이 폰에만 저장돼요.'
+          cloudNote: ''
         }
       };
       function normalizeMode(mode) {
@@ -4272,6 +4272,9 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-23-inf-cloud', date: '2026-12-23', title: '외길 클라우드 저장 지원', items: [
+          '외길 모드 진행 판과 최고 기록도 로그인하면 서버에 자동 저장·이어하기가 돼요.'
+        ]},
         { id: '2026-12-23-branch-cloud', date: '2026-12-23', title: '갈래길 클라우드 저장 지원', items: [
           '갈래길 모드 진행 판과 최고 기록도 로그인하면 서버에 자동 저장·이어하기가 돼요.'
         ]},
