@@ -1,0 +1,87 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>글쓰기 작업대</title><style>
+:root{color-scheme:dark;--bg:#11151d;--panel:#1a212d;--card:#212a38;--field:#121925;--line:#313d50;--line2:#52627b;--text:#edf1f8;--soft:#b9c4d5;--accent:#75a9ff;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);scroll-padding-bottom:80px}
+*{box-sizing:border-box}
+body{max-width:1050px;margin:auto;padding:20px 16px 96px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:1.45rem;margin:0}h2{font-size:1.35rem;margin:0 0 10px}h3{font-size:1.05rem;margin:22px 0 8px}
+p{color:var(--soft);line-height:1.6;margin:8px 0}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:14px 0}
+.card{background:var(--card);padding:16px 18px}.card>h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.grid>h3,.full{grid-column:1/-1}.grid>select{align-self:end}.grid>button{justify-self:start;align-self:end}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row button{margin:0}
+
+/* 머리: 제목 + 작품 고르기 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 28px;flex-wrap:wrap}
+.intro{font-size:.9rem;margin:4px 0 0}
+.works{flex:1 1 460px;max-width:600px;min-width:0}.works label{margin:0 0 4px;font-size:.85rem;color:var(--soft)}.works select{flex:1 1 180px}
+
+/* 알림: 평소에는 조용한 한 줄, 문제일 때만 빨간 칸 */
+.notices{display:flex;align-items:center;justify-content:space-between;gap:4px 20px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:.875rem;color:var(--soft)}.hint:empty{display:none}.hint.bad{color:#ffc4cc;font-weight:700}
+.hint button{background:transparent;color:#a9c9ff;border-color:var(--line2);font-size:.875rem;padding:4px 10px;margin:0}
+.status{padding:12px 16px;border-radius:10px;background:#1d3d2f;color:#e8fff0}
+.status.error{background:#52232d;border:1px solid #a4505f;color:#fff;margin-top:12px}
+.status p{color:inherit;margin:0 0 8px}.status p:first-child{font-weight:700}
+#tabWarning button+button{background:transparent;color:#fff;border-color:#d39aa4}
+/* 저장 상태: 화면 맨 아래에 늘 보이는 얇은 줄 */
+#status{position:fixed;z-index:5;left:0;right:0;bottom:0;max-height:35vh;overflow:auto;margin:0;padding:6px 16px;font-size:.875rem;text-align:center;border:0;border-top:1px solid #3f7058;border-radius:0}
+#status.error{border-top-color:#a4505f;padding:10px 16px}
+/* 저장이 멈추면 같은 말을 되풀이하지 않고 경고 칸 하나만 보인다 */
+#tabWarning:not(.hidden)~#multiTabWarning,#tabWarning:not(.hidden)~#status{display:none}
+
+/* 12단계 탭: 단추 12개는 #tabs 바로 아래에 있어야 한다(b12-backup.js) */
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0 0}
+.tabs button{margin:0;padding:9px 6px;font-size:.925rem;font-weight:600;line-height:1.3;background:var(--panel);color:#cfd8e6;border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#071321;border-color:var(--accent);font-weight:700}
+
+/* 입력칸 */
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select,button{font:inherit}
+input,textarea,select{width:100%;min-width:0;max-width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:#fff}
+select{text-overflow:ellipsis}
+input[type=checkbox]{width:18px;height:18px;margin:0 6px 0 0;padding:0;vertical-align:-3px;accent-color:var(--accent)}
+textarea{display:block;min-height:95px;resize:vertical;line-height:1.6;overflow-wrap:anywhere}
+.tall{min-height:235px}
+textarea::placeholder{color:#97a5ba}
+.row select{width:auto;flex:1 1 220px}.row label{flex:1 1 260px;min-width:0;margin:0}.row label select{width:100%;margin-top:6px}
+.output{white-space:pre-wrap;overflow-wrap:anywhere}
+textarea.output{field-sizing:content;min-height:52px;max-height:420px;margin-top:8px;background:transparent;border-style:dashed}
+@supports not (field-sizing:content){textarea.output{min-height:180px}}
+pre.output{font:inherit;margin:10px 0}
+textarea.manuscript{min-height:max(380px,62vh);padding:26px clamp(16px,5%,52px);font-size:1.0625rem;line-height:1.95;word-break:normal}
+/* 주사위는 칸 이름 오른쪽 위에 작게 */
+div:has(>.dice){display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:6px;align-items:end;align-content:start}
+div:has(>.dice)>:is(input,textarea){grid-column:1/-1;grid-row:2}
+.dice{grid-row:1;grid-column:2;margin:0 0 6px;font-size:.8rem;padding:3px 8px}.dice+.dice{grid-column:3}
+
+/* 단추: 파랑 = 주요, 테두리 = 보조, 붉은 글자 = 삭제 */
+button,#content a{display:inline-block;border:1px solid transparent;border-radius:8px;background:var(--accent);color:#071321;font-weight:700;padding:8px 14px;cursor:pointer;margin:8px 6px 4px 0}
+button.secondary,#content a{background:transparent;border-color:var(--line2);color:#e3eaf5;font-weight:600;text-decoration:none}
+button.danger{background:transparent;border-color:#80505a;color:#ffb8c2;font-weight:600}
+button.dice{border-color:var(--line);color:var(--soft);margin:0 0 6px;padding:3px 8px}
+button:not(:disabled):hover,#content a:hover{filter:brightness(1.12)}
+button.secondary:not(:disabled):hover,#content a:hover{background:#2c384b}button.danger:not(:disabled):hover{background:#4a2932}
+:is(button,input,textarea,select,summary,a):focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
+button:disabled,select:disabled{opacity:.4;cursor:default}
+
+/* 구역 */
+.picks{display:flex;flex-wrap:wrap;gap:4px 18px}.picks label{margin:0;font-weight:500}.card h4{margin:14px 0 6px;font-size:.95rem}
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700}details.card>summary{font-size:1.05rem}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:8px;max-height:330px;overflow:auto;padding:2px}
+.list>.row{margin:0;padding:8px 12px;background:var(--panel);justify-content:space-between;border-radius:8px}.list>.row p{margin:0;flex:1 1 130px;min-width:0;color:var(--text);font-size:.925rem}.list>.row button{padding:5px 10px;font-size:.875rem}.list>p{grid-column:1/-1;margin:4px 0}
+[data-folder-compare]>.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 0;margin:18px 0 0}
+[data-folder-compare] section.card{background:var(--panel);padding:14px;margin:10px 0}
+.diff-line{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:3px 8px;line-height:1.6}.diff-del{background:#573039;color:#ffe0e0}.diff-add{background:#214e3d;color:#d7ffe8}.diff-same{color:#bdc8d8}.diff-fold{color:var(--soft);padding:6px 8px;font-weight:500}
+.hidden{display:none!important}
+
+@media(max-width:650px){body{padding:14px 10px 96px}.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:16px 14px}.card{padding:14px 12px}.works{flex-basis:100%}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tabs button{font-size:.85rem;padding:8px 3px}.works select{flex-basis:100%}textarea.manuscript{min-height:58vh;padding:16px 14px;line-height:1.85}.list>.row{padding:8px 10px}}
+</style></head><body>
+<header class="top"><div><h1>글쓰기 작업대</h1><p class="intro">작품을 쓰고, AI에게 보낼 글을 복사하세요. AI를 직접 부르지는 않습니다.</p></div>
+<section class="works"><label for="workSelect">작품 고르기</label><div class="row"><select id="workSelect"></select><button id="newWork" class="secondary">새 작품</button><button id="renameWork" class="secondary">이름 바꾸기</button><button id="deleteWork" class="danger">작품 삭제</button></div></section></header>
+<div class="notices"><div id="folderNotice" class="hint" role="status"></div><div id="exportReminder" class="hint" role="status"></div></div>
+<div id="tabWarning" class="status error hidden" role="alert"></div>
+<div id="multiTabWarning" class="status error hidden" role="alert"></div>
+<div id="status" class="status" role="status" aria-live="polite">준비 중이에요.</div>
+<nav id="tabs" class="tabs" aria-label="작업 단계"></nav>
+<main id="content" class="panel"></main>
+<script src="blocks/core.js"></script><script src="blocks/dice.js"></script><script src="blocks/wrapup.js"></script><script src="blocks/b01-idea.js"></script><script src="blocks/b02-notes.js"></script><script src="blocks/b03-setting.js"></script><script src="blocks/b04-plot.js"></script><script src="blocks/b05-chapters.js"></script><script src="blocks/b07-continuity.js"></script><script src="blocks/b06-draft.js"></script><script src="blocks/b08-structure.js"></script><script src="blocks/b09-check.js"></script><script src="blocks/b10-revise.js"></script><script src="blocks/b11-export.js"></script><script src="blocks/versions.js"></script><script src="blocks/diff.js"></script><script src="blocks/b12-backup.js"></script><script>if(window.Desk){const s=document.getElementById('status');if(s.textContent==='준비 중이에요.')s.textContent='준비됐어요. 글을 쓰면 이 컴퓨터에 자동 저장돼요.'}</script></body></html>
