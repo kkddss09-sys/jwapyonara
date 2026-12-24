@@ -27,10 +27,34 @@
           return null;
         }
       },
+      function getRulesInfV4() {
+        try {
+          var mod = require('./rules-inf-v4.js');
+          return (mod && mod.LUCK_DEFENSE_RULES_INF_V4) || (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_INF_V4 || null;
+        } catch (_e) {
+          return null;
+        }
+      },
       function getRulesBranchV4() {
         try {
-          require('./rules-branch-v4.js');
-          return (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_BRANCH_V4 || null;
+          var mod = require('./rules-branch-v4.js');
+          return (mod && mod.LUCK_DEFENSE_RULES_BRANCH_V4) || (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_BRANCH_V4 || null;
+        } catch (_e) {
+          return null;
+        }
+      },
+      function getRulesBranchV5() {
+        try {
+          var mod = require('./rules-branch-v5.js');
+          return (mod && mod.LUCK_DEFENSE_RULES_BRANCH_V5) || (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_BRANCH_V5 || null;
+        } catch (_e) {
+          return null;
+        }
+      },
+      function getRulesReverseV5() {
+        try {
+          var mod = require('./rules-reverse-v5.js');
+          return (mod && mod.LUCK_DEFENSE_RULES_REVERSE_V5) || (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_REVERSE_V5 || null;
         } catch (_e) {
           return null;
         }
@@ -59,14 +83,23 @@
       function getRulesInfV3() {
         return root.LUCK_DEFENSE_RULES_INF_V3 || null;
       },
+      function getRulesInfV4() {
+        return root.LUCK_DEFENSE_RULES_INF_V4 || null;
+      },
       function getRulesBranchV4() {
         return root.LUCK_DEFENSE_RULES_BRANCH_V4 || null;
+      },
+      function getRulesBranchV5() {
+        return root.LUCK_DEFENSE_RULES_BRANCH_V5 || null;
+      },
+      function getRulesReverseV5() {
+        return root.LUCK_DEFENSE_RULES_REVERSE_V5 || null;
       }
     );
     root.LuckSetup = exportsObj.LuckSetup;
     root.LuckGame = exportsObj.LuckGame;
   }
-}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf, getRulesBranch, getRulesReverse, getRulesInfV3, getRulesBranchV4) {
+}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf, getRulesBranch, getRulesReverse, getRulesInfV3, getRulesInfV4, getRulesBranchV4, getRulesBranchV5, getRulesReverseV5) {
   'use strict';
 
   function deepFreeze(obj) {
@@ -943,10 +976,22 @@
       var resolved = baseRules;
       if (!resolved) {
         var restoreMode = parsed.setup && parsed.setup.mode;
-        if (restoreMode === 'branch' && savedRulesVersion !== null && savedRulesVersion <= 4 && typeof getRulesBranchV4 === 'function') {
-          resolved = getRulesBranchV4();
-        } else if (restoreMode === 'inf' && savedRulesVersion !== null && savedRulesVersion <= 3 && typeof getRulesInfV3 === 'function') {
-          resolved = getRulesInfV3();
+        if (restoreMode === 'branch' && savedRulesVersion !== null) {
+          if (savedRulesVersion <= 4 && typeof getRulesBranchV4 === 'function') {
+            resolved = getRulesBranchV4();
+          } else if (savedRulesVersion === 5 && typeof getRulesBranchV5 === 'function') {
+            resolved = getRulesBranchV5();
+          }
+        } else if (restoreMode === 'reverse' && savedRulesVersion !== null) {
+          if (savedRulesVersion <= 5 && typeof getRulesReverseV5 === 'function') {
+            resolved = getRulesReverseV5();
+          }
+        } else if (restoreMode === 'inf' && savedRulesVersion !== null) {
+          if (savedRulesVersion <= 3 && typeof getRulesInfV3 === 'function') {
+            resolved = getRulesInfV3();
+          } else if (savedRulesVersion === 4 && typeof getRulesInfV4 === 'function') {
+            resolved = getRulesInfV4();
+          }
         }
         if (!resolved) {
           resolved = resolveBaseRules(baseRules, restoreMode);

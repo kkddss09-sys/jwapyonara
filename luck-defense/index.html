@@ -1032,9 +1032,20 @@
   <script src="rules-100.js"></script>
   <script src="rules-inf.js"></script>
   <script src="rules-inf-v3.js"></script>
+  <script src="rules-inf-v4.js"></script>
   <script src="rules-branch.js"></script>
   <script src="rules-branch-v4.js"></script>
+  <script src="rules-branch-v5.js"></script>
   <script src="rules-reverse.js"></script>
+  <script src="rules-reverse-v5.js"></script>
+  <script src="traits/core.js"></script>
+  <script src="traits/splash.js"></script>
+  <script src="traits/slow.js"></script>
+  <script src="traits/chain.js"></script>
+  <script src="traits/crit.js"></script>
+  <script src="traits/combo-steam.js"></script>
+  <script src="traits/combo-overload.js"></script>
+  <script src="traits/ui.js"></script>
   <script src="engine.js"></script>
   <script src="setup.js"></script>
   <script src="assets/sprites.js"></script>
@@ -1908,9 +1919,17 @@
 
       function renderAbilityBar() {
         if (!elAbilityBar) return;
+        var activeRules = (game && game.rules) ? game.rules : null;
+        var comboText = (window.LuckTraitsUI && state) ? window.LuckTraitsUI.getActiveComboSummary(state, activeRules) : '';
         if (!state || !state.abilities || state.abilities.length === 0) {
-          elAbilityBar.innerHTML = '<span>✨ 선택 능력: 없음</span>';
-          elAbilityBar.removeAttribute('title');
+          if (comboText) {
+            elAbilityBar.innerHTML = '<span>✨ 선택 능력:</span><span class="ability-chip"></span>';
+            elAbilityBar.querySelector('.ability-chip').textContent = comboText;
+            elAbilityBar.setAttribute('title', comboText);
+          } else {
+            elAbilityBar.innerHTML = '<span>✨ 선택 능력: 없음</span>';
+            elAbilityBar.removeAttribute('title');
+          }
           return;
         }
         var names = [];
@@ -1918,6 +1937,7 @@
           var def = abilityMap[state.abilities[i]];
           names.push(def ? def.nameKo : state.abilities[i]);
         }
+        if (comboText) names.push(comboText);
         var text = names.join(' · ');
         elAbilityBar.innerHTML = '<span>✨ 능력:</span><span class="ability-chip"></span>';
         elAbilityBar.querySelector('.ability-chip').textContent = text;
@@ -2159,6 +2179,17 @@
           rarSpan.textContent = '● ' + st.rDef.nameKo;
           elUnitMain.appendChild(rarSpan);
           elUnitMain.appendChild(document.createTextNode(' · +' + selUnit.enhance + ' · 공격력 ' + st.damage));
+          if (window.LuckTraitsUI) {
+            var traitLine = window.LuckTraitsUI.getUnitTraitLine(selUnit, (game && game.rules) ? game.rules : null);
+            if (traitLine) {
+              var traitDiv = document.createElement('div');
+              traitDiv.style.fontSize = '11px';
+              traitDiv.style.color = '#cbd5e1';
+              traitDiv.style.marginTop = '2px';
+              traitDiv.textContent = traitLine;
+              elUnitMain.appendChild(traitDiv);
+            }
+          }
           if (elUnitThumb) {
             elUnitThumb.src = 'assets/unit-' + selUnit.typeId + '.svg';
             elUnitThumb.style.display = 'block';
@@ -3134,6 +3165,9 @@
               drawLabel(def ? def.nameKo.slice(0, 1) : '?', pos.x, pos.y - 6, 'bold 12px sans-serif', '#0f172a', null);
             }
 
+            if (window.LuckTraitsUI) {
+              window.LuckTraitsUI.drawUnitTag(ctx, unit, pos, (game && game.rules) ? game.rules : null, drawLabel);
+            }
             if (unit.enhance > 0) {
               var bxE = pos.x + 11;
               var byE = pos.y - 24;
@@ -4558,6 +4592,10 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-24-traits-ui', date: '2026-12-24', title: '유닛 특성·조합 화면 표시 추가', items: [
+          '지도 위 유닛에 속성 태그(불·얼음·번개)가 작게 표시돼요.',
+          '유닛을 누르면 특성 설명이 보이고, 조합이 켜지면 선택 능력 줄에 함께 표시돼요.'
+        ]},
         { id: '2026-12-24-rank-season', date: '2026-12-24', title: '갈래길·외길 순위 새로 시작', items: [
           '난이도가 올라 갈래길·외길 순위를 새로 시작해요.',
           '예전 난이도 기록은 순위 창에서 "예전 난이도 기록 보기"로 볼 수 있어요.'
@@ -4750,11 +4788,17 @@
         var totalWaves = (RULES && RULES.totalWaves) ? RULES.totalWaves : 30;
         var hasTranscend = !!(RULES && Array.isArray(RULES.mergeOrder) && RULES.mergeOrder.indexOf('transcend') >= 0);
         var isInfTut = !!(RULES && RULES.infinite === true);
-        return [
+        var slides = [
           { icon: 'assets/icon-draw.svg', text: '코인으로 뽑기! 빈 자리를 누르고 뽑기를 누르면 그 자리에 놓여요' },
           { icon: 'assets/icon-merge.svg', text: hasTranscend ? '같은 유닛 3개를 합성하면 한 단계 위로! (신화 3개→초월)' : '같은 유닛 3개를 합성하면 한 단계 위로!' },
           { icon: 'assets/icon-allin.svg', text: isInfTut ? '패배할 때까지 끝없이 도전! 교환·강화·올인으로 버티세요' : (totalWaves + '웨이브 보스를 막으면 승리! 운이 안 따라 주면 교환·강화·올인으로 뒤집어요') }
         ];
+        if (window.LuckTraitsUI) {
+          var activeRules = (game && game.rules) ? game.rules : RULES;
+          var traitSlides = window.LuckTraitsUI.getHelpSlides(activeRules);
+          for (var ti = 0; ti < traitSlides.length; ti++) slides.push(traitSlides[ti]);
+        }
+        return slides;
       }
       function renderTutSlide() {
         var slides = getTutSlides();
@@ -4764,6 +4808,15 @@
         if (tutText) tutText.textContent = slide.text;
         if (tutDots) {
           var dots = tutDots.querySelectorAll('.tut-dot');
+          if (dots.length !== slides.length) {
+            tutDots.textContent = '';
+            for (var di = 0; di < slides.length; di++) {
+              var dot = document.createElement('span');
+              dot.className = 'tut-dot';
+              tutDots.appendChild(dot);
+            }
+            dots = tutDots.querySelectorAll('.tut-dot');
+          }
           for (var i = 0; i < dots.length; i++) {
             dots[i].classList.toggle('active', i === tutStepIdx);
           }

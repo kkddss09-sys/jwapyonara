@@ -653,6 +653,28 @@
     return customRules || defaultRules;
   }
 
+  function getTraitsRegistry() {
+    if (typeof LuckTraits !== 'undefined' && LuckTraits) return LuckTraits;
+    if (typeof globalThis !== 'undefined' && globalThis.LuckTraits) return globalThis.LuckTraits;
+    return null;
+  }
+
+  function assertTraitsLoaded(rules) {
+    if (!rules || !rules.traits || typeof rules.traits !== 'object') return null;
+    var reg = getTraitsRegistry();
+    if (!reg || typeof reg.createContext !== 'function' || typeof reg.assertLoaded !== 'function') {
+      throw new Error('TRAITS_NOT_LOADED: rules.traits가 있으나 traits/core.js가 로드되지 않았습니다.');
+    }
+    reg.assertLoaded(rules.traits);
+    return reg;
+  }
+
+  function createTraitContext(state, rules) {
+    var reg = assertTraitsLoaded(rules);
+    if (!reg) return null;
+    return reg.createContext(state, rules);
+  }
+
   function validateRules(rules) {
     if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return false;
     if (!Number.isInteger(rules.drawCost) || rules.drawCost <= 0) return false;
@@ -765,6 +787,7 @@
     if (!validateRules(rules)) {
       return envelope(false, null, 'INVALID_RULES', {});
     }
+    assertTraitsLoaded(rules);
     if (opts.rulesVersion !== undefined && opts.rulesVersion !== rules.rulesVersion) {
       return envelope(false, null, 'RULES_VERSION_MISMATCH', {
         expected: rules.rulesVersion,
@@ -1349,6 +1372,7 @@
     var unitMap = buildUnitMap(rules);
     var mods = getAbilityModifiers(state, rules);
     var shopMods = getShopModifiers(state, rules);
+    var traitCtx = createTraitContext(state, rules);
 
     state.tick += 1;
     // 전투 난수 1회 소비 (틱 동기화)
@@ -1410,7 +1434,8 @@
       var enemy = state.enemies[ei];
       var ePathIdx = (pathInfo.paths.length > 1 && Number.isInteger(enemy.pathIndex)) ? enemy.pathIndex : 0;
       var ePathObj = pathInfo.paths[ePathIdx] || pathInfo.paths[0];
-      enemy.progress += enemy.speed;
+      var moveMult = traitCtx ? traitCtx.getMoveMult(enemy) : 1;
+      enemy.progress += enemy.speed * moveMult;
       if (enemy.progress >= ePathObj.totalLen) {
         state.hp = Math.max(0, state.hp - enemy.baseDamage);
         if (state.hp <= 0) {
@@ -1473,8 +1498,14 @@
           var finalDmg = (target.type === 'boss' || target.type === 'midboss')
             ? Math.max(1, Math.round(stats.damage * mods.bossDamageMult))
             : stats.damage;
+          if (traitCtx) {
+            finalDmg = traitCtx.applyDamageMods(unit, target, finalDmg);
+          }
           target.hp -= finalDmg;
           unit.cooldown = stats.attackInterval;
+          if (traitCtx) {
+            traitCtx.applyOnHit(unit, target, finalDmg);
+          }
         }
       }
     }
@@ -1688,13 +1719,23 @@
         return false;
       }
     }
-    if (Array.isArray(rules.paths) && rules.paths.length > 1) {
-      for (var ei = 0; ei < obj.enemies.length; ei++) {
-        var re = obj.enemies[ei];
-        if (!re || typeof re !== 'object' || !Number.isInteger(re.pathIndex) || re.pathIndex < 0 || re.pathIndex >= rules.paths.length) {
+    var hasMultiPaths = Array.isArray(rules.paths) && rules.paths.length > 1;
+    for (var ei = 0; ei < obj.enemies.length; ei++) {
+      var re = obj.enemies[ei];
+      if (!re || typeof re !== 'object') return false;
+      if (hasMultiPaths && (!Number.isInteger(re.pathIndex) || re.pathIndex < 0 || re.pathIndex >= rules.paths.length)) {
+        return false;
+      }
+      if (re.slowMult !== undefined || re.slowUntilTick !== undefined) {
+        if (typeof re.slowMult !== 'number' || !Number.isFinite(re.slowMult) || re.slowMult <= 0 || re.slowMult > 1) {
+          return false;
+        }
+        if (!Number.isInteger(re.slowUntilTick) || re.slowUntilTick < 0) {
           return false;
         }
       }
+    }
+    if (hasMultiPaths) {
       for (var qi = 0; qi < obj.spawnQueue.length; qi++) {
         var rq = obj.spawnQueue[qi];
         if (!rq || typeof rq !== 'object' || !Number.isInteger(rq.pathIndex) || rq.pathIndex < 0 || rq.pathIndex >= rules.paths.length) {
@@ -1724,6 +1765,7 @@
     if (!validateRules(rules)) {
       return envelope(false, null, 'INVALID_RULES', {});
     }
+    assertTraitsLoaded(rules);
     try {
       var parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (!isValidRestoredState(parsed, rules)) {

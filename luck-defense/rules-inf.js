@@ -1,7 +1,7 @@
 // rules-inf.json 내용 그대로 (file:// 실행용)
 window.LUCK_DEFENSE_RULES_INF = {
   "_note": "시험 전 예시값 — 이 파일의 모든 수치는 시험 전 예시이며 균형 시험 및 플레이 시험 후 조정될 수 있습니다.",
-  "rulesVersion": 4,
+  "rulesVersion": 5,
   "defaultSeed": 20261217,
   "tickMs": 50,
   "totalWaves": 500,
@@ -10531,5 +10531,77 @@ window.LUCK_DEFENSE_RULES_INF = {
     "shopDmgCap": 1.4,
     "shopSpeedPerLevel": 0.015,
     "shopSpeedCap": 0.85
+  },
+  "traits": {
+    "tags": {
+      "spark_sprite": "fire",
+      "sun_cleric": "fire",
+      "frost_wisp": "ice",
+      "thunder_mage": "lightning",
+      "shadow_blade": "lightning"
+    },
+    "units": {
+      "spark_sprite": {
+        "splash": {
+          "enabled": true,
+          "radius": 40,
+          "damageRatio": 0.25
+        }
+      },
+      "frost_wisp": {
+        "slow": {
+          "enabled": true,
+          "rate": 0.15,
+          "durationSec": 2
+        }
+      },
+      "thunder_mage": {
+        "chain": {
+          "enabled": true,
+          "chance": 0.2,
+          "targets": 1,
+          "damageRatio": 0.5
+        }
+      },
+      "shadow_blade": {
+        "crit": {
+          "enabled": true,
+          "chance": 0.15,
+          "mult": 1.5
+        }
+      }
+    },
+    "enabled": {
+      "splash": true,
+      "slow": true,
+      "chain": true,
+      "crit": true,
+      "combo-steam": true,
+      "combo-overload": true
+    },
+    "combos": {
+      "combo-steam": {
+        "enabled": true,
+        "requireTags": [
+          "fire",
+          "ice"
+        ],
+        "minCount": 1,
+        "attackerTag": "fire",
+        "damageMult": 1.3
+      },
+      "combo-overload": {
+        "enabled": true,
+        "requireTags": [
+          "fire",
+          "lightning"
+        ],
+        "minCount": 1,
+        "targetTag": "lightning",
+        "addChance": 0.15,
+        "defaultTargets": 1,
+        "defaultDamageRatio": 0.5
+      }
+    }
   }
 };
