@@ -23,6 +23,17 @@
     return 'luck-defense-' + m;
   }
 
+  function rankGameIdForRules(mode, rulesVersion, mapId) {
+    var rv = Number(rulesVersion);
+    if (mode === 'branch') {
+      return (rv >= 5) ? 'luck-defense-branch-v5' : 'luck-defense-branch';
+    }
+    if (mode === 'inf') {
+      return (rv >= 4) ? 'luck-defense-inf-v4' : 'luck-defense-inf';
+    }
+    return rankGameId(mapId, mode);
+  }
+
   function getGameId(mapId, mode) {
     return rankGameId(mapId, mode);
   }
@@ -80,7 +91,9 @@
 
   function fetchTop(period, opts) {
     var o = opts || {};
-    var game = o.game || rankGameId(o.mapId, o.mode);
+    var game = o.game || ((o.rulesVersion !== undefined && o.rulesVersion !== null)
+      ? rankGameIdForRules(o.mode, o.rulesVersion, o.mapId)
+      : rankGameId(o.mapId, o.mode));
     var base = resolveApiBase(o.apiBase);
     var url = base + '/api/rank?game=' + encodeURIComponent(game);
     if (period === 'today' || period === 'yesterday') {
@@ -127,7 +140,9 @@
 
   function submit(params) {
     var p = params || {};
-    var game = p.game || rankGameId(p.mapId, p.mode);
+    var game = p.game || ((p.rulesVersion !== undefined && p.rulesVersion !== null)
+      ? rankGameIdForRules(p.mode, p.rulesVersion, p.mapId)
+      : rankGameId(p.mapId, p.mode));
     var base = resolveApiBase(p.apiBase);
     var name = normalizeName(p.name);
     var score = Math.floor(Number(p.score) || 0);
@@ -235,6 +250,7 @@
     DEFAULT_GAME_ID: getGameId(DEFAULT_MAP_ID),
     NAME_RE: NAME_RE,
     rankGameId: rankGameId,
+    rankGameIdForRules: rankGameIdForRules,
     getGameId: getGameId,
     resolveApiBase: resolveApiBase,
     setApiBase: setApiBase,

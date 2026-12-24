@@ -982,6 +982,11 @@
           <button type="button" class="rank-tab-btn" id="btnRankTabToday">🌞 오늘</button>
           <button type="button" class="rank-tab-btn" id="btnRankTabYesterday">🌙 어제</button>
         </div>
+        <div class="rank-season-row" id="rankSeasonRow" style="display:none; text-align:center; margin: 4px 0;">
+          <label style="font-size:12px; color:#6b5b4b; cursor:pointer; user-select:none;">
+            <input type="checkbox" id="chkRankLegacy" style="vertical-align:middle; margin-right:4px;">예전 난이도 기록 보기
+          </label>
+        </div>
         <div class="rank-period-note" id="rankPeriodNote">🌞 오늘 · 🌙 어제 순위는 매일 오후 3시에 바뀌고, 3일이 지난 기록은 지워집니다. 오늘 순위에는 그날(오후 3시 이후) 한 판으로 낸 점수만 올라갑니다.</div>
         <div class="rank-period-note" id="rankModeNote" style="display:none;">100웨이브 판은 이 폰에만 저장돼요.</div>
         <div class="rank-pending-box" id="rankPendingBox" style="display:none;">
@@ -3357,16 +3362,20 @@
 
       /* ---------- 순위 이름 입력 + 올리지 못한 기록 보관 (좌표 탐험대와 같은 방식) ---------- */
       var rankSending = false;
-      function pendingKeyFor(mode) {
-        return MODE_CFG[normalizeMode(mode)].pendingKey;
+      var rankShowLegacy = false;
+      function pendingKeyFor(mode, rankGame) {
+        var m = normalizeMode(mode);
+        if (rankGame === 'luck-defense-branch-v5') return MODE_CFG.branch.pendingKey + '_v5';
+        if (rankGame === 'luck-defense-inf-v4') return MODE_CFG.inf.pendingKey + '_v4';
+        return MODE_CFG[m].pendingKey;
       }
       function rankDayKey(t) {
         var d = new Date(t);
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       }
-      function loadPendingRank(mode) {
+      function loadPendingRank(mode, rankGame) {
         var m = normalizeMode(mode);
-        var key = pendingKeyFor(m);
+        var key = pendingKeyFor(m, rankGame);
         try {
           var o = JSON.parse(localStorage.getItem(key) || 'null');
           if (!o || typeof o !== 'object' || !(o.score > 0) || !o.mapId) return null;
@@ -3375,6 +3384,9 @@
             return null;
           }
           o.mode = normalizeMode(o.mode);
+          if (!o.rankGame && LDRank) {
+            o.rankGame = LDRank.rankGameId(o.mapId, o.mode);
+          }
           return o;
         } catch (_) { return null; }
       }
@@ -3382,19 +3394,23 @@
         try {
           if (!rec || !(rec.score > 0)) return;
           var m = normalizeMode(rec.mode);
-          var cur = loadPendingRank(m);
+          var rg = rec.rankGame || (LDRank && typeof LDRank.rankGameIdForRules === 'function' && rec.rulesVersion !== undefined
+            ? LDRank.rankGameIdForRules(m, rec.rulesVersion, rec.mapId)
+            : (LDRank ? LDRank.rankGameId(rec.mapId, m) : ''));
+          var cur = loadPendingRank(m, rg);
           if (cur && cur.score > rec.score) return;
-          localStorage.setItem(pendingKeyFor(m), JSON.stringify({
-            mapId: rec.mapId, mode: m, score: rec.score, wave: rec.wave, kills: rec.kills,
+          localStorage.setItem(pendingKeyFor(m, rg), JSON.stringify({
+            mapId: rec.mapId, mode: m, rulesVersion: rec.rulesVersion, rankGame: rg,
+            score: rec.score, wave: rec.wave, kills: rec.kills,
             dedupKey: rec.dedupKey, day: rankDayKey(Date.now())
           }));
         } catch (_) {}
       }
-      function clearPendingRank(maxScore, mode) {
+      function clearPendingRank(maxScore, mode, rankGame) {
         var m = normalizeMode(mode);
         try {
-          var cur = loadPendingRank(m);
-          if (cur && cur.score <= maxScore) localStorage.removeItem(pendingKeyFor(m));
+          var cur = loadPendingRank(m, rankGame);
+          if (cur && cur.score <= maxScore) localStorage.removeItem(pendingKeyFor(m, rankGame));
         } catch (_) {}
       }
       function savedNickOrEmpty() {
@@ -3408,6 +3424,7 @@
         if (!lastResultInfo) return null;
         return {
           mapId: lastResultInfo.mapId, mode: lastResultInfo.mode || currentMode,
+          rulesVersion: lastResultInfo.rulesVersion, rankGame: lastResultInfo.rankGame,
           score: lastResultInfo.score, wave: lastResultInfo.wave,
           kills: lastResultInfo.kills, dedupKey: lastResultInfo.dedupKey
         };
@@ -3431,17 +3448,23 @@
         rankSending = true;
         setStatus('순위에 기록을 올리는 중...', false);
         var recMode = normalizeMode(rec.mode);
+        var rg = rec.rankGame || (typeof LDRank.rankGameIdForRules === 'function' && rec.rulesVersion !== undefined
+          ? LDRank.rankGameIdForRules(recMode, rec.rulesVersion, rec.mapId)
+          : LDRank.rankGameId(rec.mapId, recMode));
         return LDRank.submit({
-          mapId: rec.mapId, mode: recMode, name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
+          mapId: rec.mapId, mode: recMode, game: rg, rulesVersion: rec.rulesVersion,
+          name: nick, score: rec.score, turns: rec.wave, kills: rec.kills
         }).then(function (res) {
           rankSending = false;
           if (res.ok) {
             LDRank.markSent(rec.dedupKey, res);
-            clearPendingRank(rec.score, recMode);
+            clearPendingRank(rec.score, recMode, rg);
             if (lastResultInfo && lastResultInfo.dedupKey === rec.dedupKey && res.dayRank) lastResultInfo.todayRank = res.dayRank;
+            var isLegacyRank = (recMode === 'branch' && rg === 'luck-defense-branch') || (recMode === 'inf' && rg === 'luck-defense-inf');
+            var rankLabel = isLegacyRank ? '예전 난이도 순위 등록 완료!' : '순위 등록 완료!';
             setStatus(res.dayRank
-              ? ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위 · 오늘 ' + res.dayRank + '위)')
-              : ('순위 등록 완료! (전체 ' + (res.rank || '-') + '위)'), false);
+              ? (rankLabel + ' (전체 ' + (res.rank || '-') + '위 · 오늘 ' + res.dayRank + '위)')
+              : (rankLabel + ' (전체 ' + (res.rank || '-') + '위)'), false);
           } else {
             savePendingRank(rec);
             setStatus((res.error || '순위 등록에 실패했어요.') + ' 기록은 이 폰에 보관돼요. 순위표에서 다시 올릴 수 있어요.', true);
@@ -3456,9 +3479,15 @@
           if (res && res.ok && rankRenameBox) rankRenameBox.style.display = 'none';
         });
       }
+      function currentRankBoardGame() {
+        if (activeRankMode === 'branch') return rankShowLegacy ? 'luck-defense-branch' : 'luck-defense-branch-v5';
+        if (activeRankMode === 'inf') return rankShowLegacy ? 'luck-defense-inf' : 'luck-defense-inf-v4';
+        if (activeRankMode === 'reverse') return 'luck-defense-reverse';
+        return LDRank ? LDRank.rankGameId(DEFAULT_MAP_ID, activeRankMode) : '';
+      }
       function refreshPendingBox() {
         if (!rankPendingBox) return;
-        var pend = loadPendingRank(activeRankMode);
+        var pend = loadPendingRank(activeRankMode, currentRankBoardGame());
         var sent = (pend && LDRank && pend.dedupKey) ? LDRank.getSentInfo(pend.dedupKey) : null;
         if (!pend || sent) {
           rankPendingBox.style.display = 'none';
@@ -3536,12 +3565,21 @@
         var setupKey = (game.setup && LS && typeof LS.formatSetupKey === 'function')
           ? LS.formatSetupKey(game.setup)
           : '';
+        var rulesVer = (state && state.rulesVersion !== undefined && state.rulesVersion !== null) ? Number(state.rulesVersion) : 0;
+        var rankGame = (LDRank && typeof LDRank.rankGameIdForRules === 'function')
+          ? LDRank.rankGameIdForRules(currentMode, rulesVer, mapId)
+          : (LDRank ? LDRank.rankGameId(mapId, currentMode) : '');
+
+        // 새 난이도 칸(-v5 등)은 전송 완료 판별 키에 칸 이름을 붙여 옛 판 전송 기록과 섞이지 않게 한다. 옛 칸 키는 그대로.
         var dedupKey = LDRank ? LDRank.makeDedupKey(state.seed, setupKey, wScore) : '';
+        if (dedupKey && /-v\d+$/.test(rankGame)) dedupKey += '|' + rankGame;
         var sentInfo = (LDRank && dedupKey) ? LDRank.getSentInfo(dedupKey) : null;
 
         lastResultInfo = {
           mapId: mapId,
           mode: currentMode,
+          rulesVersion: rulesVer,
+          rankGame: rankGame,
           totalWaves: RULES.totalWaves,
           difficulty: diffObj ? diffObj.nameKo : '보통',
           className: clsObj ? clsObj.nameKo : '길잡이',
@@ -4520,6 +4558,10 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-24-rank-season', date: '2026-12-24', title: '갈래길·외길 순위 새로 시작', items: [
+          '난이도가 올라 갈래길·외길 순위를 새로 시작해요.',
+          '예전 난이도 기록은 순위 창에서 "예전 난이도 기록 보기"로 볼 수 있어요.'
+        ]},
         { id: '2026-12-24-seasons', date: '2026-12-24', title: '봄·여름·가을·겨울 계절 맵 4종 추가', items: [
           '새 판을 시작할 때마다 봄(벚꽃)·여름(짙은 초록·바다 빛)·가을(단풍·낙엽)·겨울(눈·얼음) 중 한 계절 맵이 랜덤으로 나와요.',
           '갈래길·외길·반대길과 이어하기 판 모두 같은 시드의 계절로 유지돼요. (게임 규칙·난수·순위는 그대로예요)'
@@ -4854,6 +4896,8 @@
         if (btnRankTabAll) btnRankTabAll.classList.toggle('active', activeRankPeriod === 'all');
         if (btnRankTabToday) btnRankTabToday.classList.toggle('active', activeRankPeriod === 'today');
         if (btnRankTabYesterday) btnRankTabYesterday.classList.toggle('active', activeRankPeriod === 'yesterday');
+        var rankSeasonRow = document.getElementById('rankSeasonRow');
+        if (rankSeasonRow) rankSeasonRow.style.display = (activeRankMode === 'branch' || activeRankMode === 'inf') ? '' : 'none';
         refreshPendingBox();
         if (!LDRank) {
           renderRankMessage('순위를 불러오지 못했어요.', true);
@@ -4861,13 +4905,14 @@
         }
         renderRankMessage('순위를 불러오는 중...', false);
         var mapId = (game && game.setup && game.setup.mapId) ? game.setup.mapId : DEFAULT_MAP_ID;
-        LDRank.fetchTop(activeRankPeriod, { mapId: mapId, mode: activeRankMode }).then(function (res) {
+        var rankGame = currentRankBoardGame();
+        LDRank.fetchTop(activeRankPeriod, { mapId: mapId, mode: activeRankMode, game: rankGame }).then(function (res) {
           if (res.ok && (!res.top || !res.top.length) && activeRankPeriod !== 'all') {
             renderRankMessage(activeRankPeriod === 'today' ? '오늘 올라온 기록이 아직 없어요. 첫 기록을 올려 보세요!' : '어제 올라온 기록이 없어요.', false);
           } else if (res.ok) {
             renderRankRows(res.top);
           } else if (res.kind === 'bad_request') {
-            renderRankMessage((activeRankMode === 'branch' || activeRankMode === 'reverse') ? '순위 서버 준비 중' : '아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
+            renderRankMessage((activeRankMode === 'branch' || activeRankMode === 'inf' || activeRankMode === 'reverse') ? '순위 서버 준비 중' : '아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
           } else {
             renderRankMessage('순위를 불러오지 못했어요.', true);
           }
@@ -4878,13 +4923,36 @@
         if (!rankOverlay) return;
         var norm = normalizeMode(currentMode);
         activeRankMode = (norm === 'branch' || norm === 'inf' || norm === 'reverse') ? norm : 'branch';
+        rankShowLegacy = false;
+        var chkLegacy = document.getElementById('chkRankLegacy');
+        if (chkLegacy) chkLegacy.checked = false;
         rankOverlay.classList.add('show');
         loadRankBoard(period || 'all', activeRankMode);
       }
 
-      if (btnRankModeBranch) btnRankModeBranch.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'branch'); });
-      if (btnRankModeInf) btnRankModeInf.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'inf'); });
-      if (btnRankModeReverse) btnRankModeReverse.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'reverse'); });
+      if (btnRankModeBranch) btnRankModeBranch.addEventListener('click', function () {
+        rankShowLegacy = false;
+        var chkLegacy = document.getElementById('chkRankLegacy');
+        if (chkLegacy) chkLegacy.checked = false;
+        loadRankBoard(activeRankPeriod, 'branch');
+      });
+      if (btnRankModeInf) btnRankModeInf.addEventListener('click', function () {
+        rankShowLegacy = false;
+        var chkLegacy = document.getElementById('chkRankLegacy');
+        if (chkLegacy) chkLegacy.checked = false;
+        loadRankBoard(activeRankPeriod, 'inf');
+      });
+      if (btnRankModeReverse) btnRankModeReverse.addEventListener('click', function () {
+        rankShowLegacy = false;
+        var chkLegacy = document.getElementById('chkRankLegacy');
+        if (chkLegacy) chkLegacy.checked = false;
+        loadRankBoard(activeRankPeriod, 'reverse');
+      });
+      var chkRankLegacyEl = document.getElementById('chkRankLegacy');
+      if (chkRankLegacyEl) chkRankLegacyEl.addEventListener('change', function () {
+        rankShowLegacy = !!chkRankLegacyEl.checked;
+        loadRankBoard(activeRankPeriod);
+      });
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
       if (btnRankTabYesterday) btnRankTabYesterday.addEventListener('click', function () { loadRankBoard('yesterday'); });
@@ -4914,7 +4982,7 @@
         });
       }
       function submitPendingRank() {
-        var pend = loadPendingRank(activeRankMode);
+        var pend = loadPendingRank(activeRankMode, currentRankBoardGame());
         if (!pend) { refreshPendingBox(); return; }
         sendRankRecord(pend, rankPendingInput ? rankPendingInput.value : '', function (text, isError) {
           if (rankPendingText) {
