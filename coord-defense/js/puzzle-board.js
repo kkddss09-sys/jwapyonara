@@ -20,16 +20,16 @@
     var t = tuning || root.TUNING_DATA || {};
     var minChain = t.puzzleMinChain || 3;
     if (length < minChain) return 0;
-    var table = t.puzzleCoinTable || { 3: 10, 4: 18, 5: 28, extraPerTile: 10 };
+    var table = t.puzzleCoinTable || { 3: 5, 4: 9, 5: 14, extraPerTile: 5 };
     if (Object.prototype.hasOwnProperty.call(table, length)) {
       return table[length];
     }
-    var base5 = table[5] || 28;
-    var extra = table.extraPerTile || 10;
+    var base5 = table[5] || 14;
+    var extra = table.extraPerTile || 5;
     if (length > 5) {
       return base5 + (length - 5) * extra;
     }
-    return table[3] || 10;
+    return table[3] || 5;
   }
 
   function createPuzzleBoard(options) {
@@ -362,14 +362,14 @@
 
       if (previewEl) {
         if (!enabled) {
-          previewEl.textContent = '퍼즐 꺼짐: 자동 코인 +' + (tuning.autoCoinPerSec || 2) + '/초';
+          previewEl.textContent = '퍼즐 꺼짐: 자동 코인 +' + (tuning.autoCoinPerSec || 1) + '/초';
         } else if (chain.length >= minChain) {
           var est = coinsFor(chain.length);
           previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
         } else if (chain.length > 0) {
           previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
         } else {
-          previewEl.textContent = '같은 모양 3개↑ 잇기 (긋는 중 적 0.25배 느려짐)';
+          previewEl.textContent = '같은 모양 3개↑ 잇기';
         }
       }
 

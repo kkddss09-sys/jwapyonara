@@ -44,7 +44,7 @@
       try { storage = root.localStorage; } catch (_) { storage = null; }
     }
 
-    var speed = readSpeed(storage);
+    var speed = 1; // 시작은 항상 1배속 (지난번 배속은 불러오지 않는다)
     var puzzleDragging = false;
     var nukeActive = false;
 
@@ -54,7 +54,14 @@
       bus.on('nuke:warning', function () { nukeActive = true; }, 'speed');
       bus.on('nuke:impact', function () { nukeActive = false; }, 'speed');
       bus.on('wave:started', function (e) {
-        if (!e || !e.payload || !e.payload.resumed) nukeActive = false;
+        var pl = (e && e.payload) || {};
+        if (!pl.resumed) nukeActive = false;
+        // 새 판(1웨이브)과 이어하기는 1배속부터
+        if ((pl.wave === 1 || pl.resumed) && speed !== 1) {
+          speed = 1;
+          writeSpeed(storage, speed);
+          bus.emit('speed:changed', { speed: speed });
+        }
       }, 'speed');
       bus.on('game:over', function () { puzzleDragging = false; nukeActive = false; }, 'speed');
     }

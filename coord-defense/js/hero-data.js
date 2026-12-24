@@ -18,7 +18,7 @@
     { id: 'bear', name: '눈곰이', tier: 1, unlock: 1, dps: 0.95, rate: 1, range: 0, color: '#9fe2ff', ability: 'slow', power: 0.35, text: '맞은 적이 1.6초 동안 느려져요' },
     { id: 'squirrel', name: '콩다람', tier: 1, unlock: 1, dps: 0.95, rate: 1.4, range: 0, color: '#ffb066', ability: 'crit', power: 0.25, text: '4발 중 1발은 3배 치명타' },
     { id: 'puffer', name: '펑펑복어', tier: 1, unlock: 1, dps: 0.85, rate: 0.75, range: 0, color: '#ffe14d', ability: 'splash', power: 0.6, text: '맞은 자리 주변까지 폭발' },
-    { id: 'pig', name: '금고돼지', tier: 1, unlock: 1, dps: 0.7, rate: 1, range: 0, color: '#ff9dc0', ability: 'coin', power: 5, text: '웨이브를 넘길 때마다 코인 +5' },
+    { id: 'pig', name: '금고돼지', tier: 1, unlock: 1, dps: 0.7, rate: 1, range: 0, color: '#ff9dc0', ability: 'coin', power: 2, text: '웨이브를 넘길 때마다 코인 +2' },
     { id: 'rabbit', name: '응원토끼', tier: 2, unlock: 1, dps: 0.75, rate: 1, range: 0, color: '#ffc0dc', ability: 'aura', power: 0.35, text: '붙어 있는 친구들 공격속도 +35%' },
     { id: 'owl', name: '저격부엉', tier: 2, unlock: 1, dps: 1, rate: 0.45, range: 1.4, color: '#7fe0c8', ability: 'snipe', power: 1, text: '튼튼한 적부터 저격, 보스에게 2배' },
     { id: 'cat', name: '번개냥', tier: 2, unlock: 2, dps: 0.85, rate: 0.9, range: 0, color: '#ffe95c', ability: 'chain', power: 0.55, text: '번개가 옆의 적 2마리에게 튀어요' },

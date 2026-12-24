@@ -371,7 +371,7 @@
           burst(x + 8, y - 12, ['#ff6b85', '#ffd2a0', '#fff'], 9, 90);
           A.shake(4, 260);
         },
-        'wave:started': function (p) { banner = { n: p.wave, last: p.wave === p.totalWaves, t: A.now }; },
+        'wave:started': function (p) { banner = { n: p.wave, last: !p.endless && p.wave === p.totalWaves, t: A.now }; },
         'game:over': clearAll,
         'defense:stateChanged': function (p) { if (p.reason === 'reset') clearAll(); }
       }

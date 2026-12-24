@@ -130,6 +130,41 @@
 
       btnList.appendChild(makeItemBtn(started ? '▶ 계속하기' : '✕ 닫기', close));
 
+      if (root.CoordCloudSave && (!bus || bus.isEnabled('cloudSave'))) {
+        var cloudRow = document.createElement('div');
+        cloudRow.className = 'menu-cloud-row';
+        cloudRow.style.cssText = 'display:flex;gap:6px;width:100%';
+        var cs = root.CoordCloudSave;
+        var st = cs.getState ? cs.getState() : { label: '☁ 로그인', conflict: false };
+        var cLogin = document.createElement('button');
+        cLogin.type = 'button';
+        cLogin.id = 'menu-cloud-login';
+        cLogin.setAttribute('data-cs-keep-open', '1');
+        cLogin.style.cssText = 'flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:2px solid ' + (st.conflict ? '#ff9a9a' : '#6fd18a') + ';background:' + (st.loggedIn ? '#2f7d4a' : '#1f3d2a') + ';color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+        cLogin.textContent = st.label || '☁ 로그인';
+        cLogin.addEventListener('click', function () { cs.openPanel(); });
+
+        var cSave = document.createElement('button');
+        cSave.type = 'button';
+        cSave.id = 'menu-cloud-save';
+        cSave.setAttribute('data-cs-keep-open', '1');
+        cSave.style.cssText = 'padding:8px 10px;border-radius:10px;border:2px solid #ffd54a;background:#3f3512;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap';
+        cSave.textContent = '💾 서버 저장';
+        cSave.addEventListener('click', function () { cs.manualSave(); });
+
+        cloudRow.appendChild(cLogin);
+        cloudRow.appendChild(cSave);
+        btnList.appendChild(cloudRow);
+      }
+
+      if (started && game.runSave && (!bus || bus.isEnabled('runSave'))) {
+        var saveBtn = makeItemBtn('💾 저장하기 (자동 저장도 돼요)', function () {
+          var ok = game.runSave.saveNow();
+          saveBtn.textContent = ok ? '✅ 저장했어요. 첫 화면의 [이어하기]로 다시 해요' : '⚠ 지금은 저장할 수 없어요';
+        });
+        btnList.appendChild(saveBtn);
+      }
+
       if (started) {
         btnList.appendChild(makeItemBtn('🏠 처음 화면으로', function () {
           close();
@@ -157,6 +192,15 @@
         btnList.appendChild(makeItemBtn('📢 패치 소식', function () {
           openSub(function () { sub.patch.open(); });
           refreshBadges();
+    if (root.CoordCloudSave && root.CoordCloudSave.subscribe) {
+      root.CoordCloudSave.subscribe(function (st) {
+        var btn = document.getElementById('menu-cloud-login');
+        if (!btn) return;
+        btn.textContent = st.label || '☁ 로그인';
+        btn.style.borderColor = st.conflict ? '#ff9a9a' : '#6fd18a';
+        btn.style.background = st.loggedIn ? '#2f7d4a' : '#1f3d2a';
+      });
+    }
         }, unread ? 'NEW' : ''));
       }
       if (sub.sound) {
@@ -219,6 +263,15 @@
     }
 
     refreshBadges();
+    if (root.CoordCloudSave && root.CoordCloudSave.subscribe) {
+      root.CoordCloudSave.subscribe(function (st) {
+        var btn = document.getElementById('menu-cloud-login');
+        if (!btn) return;
+        btn.textContent = st.label || '☁ 로그인';
+        btn.style.borderColor = st.conflict ? '#ff9a9a' : '#6fd18a';
+        btn.style.background = st.loggedIn ? '#2f7d4a' : '#1f3d2a';
+      });
+    }
 
     return {
       LINKS: LINKS,

@@ -21,7 +21,7 @@
   function createCommander(options) {
     var bus = options.bus;
     var mods = options.mods || { add: function () {}, clear: function () {}, get: function () { return 0; } };
-    var t = Object.assign({ shellPct: 0.65, mergeCoins: 5, rushRate: 0.7, rushSec: 5, rushCool: 9, rareEvery: 4 }, (options.tuning || {}).job || {});
+    var t = Object.assign({ shellPct: 0.65, mergeCoins: 2.5, rushRate: 0.7, rushSec: 5, rushCool: 9, rareEvery: 4 }, (options.tuning || {}).job || {});
     var job = null, waveHp = 40, enemies = [], shells = 0, shellTimer = 0, cool = {};
 
     function power() { return 1 + mods.get('jobPower'); }

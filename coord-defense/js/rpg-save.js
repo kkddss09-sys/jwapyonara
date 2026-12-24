@@ -11,6 +11,7 @@
   var KEY = 'coord_defense_save_v1';
   var MAX_LEVEL = 6;
   var STEP = 80; // 레벨 L → L+1 에 필요한 경험치 = 80 × L
+  var MAX_RUN_XP = 240; // 한 판에서 끝없이 쌓아 레벨이 한 번에 다 오르지 않게 상한
 
   function levelOf(xp) {
     var lv = 1;
@@ -20,9 +21,11 @@
 
   function xpFor(result) {
     if (result.practiceMode) return 0;
+    var passed10 = Boolean(result.victory) || (Boolean(result.endless) && (result.wave || 0) > 10);
     var cleared = result.victory ? result.wave : Math.max(0, result.wave - 1);
-    var base = 10 + cleared * 10 + (result.bosses || 0) * 25 + (result.victory ? 40 : 0);
-    return Math.round(base * (typeof result.xpMult === 'number' ? result.xpMult : 1));
+    var base = 10 + cleared * 10 + (result.bosses || 0) * 25 + (passed10 ? 40 : 0);
+    var raw = Math.round(base * (typeof result.xpMult === 'number' ? result.xpMult : 1));
+    return Math.min(MAX_RUN_XP, raw);
   }
 
   function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e7) : 0; }
@@ -47,11 +50,11 @@
     bus.on('boss:defeated', function () { bosses++; }, 'rpg');
     bus.on('game:over', function (e) {
       var p = e.payload, before = levelOf(data.xp).level;
-      var gained = xpFor({ practiceMode: p.practiceMode, victory: p.victory, wave: p.wave, bosses: bosses, xpMult: p.xpMult });
+      var gained = xpFor({ practiceMode: p.practiceMode, victory: p.victory, endless: p.endless, wave: p.wave, bosses: bosses, xpMult: p.xpMult });
       bosses = 0;
       if (gained) {
         data.xp += gained; data.games++;
-        if (p.victory) data.wins++;
+        if (p.victory || (p.endless && p.wave > 10)) data.wins++;
         data.best = Math.max(data.best, p.wave);
         store();
       }
@@ -76,7 +79,7 @@
     };
   }
 
-  var api = { createRpgSave: createRpgSave, levelOf: levelOf, xpFor: xpFor, KEY: KEY, MAX_LEVEL: MAX_LEVEL };
+  var api = { createRpgSave: createRpgSave, levelOf: levelOf, xpFor: xpFor, KEY: KEY, MAX_LEVEL: MAX_LEVEL, MAX_RUN_XP: MAX_RUN_XP };
   root.CoordRpgSave = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : window);

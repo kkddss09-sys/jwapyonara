@@ -72,7 +72,7 @@
     var startLives = tuning.startLives || 10;
     var puzzleSlowScale = tuning.puzzleSlowScale !== undefined ? tuning.puzzleSlowScale : 0.25;
     var nukeSlowScale = tuning.nukeSlowScale !== undefined ? tuning.nukeSlowScale : 0.30;
-    var autoCoinPerSec = tuning.autoCoinPerSec || 2;
+    var autoCoinPerSec = tuning.autoCoinPerSec || 1;
 
     var wave = 0;
     var lives = startLives;
@@ -154,7 +154,7 @@
       running = true;
       gameOver = false;
       victory = false;
-      endlessMode = false;
+      endlessMode = !bus || bus.isEnabled('endless');
       puzzleDragging = false;
       nukeActive = false;
       autoCoinAcc = 0;
@@ -184,7 +184,7 @@
     function restoreState(s) {
       wave = Math.max(1, Number(s.wave) || 1);
       lives = Math.max(1, Number(s.lives) || startLives);
-      endlessMode = Boolean(s.endless);
+      endlessMode = typeof s.endless === 'boolean' ? s.endless : (!bus || bus.isEnabled('endless'));
       enemies = [];
       bossSpec = null;
       running = true;
@@ -511,6 +511,10 @@
         }
         if (env.payload.module === 'nuke' && !env.payload.enabled) {
           nukeActive = false;
+          emitState();
+        }
+        if (env.payload.module === 'endless') {
+          endlessMode = Boolean(env.payload.enabled);
           emitState();
         }
       });

@@ -15,19 +15,19 @@
     startLives: 10,
     summonCost: 30,
     sellRefund: 15,
-    autoCoinPerSec: 2,
+    autoCoinPerSec: 1,
 
     // 퍼즐 설정
     puzzleGridSize: 5,
     puzzleTypes: 4,
     puzzleMinChain: 3,
     puzzleCoinTable: {
-      3: 10,
-      4: 18,
-      5: 28,
-      extraPerTile: 10
+      3: 5,
+      4: 9,
+      5: 14,
+      extraPerTile: 5
     },
-    puzzleSlowScale: 0.25,
+    puzzleSlowScale: 1.0, // 1.0 = 긋는 중에도 원래 속도 (사용자 요청 2026-12-25)
 
     // 핵 경보 설정
     nukeWaves: [3, 6, 9],
@@ -59,7 +59,7 @@
     heroOdds: { rare: 0.17, legend: 0.03 },  // 나머지는 일반
     heroPity: 7,                              // 이 횟수째에는 희귀 이상 확정
     bossHp: { 5: 9, 10: 14 },                 // 그 웨이브 보통 적 체력의 몇 배
-    job: { shellPct: 0.65, mergeCoins: 5, rareEvery: 4, rushRate: 0.7, rushSec: 5, rushCool: 9 },
+    job: { shellPct: 0.65, mergeCoins: 2.5, rareEvery: 4, rushRate: 0.7, rushSec: 5, rushCool: 9 },
 
     // 허용 범위 (단독 검증용)
     bounds: {

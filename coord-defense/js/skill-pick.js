@@ -15,13 +15,13 @@
     { id: 'crit', icon: '🎯', name: '급소 찾기', text: '10% 확률로 피해 2배', max: 4, add: { crit: 0.1 } },
     { id: 'cheap', icon: '🏷️', name: '단골 할인', text: '뽑기 값 -3 코인', max: 3, add: { summonCut: 3 } },
     { id: 'puzzle', icon: '🧩', name: '금빛 퍼즐', text: '퍼즐 코인 +20%', max: 3, add: { puzzleCoin: 0.2 } },
-    { id: 'supply', icon: '📦', name: '보급 상자', text: '지금 바로 코인 +45', max: 9, emit: ['coin:gain', { coins: 45, reason: 'skill' }] },
+    { id: 'supply', icon: '📦', name: '보급 상자', text: '지금 바로 코인 +22', max: 9, emit: ['coin:gain', { coins: 22, reason: 'skill' }] },
     { id: 'repair', icon: '🧱', name: '성벽 수리', text: '성 체력 +3', max: 9, emit: ['wave:heal', { amount: 3 }] },
     { id: 'luck', icon: '🍀', name: '행운 부적', text: '희귀·전설 확률 1.5배', max: 2, add: { luck: 0.5 } },
     { id: 'hunter', icon: '👑', name: '보스 사냥꾼', text: '보스에게 피해 +50%', max: 2, add: { bossDmg: 0.5 } },
     { id: 'job', icon: '🎖️', name: '지휘관 특기', text: '내 직업 능력 +40%', max: 3, needJob: true, add: { jobPower: 0.4 } },
     { id: 'study', icon: '📘', name: '능력 연구', text: '캐릭터 고유 능력 +25%', max: 3, unlock: 5, add: { ability: 0.25 } },
-    { id: 'helper', icon: '🎁', name: '지원군', text: '희귀 캐릭터 1명 바로 도착', max: 3, unlock: 6, emit: ['defense:grant', { tier: 2, fallbackCoins: 60 }] }
+    { id: 'helper', icon: '🎁', name: '지원군', text: '희귀 캐릭터 1명 바로 도착', max: 3, unlock: 6, emit: ['defense:grant', { tier: 2, fallbackCoins: 30 }] }
   ];
 
   function createSkillPick(options) {

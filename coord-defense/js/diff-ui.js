@@ -50,6 +50,15 @@
     o.endOverlay.insertBefore(nextBtn, o.restartBtn);
 
     var nextTargetId = null;
+    var runMedal = false;
+    var runUnlocked = null;
+    var runCleared = false;
+    var toastTimer = null;
+
+    var toastEl = el('div', 'diff-end-box');
+    toastEl.id = 'diff-milestone-toast';
+    toastEl.style.cssText = 'display:none;position:absolute;top:52px;left:12px;right:12px;z-index:18;background:#fef08a;color:#2a1a45;border:2.5px solid #2a1a45;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.45)';
+    if (o.rootEl) o.rootEl.appendChild(toastEl);
 
     function currentJobId() {
       if (o.getJob) return o.getJob();
@@ -110,21 +119,49 @@
       return order[idx + 1];
     }
 
+    bus.on('wave:started', function (e) {
+      if (e.payload && e.payload.wave === 1 && !e.payload.resumed) {
+        runMedal = false;
+        runUnlocked = null;
+        runCleared = false;
+      }
+    });
+
     bus.on('record:updated', function (e) {
       var p = e.payload;
       var list = game.difficulty.DIFFS;
       var diffObj = list.filter(function (d) { return d.id === p.diffId; })[0] || list[1];
+      if (p.newMedal) runMedal = true;
+      if (p.newlyUnlocked) runUnlocked = p.newlyUnlocked;
+      if (p.victory) runCleared = true;
+
+      if (p.milestone) {
+        var msgParts = ['🎉 10웨이브 돌파! (' + diffObj.name + ')'];
+        if (p.newMedal) msgParts.push('🏅 메달 획득');
+        if (p.newlyUnlocked) {
+          var uObj = list.filter(function (d) { return d.id === p.newlyUnlocked; })[0];
+          msgParts.push('🔓 ' + (uObj ? uObj.name : p.newlyUnlocked) + ' 해금');
+        }
+        toastEl.textContent = msgParts.join(' · ');
+        toastEl.style.display = '';
+        if (toastTimer) root.clearTimeout(toastTimer);
+        toastTimer = root.setTimeout(function () { toastEl.style.display = 'none'; }, 4000);
+        refreshStart();
+        return;
+      }
+
       endBox.textContent = '';
       endBox.style.display = '';
 
       var bestText = p.bestWave ? '최고 ' + p.bestWave + '웨이브' : '기록 없음';
       endBox.appendChild(el('div', '', '난이도: ' + diffObj.name + ' · ' + bestText));
 
-      if (p.newMedal) {
+      if (p.newMedal || runMedal) {
         endBox.appendChild(el('div', 'diff-medal', '🏅 새 메달 획득! (' + diffObj.name + ')'));
       }
-      if (p.newlyUnlocked) {
-        var unObj = list.filter(function (d) { return d.id === p.newlyUnlocked; })[0];
+      var unlockedId = p.newlyUnlocked || runUnlocked;
+      if (unlockedId) {
+        var unObj = list.filter(function (d) { return d.id === unlockedId; })[0];
         if (unObj) {
           endBox.appendChild(el('div', 'diff-medal', '🔓 새 난이도 열림: ' + unObj.name + '!'));
         }
@@ -134,7 +171,7 @@
       }
 
       var cand = nextDiffOf(p.diffId);
-      if (p.victory && !p.tainted && cand && isOpen(cand)) {
+      if ((p.victory || runCleared) && !p.tainted && cand && isOpen(cand)) {
         var cObj = list.filter(function (d) { return d.id === cand; })[0];
         nextTargetId = cand;
         nextBtn.textContent = (cObj ? cObj.name : cand) + ' 난이도 도전';

@@ -26,7 +26,13 @@
     g.mods = root.CoordMods ? root.CoordMods.createMods({ bus: bus }) : null;
     g.save = root.CoordRpgSave ? root.CoordRpgSave.createRpgSave({ bus: bus, storage: o.storage, unlocks: unlocks }) : null;
     g.difficulty = root.CoordDifficulty ? root.CoordDifficulty.createDifficulty({ bus: bus, tuning: tuning }) : null;
-    g.records = root.CoordRecordSave ? root.CoordRecordSave.createRecordSave({ bus: bus, storage: o.storage, rpgSave: g.save }) : null;
+    g.records = root.CoordRecordSave ? root.CoordRecordSave.createRecordSave({
+      bus: bus,
+      storage: o.storage,
+      rpgSave: g.save,
+      getDiffId: function () { return g.difficulty ? g.difficulty.get().id : 'normal'; },
+      getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
+    }) : null;
     g.slowGauge = root.CoordSlowGauge ? root.CoordSlowGauge.createSlowGauge({ bus: bus, tuning: tuning }) : null;
     g.colorPower = root.CoordColorPower ? root.CoordColorPower.createColorPower({ bus: bus, tuning: tuning }) : null;
     g.seasonMap = root.CoordSeasonMap ? root.CoordSeasonMap.createSeasonMap({ bus: bus, storage: o.storage }) : null;

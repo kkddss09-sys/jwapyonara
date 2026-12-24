@@ -15,7 +15,9 @@
     var job = String(r.jobName || '지휘관').trim();
     var wave = Math.max(0, Math.floor(Number(r.wave) || 0));
     var total = Math.max(1, Math.floor(Number(r.totalWaves) || 10));
-    var wavePart = r.victory ? (total + '웨이브 방어 성공!') : (wave + '/' + total + '웨이브 도전');
+    var wavePart = r.endless
+      ? ('무한 ' + wave + '웨이브 도전' + (wave > total ? ' (10W 돌파!)' : ''))
+      : (r.victory ? (total + '웨이브 방어 성공!') : (wave + '/' + total + '웨이브 도전'));
     var medalPart = r.medalCount ? (' · 🏅메달 ' + r.medalCount + '/12') : '';
     return '🛡 좌표 방어선 | ' + diff + '·' + job + ' | ' + wavePart + medalPart + '\n' + SHARE_URL;
   }
@@ -88,6 +90,7 @@
           wave: p.wave,
           totalWaves: (game.tuning && game.tuning.totalWaves) || 10,
           victory: Boolean(p.victory),
+          endless: Boolean(p.endless),
           medalCount: medalCnt
         };
         manualBox.style.display = 'none';

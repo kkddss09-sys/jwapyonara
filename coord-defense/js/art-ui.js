@@ -410,7 +410,7 @@
         'game:over': function (p) {
           result = { victory: p.victory, lives: p.lives, wave: p.wave, t: performance.now() };
           byId('end-overlay').classList.toggle('lose', !p.victory);
-          chips.innerHTML = '<div>웨이브<b>' + p.wave + '/' + (A.tuning.totalWaves || 10) + '</b></div><div>남은 체력<b>' + p.lives + '</b></div><div>남은 코인<b>' + A.opts.defense.getCoins() + '</b></div>';
+          chips.innerHTML = '<div>웨이브<b>' + p.wave + (p.endless ? 'W ♾' : '/' + (A.tuning.totalWaves || 10)) + '</b></div><div>남은 체력<b>' + p.lives + '</b></div><div>남은 코인<b>' + A.opts.defense.getCoins() + '</b></div>';
           wakeHero();
         }
       }

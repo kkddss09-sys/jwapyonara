@@ -264,6 +264,9 @@
         if (target.getAttribute('data-mod') === 'audio') {
           muteBtn.textContent = target.checked ? '🔊' : '🔇';
         }
+        if (target.getAttribute('data-mod') === 'endless' && startBtn) {
+          startBtn.textContent = target.checked ? '무한 도전 시작하기' : '10웨이브 시작하기';
+        }
         updateHud();
       }
     });
@@ -299,6 +302,7 @@
       speedBtn.title = '배속';
       speedBtn.textContent = speedCtrl.getSpeed() + '×';
       pauseBtn.parentNode.insertBefore(speedBtn, pauseBtn);
+      bus.on('speed:changed', function (e) { speedBtn.textContent = e.payload.speed + '×'; });
       speedBtn.addEventListener('click', function () {
         speedBtn.textContent = speedCtrl.cycle() + '×';
       });
@@ -422,6 +426,9 @@
     if (root.CoordFitScreen) {
       root.CoordFitScreen.install({ rootEl: rootEl, bus: bus });
     }
+    if (root.CoordCloudSave && root.CoordCloudSave.bindBus) {
+      root.CoordCloudSave.bindBus(bus);
+    }
     if (root.CoordSeasonMap) {
       root.CoordSeasonMap.install({ game: game, startOverlay: startOverlay });
     }
@@ -432,6 +439,8 @@
     if (root.CoordEndless) {
       root.CoordEndless.install({
         game: game,
+        startOverlay: startOverlay,
+        startBtn: startBtn,
         endOverlay: endOverlay,
         restartBtn: restartBtn,
         onContinueEndless: function () {

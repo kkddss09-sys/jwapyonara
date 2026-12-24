@@ -49,7 +49,7 @@
     function recordWave(diffId, wave) {
       if (bus && !bus.isEnabled('endless')) return false;
       var w = Math.floor(Number(wave) || 0);
-      if (w <= 10) return false;
+      if (w < 1) return false;
       var dKey = diffId || 'normal';
       var prevDiff = data.bestByDiff[dKey] || 0;
       var isNew = w > data.bestOverall;
@@ -65,7 +65,7 @@
     if (bus) {
       bus.on('game:over', function (e) {
         var p = e.payload;
-        if (p.endless && !p.practiceMode && p.wave > 10) {
+        if ((p.endless || !bus.isEnabled('endless') === false) && !p.practiceMode && p.wave >= 1) {
           recordWave(p.diffId, p.wave);
         }
       }, 'endless');
@@ -86,6 +86,26 @@
     var bus = game.bus;
     var endless = game.endless;
 
+    var startBestEl = null;
+    function refreshStartBest() {
+      if (!startBestEl) return;
+      var enabled = !bus || bus.isEnabled('endless');
+      if (!enabled) {
+        startBestEl.style.display = 'none';
+        return;
+      }
+      var best = endless.getBestOverall();
+      startBestEl.textContent = best > 0 ? ('♾ 이 폰 최고 기록: ' + best + '웨이브') : '♾ 무한 도전: 첫 최고 웨이브를 세워보세요!';
+      startBestEl.style.display = '';
+    }
+    if (opts.startOverlay && opts.startBtn) {
+      startBestEl = document.createElement('div');
+      startBestEl.id = 'endless-best-start';
+      startBestEl.className = 'diff-end-box';
+      opts.startOverlay.insertBefore(startBestEl, opts.startBtn);
+      refreshStartBest();
+    }
+
     var infoEl = document.createElement('div');
     infoEl.id = 'endless-info';
     infoEl.className = 'diff-end-box';
@@ -101,9 +121,18 @@
     contBtn.style.display = 'none';
     opts.endOverlay.insertBefore(contBtn, opts.restartBtn);
 
+    bus.on('endless:updated', function () {
+      refreshStartBest();
+    });
+
+    bus.on('module:toggled', function (e) {
+      if (e.payload && e.payload.module === 'endless') refreshStartBest();
+    });
+
     bus.on('game:over', function (e) {
       var p = e.payload;
       var enabled = !bus || bus.isEnabled('endless');
+      refreshStartBest();
       if (!enabled) {
         contBtn.style.display = 'none';
         infoEl.style.display = 'none';
@@ -112,16 +141,16 @@
 
       var best = endless.getBestOverall();
       if (p.endless) {
-        infoEl.textContent = '♾ 무한 모드 종료: ' + p.wave + '웨이브 · 이 폰 최고: ' + Math.max(best, p.wave) + '웨이브';
+        infoEl.textContent = '♾ 무한 도전: ' + p.wave + '웨이브 · 이 폰 최고: ' + Math.max(best, p.wave) + '웨이브';
         infoEl.style.display = '';
         contBtn.style.display = 'none';
       } else if (p.victory && !p.practiceMode) {
-        infoEl.textContent = best > 10 ? '♾ 이 폰 무한 최고 기록: ' + best + '웨이브' : '♾ 10웨이브를 넘어 무한 도전을 이어갈 수 있어요!';
+        infoEl.textContent = best > 0 ? '♾ 이 폰 무한 최고 기록: ' + best + '웨이브' : '♾ 10웨이브를 넘어 무한 도전을 이어갈 수 있어요!';
         infoEl.style.display = '';
         contBtn.style.display = '';
       } else {
-        infoEl.style.display = best > 10 ? '' : 'none';
-        if (best > 10) infoEl.textContent = '♾ 이 폰 무한 최고 기록: ' + best + '웨이브';
+        infoEl.style.display = best > 0 ? '' : 'none';
+        if (best > 0) infoEl.textContent = '♾ 이 폰 무한 최고 기록: ' + best + '웨이브';
         contBtn.style.display = 'none';
       }
     });

@@ -20,12 +20,15 @@
     var opts = options || {};
     var bus = opts.bus;
     var rpgSave = opts.rpgSave || null;
+    var getDiffId = typeof opts.getDiffId === 'function' ? opts.getDiffId : null;
+    var getJobId = typeof opts.getJobId === 'function' ? opts.getJobId : null;
     var storage = opts.storage;
     if (storage === undefined) {
       try { storage = root.localStorage; } catch (_) { storage = null; }
     }
 
     var tainted = false;
+    var milestoneAwarded = false;
     var hadSave = false;
     try { hadSave = storage.getItem(KEY) !== null; } catch (_) {}
     var data = load();
@@ -66,6 +69,27 @@
 
     function resetRun() {
       tainted = checkRuleModules();
+      milestoneAwarded = false;
+    }
+
+    function grantClearAndMedal(diffId, jobId) {
+      var wasHardOpen = isUnlocked('hard');
+      var wasHellOpen = isUnlocked('hell');
+      data.cleared[diffId] = true;
+      var newMedal = false;
+      if (jobId) {
+        if (!data.medals[jobId] || typeof data.medals[jobId] !== 'object') {
+          data.medals[jobId] = {};
+        }
+        if (!data.medals[jobId][diffId]) {
+          data.medals[jobId][diffId] = true;
+          newMedal = true;
+        }
+      }
+      var newlyUnlocked = null;
+      if (!wasHardOpen && isUnlocked('hard')) newlyUnlocked = 'hard';
+      else if (!wasHellOpen && isUnlocked('hell')) newlyUnlocked = 'hell';
+      return { newMedal: newMedal, newlyUnlocked: newlyUnlocked };
     }
 
     function isCleared(diffId) {
@@ -121,13 +145,40 @@
         }
       });
 
+      bus.on('wave:cleared', function (e) {
+        if (!bus.isEnabled('records')) return;
+        var p = e.payload || {};
+        var practice = !bus.isEnabled('defense') || !bus.isEnabled('wave');
+        if (p.wave >= 10 && !milestoneAwarded && !tainted && !practice) {
+          milestoneAwarded = true;
+          var diffId = getDiffId ? getDiffId() : getLastDiff();
+          var jobId = getJobId ? getJobId() : (rpgSave ? rpgSave.getJob() : '');
+          var prevBest = getBestWave(diffId);
+          data.bestWave[diffId] = Math.max(prevBest, p.wave);
+          var res = grantClearAndMedal(diffId, jobId);
+          store();
+          bus.emit('record:updated', {
+            diffId: diffId,
+            jobId: jobId,
+            victory: true,
+            milestone: true,
+            wave: p.wave,
+            tainted: false,
+            reason: '',
+            newMedal: res.newMedal,
+            newlyUnlocked: res.newlyUnlocked,
+            bestWave: getBestWave(diffId)
+          });
+        }
+      }, 'records');
+
       bus.on('game:over', function (e) {
         if (!bus.isEnabled('records')) return;
         var p = e.payload;
-        if (p.endless) return;
         var diffId = p.diffId || 'normal';
         var jobId = p.jobId || '';
         var invalid = tainted || Boolean(p.practiceMode);
+        var passed10 = Boolean(p.victory) || (Boolean(p.endless) && (p.wave || 0) > 10);
         var newMedal = false;
         var newlyUnlocked = null;
 
@@ -135,23 +186,11 @@
           var prevBest = getBestWave(diffId);
           data.bestWave[diffId] = Math.max(prevBest, p.wave || 0);
 
-          if (p.victory) {
-            var wasHardOpen = isUnlocked('hard');
-            var wasHellOpen = isUnlocked('hell');
-            data.cleared[diffId] = true;
-
-            if (jobId) {
-              if (!data.medals[jobId] || typeof data.medals[jobId] !== 'object') {
-                data.medals[jobId] = {};
-              }
-              if (!data.medals[jobId][diffId]) {
-                data.medals[jobId][diffId] = true;
-                newMedal = true;
-              }
-            }
-
-            if (!wasHardOpen && isUnlocked('hard')) newlyUnlocked = 'hard';
-            else if (!wasHellOpen && isUnlocked('hell')) newlyUnlocked = 'hell';
+          if (passed10 && !milestoneAwarded) {
+            milestoneAwarded = true;
+            var res = grantClearAndMedal(diffId, jobId);
+            newMedal = res.newMedal;
+            newlyUnlocked = res.newlyUnlocked;
           }
           store();
         }
@@ -160,6 +199,8 @@
           diffId: diffId,
           jobId: jobId,
           victory: Boolean(p.victory),
+          milestone: false,
+          wave: p.wave || 0,
           tainted: invalid,
           reason: invalid ? '규칙 조각을 꺼서 메달·해금 기록에서 제외됐어요' : '',
           newMedal: newMedal,

@@ -91,8 +91,9 @@
     '.is-short.art-on #start-overlay h1{font-size:36px;margin:-26px 0 7px}',
     '.is-short.art-on #btn-start{min-height:50px;font-size:18px;padding:6px 20px 11px}',
     '.is-short.art-on #start-overlay .art-hero{min-height:86px}.is-short.art-on #endless-info{display:none!important}',
-    '.is-low.art-on .howto-list{display:none}',
+    '.is-short.art-on .howto-list{display:none}', // 로그인 줄이 늘어 740px 미만에서는 놀이 방법을 도움말로만
     '.is-short #start-overlay:has(#btn-resume-run:not([style*="display: none"])) .howto-list{display:none}',
+    '.is-low #endless-best-start{display:none!important}',
     '.is-low.art-on #start-overlay .art-hero{min-height:84px}.is-low.art-on .rpg-desc{font-size:12.5px;margin-bottom:4px}.is-low.art-on .pf-chip{min-height:40px;font-size:11.5px}.is-low.art-on .rpg-level{margin-bottom:4px}',
     // ---------- 결과 화면: 보조 단추는 두 칸씩 ----------
     '.art-on #end-overlay{flex-direction:row;flex-wrap:wrap;align-content:safe center;column-gap:8px;row-gap:7px;padding:0 14px calc(10px + var(--sab));background:linear-gradient(var(--mid),var(--low))}',
