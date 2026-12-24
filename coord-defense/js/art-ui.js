@@ -45,7 +45,9 @@
     '.art-on .alert-banner.slow{background:#2f7fe0;color:#fff}',
     '.art-on .alert-banner.danger{background:#e01b3f;color:#fff}',
     '.art-on #defense-canvas{height:clamp(204px,calc(100dvh - 386px),262px);border:2px solid #2a1a45;border-radius:14px;background:#74d47c;box-shadow:0 0 0 1.500px #ffd36b}',
-    '.art-on .action-btn{border:2px solid #2a1a45;border-radius:13px;font-size:15px;font-weight:900;color:#2a1a45;text-shadow:0 1px 0 rgba(255,255,255,.45);line-height:1}',
+    '.art-on .action-btn{border:2px solid #2a1a45;border-radius:13px;font-size:15px;font-weight:900;color:#2a1a45;text-shadow:0 1px 0 rgba(255,255,255,.45);line-height:1;padding:0 4px}',
+    '.art-on .action-btn small{font-size:9.5px;line-height:10px;margin:0;opacity:1;text-shadow:none}',
+    '.art-on #btn-summon{padding-bottom:4px;font-size:13.5px}.art-on #btn-summon .art-ico{height:1.25em;width:1.25em;vertical-align:-.28em}',
     '.art-on #btn-summon{background:linear-gradient(#b8f0ff,#4fc3ff 55%,#2f9ff0);box-shadow:inset 0 -4px 0 #1f78c8}',
     '.art-on #btn-merge{background:linear-gradient(#fff3a8,#ffd23e 55%,#ffb41f);box-shadow:inset 0 -4px 0 #d9820c}',
     '.art-on #btn-merge:not(:disabled){animation:artReady 1s ease-in-out infinite}',
@@ -181,10 +183,11 @@
         else { g.fillStyle = A.lin(g, 0, H * 0.8, 0, H, ['rgba(58,44,150,0)', '#372a90']); g.fillRect(0, H * 0.8, W, H); }
       });
     }
-    function unitImg(tier) { return A.sprite('big' + tier, 126, 126, function (g) { g.scale(0.9, 0.9); g.translate(20, 22); A.drawUnit(g, tier, false); }); }
-    function big(g, x, y, s, tier, flip, rot) {
+    function paintUnit(g, tier, kind) { if (kind && A.drawHero) A.drawHero(g, kind, false); else A.drawUnit(g, tier, false); }
+    function unitImg(tier, kind) { return A.sprite('big' + tier + kind, 126, 126, function (g) { g.scale(0.9, 0.9); g.translate(20, 22); paintUnit(g, tier, kind); }); }
+    function big(g, x, y, s, tier, flip, rot, kind) {
       if (!A.drawUnit) return;
-      var im = unitImg(tier);
+      var im = unitImg(tier, kind);
       A.ell(g, x, y + 1, 30 * s, 6 * s, 'rgba(20,30,60,.32)');
       g.save(); g.translate(x, y); g.rotate(rot || 0); g.scale(flip ? -s : s, s);
       g.drawImage(im, -63, -126 * 0.807, 126, 126);
@@ -205,14 +208,14 @@
         var gy = H * 0.86;
         bad(g, 34, gy - 6 + hop(0, 5), 1.05, 2, Math.floor(now / 90) % 6);
         bad(g, W - 34, gy - 8 + hop(1, 5), 1.05, 4, Math.floor(now / 90) % 6, true);
-        big(g, W * 0.27, gy + 2, 0.8, 1, false, sway(0));
-        big(g, W * 0.74, gy + 2, 0.88, 2, true, sway(2));
-        big(g, W * 0.5, gy + 6, 1.12, 3, false, sway(1));
+        big(g, W * 0.24, gy + 2, 0.72, 1, false, sway(0), 'squirrel');
+        big(g, W * 0.77, gy + 2, 0.78, 2, true, sway(2), 'rabbit');
+        big(g, W * 0.5, gy + 6, 1.02, 3, false, sway(1), 'whale');
       } else if (kind === 'win') {
         gy = H * 0.86;
-        big(g, W * 0.22, gy + hop(0, 12), 0.76, 1, false, sway(0));
-        big(g, W * 0.79, gy + hop(1.4, 12), 0.82, 2, true, sway(2));
-        big(g, W * 0.5, gy + 4 + hop(0.7, 9), 1.02, 3, false, sway(1));
+        big(g, W * 0.22, gy + hop(0, 12), 0.76, 1, false, sway(0), 'pig');
+        big(g, W * 0.79, gy + hop(1.4, 12), 0.82, 2, true, sway(2), 'cat');
+        big(g, W * 0.5, gy + 4 + hop(0.7, 9), 1.02, 3, false, sway(1), 'dragon');
         for (i = 0; i < 34; i++) {
           var y = ((now / (16 + i % 7 * 3) + i * 47) % (H + 20)) - 10;
           g.save();
@@ -235,7 +238,7 @@
         bad(g, W * 0.2, gy + hop(0, 11), 1.5, wv, 1);
         bad(g, W * 0.8, gy + hop(1.2, 11), 1.5, wv, 3, true);
         bad(g, W * 0.65, gy + 6 + hop(2, 9), 1.2, wv, 2, true);
-        big(g, W * 0.42, gy + 4, 0.8, 1, false, 0.12);
+        big(g, W * 0.42, gy + 4, 0.8, 1, false, 0.12, 'bear');
         // 눈물
         for (i = 0; i < 2; i++) {
           var q = ((now / 700) + i * 0.5) % 1;
@@ -298,7 +301,7 @@
         g.scale(1.02, 1.02);
         g.translate(4, 22);
         A.ell(g, 50, 92, 34, 6, 'rgba(0,0,0,.35)');
-        A.drawUnit(g, 1, false);
+        paintUnit(g, 1, 'squirrel');
       }
       side.appendChild(c);
       var right = document.createElement('div');
@@ -368,11 +371,10 @@
       },
       puzzle: function (v) {
         combo.forEach(function (d) {
-          var n = v.chain.length, table = A.tuning.puzzleCoinTable || {};
+          var n = v.chain.length;
           d.classList.toggle('hit', n === d.artLen || (d.artLen === 5 && n > 5));
-          if (d.artLen !== 5) return;
-          // 6칸부터는 마지막 칸이 실제 칸 수와 코인으로 바뀐다
-          var show = Math.max(5, n), label = show + '칸<b>+' + (table[5] + (show - 5) * (table.extraPerTile || 10)) + '</b>';
+          // 코인은 퍼즐 조각의 계산을 그대로 쓴다(스킬 보너스 포함). 6칸부터는 마지막 칸이 실제 칸 수로 바뀐다
+          var show = d.artLen === 5 ? Math.max(5, n) : d.artLen, label = show + '칸<b>+' + A.opts.puzzle.calculateCoins(show) + '</b>';
           if (d.artLabel !== label) { d.artLabel = label; d.innerHTML = label; }
         });
       },

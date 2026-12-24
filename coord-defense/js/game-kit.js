@@ -1,0 +1,86 @@
+/*
+ * [레고 조각] js/game-kit.js — 규칙 조각들을 조립하는 곳 (화면 없음)
+ * 입력: createGame({ tuning, rng, storage, level(시험용 고정 레벨) }) · start(직업id) · tick(dt)
+ * 출력: { bus, puzzle, defense, nuke, waveLoop, audio, mods, heroes, commander, skills, boss, save, status, isHeld() }
+ * 참고: 게임(ui-shell)과 봇(시험/봇-10웨이브.js)이 같은 조립을 쓴다. RPG 조각 파일이 없으면 그 칸은 null이고 나머지로 돈다.
+ * 켜고 끄기: 조립 틀이라 항상 필요하다. 각 조각은 bus.setEnabled(이름, false)로 끈다.
+ */
+(function (root) {
+  'use strict';
+
+  function createGame(options) {
+    var o = options || {};
+    var tuning = o.tuning || root.TUNING_DATA || {};
+    var rng = o.rng || Math.random;
+    var bus = root.CoordEventBus.createEventBus();
+    var hd = root.CoordHeroData, cd = root.CoordCommander, sd = root.CoordSkillPick;
+    var g = { bus: bus, tuning: tuning };
+
+    // 레벨로 열리는 것 모음(저장 조각이 '새로 열림'을 알려 줄 때 쓴다)
+    var unlocks = [];
+    function collect(list, type) { (list || []).forEach(function (x) { if ((x.unlock || 1) > 1) unlocks.push({ level: x.unlock, type: type, name: x.name, id: x.id }); }); }
+    collect(hd && hd.HEROES, '캐릭터');
+    collect(cd && cd.JOBS, '직업');
+    collect(sd && sd.SKILLS, '스킬');
+
+    g.mods = root.CoordMods ? root.CoordMods.createMods({ bus: bus }) : null;
+    g.save = root.CoordRpgSave ? root.CoordRpgSave.createRpgSave({ bus: bus, storage: o.storage, unlocks: unlocks }) : null;
+    g.getLevel = function () { return o.level || (g.save ? g.save.getLevel() : 99); };
+    var deps = { bus: bus, tuning: tuning, rng: rng, mods: g.mods || undefined, getLevel: g.getLevel };
+
+    g.status = root.CoordEnemyStatus ? root.CoordEnemyStatus.createEnemyStatus(deps) : null;
+    g.boss = root.CoordBoss ? root.CoordBoss.createBoss(deps) : null;
+    g.heroes = null;
+    if (hd && root.CoordHeroSkill) {
+      var roller = hd.createRoller(deps);
+      var skill = root.CoordHeroSkill.createHeroSkill({ bus: bus, rng: rng, mods: g.mods, byId: hd.byId, tierStats: tuning.unitStats });
+      g.heroes = {
+        byId: hd.byId, rarity: hd.RARITY, roll: roller.roll, untilRare: roller.untilRare,
+        stat: skill.stat, fire: skill.fire, tick: skill.tick,
+        reset: function () { roller.reset(); skill.reset(); }
+      };
+    }
+    g.commander = cd ? cd.createCommander(deps) : null;
+    g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(deps);
+    g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes });
+    g.nuke = root.CoordNukeAlert.createNukeAlert(deps);
+    g.waveLoop = root.CoordWaveLoop.createWaveLoop({ bus: bus, tuning: tuning, boss: g.boss, status: g.status });
+    g.skills = sd ? sd.createSkillPick(Object.assign({ hasJob: function () { return Boolean(g.commander && g.commander.getJob()); } }, deps)) : null;
+    g.audio = root.CoordAudioFx ? root.CoordAudioFx.createAudioFx({ bus: bus }) : null;
+
+    g.jobs = function () {
+      if (!cd || !bus.isEnabled('commander')) return [];
+      return cd.JOBS.map(function (j) { return Object.assign({ open: j.unlock <= g.getLevel() }, j); });
+    };
+    g.start = function (jobId) {
+      if (g.mods) g.mods.clear();
+      if (g.commander) {
+        var list = g.jobs().filter(function (j) { return j.open; });
+        var ok = list.filter(function (j) { return j.id === jobId; })[0] || list[0];
+        g.commander.select(ok ? ok.id : null);
+        if (ok && g.save) g.save.setJob(ok.id);
+      }
+      if (g.skills) g.skills.reset();
+      if (g.status) g.status.reset();
+      if (g.heroes) g.heroes.reset();
+      g.nuke.reset();
+      g.defense.reset();
+      g.puzzle.initGrid();
+      g.puzzle.render();
+      g.waveLoop.startGame();
+    };
+    g.isHeld = function () { return Boolean(g.skills && g.skills.isOpen()); };
+    g.tick = function (dt) {
+      if (g.isHeld()) return;
+      g.waveLoop.tick(dt);
+      g.nuke.tick(dt);
+      g.defense.tick(dt);
+      if (g.commander) g.commander.tick(dt);
+    };
+    return g;
+  }
+
+  var api = { createGame: createGame };
+  root.CoordGameKit = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

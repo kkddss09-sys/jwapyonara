@@ -1,7 +1,8 @@
 /*
  * [레고 조각 4] js/defense-map.js — 위쪽 디펜스 길·유닛 자리·뽑기·3합성·이동·공격
- * 입력: 코인(퍼즐/자동), 드래그 이동 좌표, nuke:impact, wave:enemiesUpdated
- * 출력: defense:summoned, defense:merged, defense:stateChanged, defense:enemyDamaged, defense:coinsChanged
+ * 입력: 코인(퍼즐/자동/coin:gain), 드래그 이동 좌표, nuke:impact, wave:enemiesUpdated, defense:grant(공짜 유닛), unit:buff(잠깐 빨라짐)
+ *       선택: opts.heroes(캐릭터 뽑기·능력 묶음), opts.mods(보너스 합계표) — 없으면 예전 단계 유닛으로 돈다
+ * 출력: defense:summoned, defense:merged, defense:moved, defense:unitTapped, defense:stateChanged, defense:enemyDamaged, defense:coinsChanged
  * 켜고 끄기: bus.setEnabled('defense', false) 시 빈 지도 유지, 유닛 목록 빈 배열 [] 반환
  * 그림 꽂는 자리: setPainter(층이름, 함수) — 층은 map·slots·enemies·units·bullets·overlay·notice.
  *   함수가 false를 돌려주거나 없거나 오류가 나면 그 층만 원래 기본 그림으로 그린다(규칙에는 영향 없음).
@@ -31,6 +32,9 @@
     var tuning = opts.tuning || root.TUNING_DATA || {};
     var rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
 
+    var heroes = opts.heroes || null;
+    var mods = opts.mods || { get: function () { return 0; } };
+
     var cols = tuning.defenseGridCols || 4;
     var rows = tuning.defenseGridRows || 4;
     var summonCost = tuning.summonCost || 30;
@@ -54,6 +58,7 @@
     var ctx = null;
     var draggingUnit = null;
     var dragPos = null;
+    var dragStart = null;
     var activePointerId = null;
     var statusNotice = '';
     var noticeTimer = 0;
@@ -87,6 +92,36 @@
       view.dragPos = dragPos;
       view.notice = statusNotice;
       view.unitStats = unitStats;
+      view.rangeOf = function (u) { return statOf(u).range; };
+      view.mergeTier = canMergeAny();
+    }
+
+    // ---------- 캐릭터 조각과 만나는 곳 (조각이 없거나 꺼지면 null) ----------
+    function heroesOn() {
+      return heroes && (!bus || bus.isEnabled('hero')) ? heroes : null;
+    }
+
+    // 이 유닛의 한 발 피해·초당 발사 수·사거리
+    function statOf(u) {
+      var h = heroesOn();
+      var s = h && u.kind ? h.stat(u, units) : null;
+      if (s) return s;
+      var base = unitStats[u.tier] || unitStats[1];
+      var rate = base.fireRate || 1.5;
+      return { name: base.name, color: base.color, dmg: base.dps / rate * (1 + mods.get('dmg')), fireRate: rate * (1 + mods.get('rate')), range: base.range + mods.get('range'), aim: 'first' };
+    }
+
+    function getSummonCost() {
+      return Math.max(15, summonCost - mods.get('summonCut'));
+    }
+
+    function describe(u) {
+      return { id: u.id, col: u.col, row: u.row, tier: u.tier, kind: u.kind || null };
+    }
+
+    function addCoins(n) {
+      coins += Number(n) || 0;
+      emitCoinsChanged();
     }
 
     // 그림 조각이 이 층을 그렸으면 true. 오류가 나면 그 층의 그림만 떼고 기본 그림으로 돌아간다.
@@ -107,9 +142,7 @@
 
     function getUnitsSnapshot() {
       if (bus && !bus.isEnabled('defense')) return [];
-      return units.map(function (u) {
-        return { id: u.id, col: u.col, row: u.row, tier: u.tier };
-      });
+      return units.map(describe);
     }
 
     function emitStateChanged(reason) {
@@ -144,40 +177,58 @@
       return list;
     }
 
-    function summonUnit(free) {
+    // 지금 뽑으면 자리를 내줄 유닛(없으면 null)
+    function getSwapTarget() {
+      if (getEmptySlots().length || canMergeAny()) return null;
+      var low = null;
+      units.forEach(function (u) { if (u.tier < maxTier && (!low || u.tier < low.tier)) low = u; });
+      return low;
+    }
+
+    // want: { tier } 로 희귀도를 정해 받을 수 있다(지원군 스킬)
+    function summonUnit(free, want) {
+      var cost = getSummonCost();
       if (bus && !bus.isEnabled('defense')) {
         return { ok: false, reason: 'disabled' };
       }
-      if (!free && coins < summonCost) {
-        statusNotice = '코인이 부족해요 (' + summonCost + '🪙 필요)';
+      if (!free && coins < cost) {
+        statusNotice = '코인이 부족해요 (' + cost + '🪙 필요)';
         noticeTimer = 1.5;
         return { ok: false, reason: 'no_coins' };
       }
       var empty = getEmptySlots();
       if (empty.length === 0) {
-        statusNotice = '빈 자리가 없어요! 3합성을 하세요';
-        noticeTimer = 1.5;
-        return { ok: false, reason: 'board_full' };
+        // 꽉 찼는데 합칠 것도 없으면: 돈 내고 뽑을 때만 가장 낮은 희귀도 하나와 교체한다(16칸이 막히지 않게)
+        var out = free ? null : getSwapTarget();
+        if (!out) {
+          statusNotice = canMergeAny() ? '빈 자리가 없어요! 3합성을 하세요' : '최고 등급으로 꽉 찼어요!';
+          noticeTimer = 1.5;
+          return { ok: false, reason: 'board_full' };
+        }
+        units.splice(units.indexOf(out), 1);
+        empty = [{ col: out.col, row: out.row }];
       }
 
       if (!free) {
-        coins -= summonCost;
+        coins -= cost;
         emitCoinsChanged();
       }
 
       var pick = empty[Math.floor(rng() * empty.length)];
+      var hero = heroesOn() ? heroes.roll(want) : null;
       var unit = {
         id: nextUnitId++,
         col: pick.col,
         row: pick.row,
-        tier: 1,
+        tier: hero ? hero.tier : (want && want.tier) || 1,
+        kind: hero ? hero.id : null,
         cooldown: 0,
         fireFlash: 0
       };
       units.push(unit);
 
       if (bus) {
-        bus.emit('defense:summoned', { unit: { id: unit.id, col: unit.col, row: unit.row, tier: unit.tier }, cost: free ? 0 : summonCost });
+        bus.emit('defense:summoned', { unit: describe(unit), cost: free ? 0 : cost });
       }
       emitStateChanged('summon');
       return { ok: true, unit: unit };
@@ -235,11 +286,14 @@
         return removeIds.indexOf(u.id) === -1;
       });
 
+      // 캐릭터가 달라도 희귀도만 같으면 합쳐지고, 다음 희귀도의 랜덤 캐릭터가 나온다
+      var hero = heroesOn() ? heroes.roll({ tier: tierToMerge + 1 }) : null;
       var mergedUnit = {
         id: nextUnitId++,
         col: destCol,
         row: destRow,
         tier: tierToMerge + 1,
+        kind: hero ? hero.id : null,
         cooldown: 0,
         fireFlash: 0.3
       };
@@ -250,7 +304,7 @@
           fromTier: tierToMerge,
           toTier: mergedUnit.tier,
           removedIds: removeIds,
-          newUnit: { id: mergedUnit.id, col: mergedUnit.col, row: mergedUnit.row, tier: mergedUnit.tier }
+          newUnit: describe(mergedUnit)
         });
       }
       emitStateChanged('merge');
@@ -272,6 +326,7 @@
       if (!occupant) {
         moving.col = toCol;
         moving.row = toRow;
+        if (bus) bus.emit('defense:moved', { unitId: moving.id });
         emitStateChanged('move');
         return { ok: true, action: 'move' };
       }
@@ -291,6 +346,7 @@
       moving.row = toRow;
       occupant.col = oldCol;
       occupant.row = oldRow;
+      if (bus) bus.emit('defense:moved', { unitId: moving.id });
       emitStateChanged('swap');
       return { ok: true, action: 'swap' };
     }
@@ -327,37 +383,39 @@
         if (bullets[b].life <= 0) bullets.splice(b, 1);
       }
 
-      if (enemies.length === 0) return;
+      var h = heroesOn();
+      if (h && h.tick) h.tick(dt, units, enemies);
 
       for (var i = 0; i < units.length; i++) {
         var u = units[i];
         if (u.fireFlash > 0) u.fireFlash = Math.max(0, u.fireFlash - dt);
-        u.cooldown -= dt;
-        if (u.cooldown > 0) continue;
+        if (u.buffSec > 0) u.buffSec -= dt;
+        // 남은 시간을 이어 받되 쉬는 동안 쌓아 두지는 않는다(프레임 간격이 달라도 공격 횟수가 같게)
+        u.cooldown = Math.max(-dt, u.cooldown - dt);
+        if (u.cooldown > 0 || enemies.length === 0) continue;
 
-        var stat = unitStats[u.tier] || unitStats[1];
+        var stat = statOf(u);
         var pos = getSlotCenter(u.col, u.row);
 
-        // 사거리 내 가장 앞선(progress 높은) 적 찾기
+        // 사거리 내 가장 앞선(progress 높은) 적 찾기 — aim이 'strong'이면 체력이 가장 많은 적
         var bestEnemy = null;
-        var bestProgress = -1;
+        var bestScore = -1;
         for (var e = 0; e < enemies.length; e++) {
           var en = enemies[e];
           if (en.hp <= 0) continue;
           var dx = en.x - pos.x;
           var dy = en.y - pos.y;
           var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist <= stat.range && en.progress > bestProgress) {
-            bestProgress = en.progress;
+          var score = stat.aim === 'strong' ? en.hp : en.progress;
+          if (dist <= stat.range && score > bestScore) {
+            bestScore = score;
             bestEnemy = en;
           }
         }
 
         if (bestEnemy) {
-          var interval = 1 / (stat.fireRate || 1.5);
-          u.cooldown = interval;
+          u.cooldown += 1 / (stat.fireRate * (u.buffSec > 0 ? 1 + u.buffRate : 1));
           u.fireFlash = 0.12;
-          var dmg = Math.round((stat.dps || 15) * interval);
           bullets.push({
             x1: pos.x,
             y1: pos.y,
@@ -366,15 +424,22 @@
             color: stat.color,
             life: 0.14
           });
-          if (bus) {
-            bus.emit('defense:enemyDamaged', {
-              enemyId: bestEnemy.id,
-              damage: dmg,
-              unitId: u.id
-            });
+          if (h && u.kind) {
+            h.fire({ unit: u, target: bestEnemy, enemies: enemies, stat: stat, hit: hitBy(u) });
+          } else {
+            hitBy(u)(bestEnemy, stat.dmg);
           }
         }
       }
+    }
+
+    // 피해 한 번: 적 사본의 체력도 바로 줄여서 이미 쓰러진 적을 또 쏘지 않게 한다
+    function hitBy(u) {
+      return function (en, dmg, via) {
+        var d = Math.max(via === 'aim' ? 0 : 1, Math.round(dmg * (en.boss ? 1 + mods.get('bossDmg') : 1)));
+        en.hp -= d * (en.guard || 1);
+        if (bus) bus.emit('defense:enemyDamaged', { enemyId: en.id, damage: d, unitId: u.id, via: via });
+      };
     }
 
     function reset() {
@@ -517,7 +582,7 @@
         if (en.hp <= 0) continue;
         var ex = en.x * sx;
         var ey = en.y * sy;
-        var er = Math.min(sx, sy) * 0.16;
+        var er = Math.min(sx, sy) * (en.boss ? 0.28 : 0.16);
 
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
@@ -546,7 +611,7 @@
         var uPos = isDragged && dragPos ? dragPos : getSlotCenter(unit.col, unit.row);
         var ux = uPos.x * sx;
         var uy = uPos.y * sy;
-        var stat = unitStats[unit.tier] || unitStats[1];
+        var stat = statOf(unit);
         var ur = Math.min(sx, sy) * (0.20 + (unit.tier - 1) * 0.03);
 
         ctx.fillStyle = unit.fireFlash > 0 ? '#ffffff' : stat.color;
@@ -571,7 +636,7 @@
         ctx.font = 'bold ' + Math.round(ur * 1.1) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(unit.tier), ux, uy + 1);
+        ctx.fillText(unit.kind ? stat.name.charAt(0) : String(unit.tier), ux, uy + 1);
       }
     }
 
@@ -617,6 +682,7 @@
         activePointerId = e.pointerId;
         draggingUnit = unit;
         dragPos = pos;
+        dragStart = pos;
         if (canvasEl.setPointerCapture) {
           try { canvasEl.setPointerCapture(e.pointerId); } catch (_) {}
         }
@@ -639,7 +705,11 @@
           try { canvasEl.releasePointerCapture(e.pointerId); } catch (_) {}
         }
         if (slot && e.type !== 'pointercancel') {
-          moveOrDropUnit(uid, slot.col, slot.row);
+          var res = moveOrDropUnit(uid, slot.col, slot.row);
+          // 같은 자리에서 뗐으면 '누르기' → 능력 설명 보기
+          if (res.action === 'same' && Math.hypot(pos.x - dragStart.x, pos.y - dragStart.y) < 0.3) {
+            tapUnit(findUnitAt(slot.col, slot.row));
+          }
         }
       }
 
@@ -647,16 +717,36 @@
       canvasEl.addEventListener('pointercancel', finishDrag);
     }
 
+    function tapUnit(u) {
+      if (!u || !bus) return;
+      var s = statOf(u), def = heroesOn() && u.kind ? heroes.byId(u.kind) : null;
+      bus.emit('defense:unitTapped', {
+        unit: describe(u), name: s.name, text: def ? def.text : '가장 앞선 적을 쏴요',
+        dps: Math.round(s.dmg * s.fireRate), color: s.color
+      });
+    }
+
     // 이벤트 구독
     if (bus) {
+      bus.on('coin:gain', function (env) { addCoins(env.payload.coins); }, 'defense');
+
+      bus.on('defense:grant', function (env) {
+        var got = summonUnit(true, { tier: env.payload.tier || 1 });
+        if (!got.ok) addCoins(env.payload.fallbackCoins || 0);
+      }, 'defense');
+
+      bus.on('unit:buff', function (env) {
+        units.forEach(function (u) {
+          if (u.id === env.payload.unitId) { u.buffSec = env.payload.sec; u.buffRate = env.payload.rate; }
+        });
+      }, 'defense');
+
       bus.on('puzzle:cleared', function (env) {
-        coins += Number(env.payload.coinsEarned || 0);
-        emitCoinsChanged();
+        addCoins(env.payload.coinsEarned);
       }, 'defense');
 
       bus.on('puzzle:autoCoin', function (env) {
-        coins += Number(env.payload.coinsEarned || 0);
-        emitCoinsChanged();
+        addCoins(env.payload.coinsEarned);
       }, 'defense');
 
       bus.on('defense:summonRequested', function (env) {
@@ -707,6 +797,9 @@
       sellUnit: sellUnit,
       getUnitsSnapshot: getUnitsSnapshot,
       getCoins: getCoins,
+      getSummonCost: getSummonCost,
+      getSwapTarget: getSwapTarget,
+      tapUnit: tapUnit,
       setCoins: setCoins,
       tick: tick,
       reset: reset,

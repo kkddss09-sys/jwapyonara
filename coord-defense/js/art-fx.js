@@ -102,11 +102,12 @@
       }
     }
 
-    function shotSprite(tier) {
+    function heroOf(kind) { return kind && root.CoordHeroData ? root.CoordHeroData.byId(kind) : null; }
+    function shotSprite(tier, color) {
       var c = SHOT[tier] || SHOT[1], d = c.r * 6;
-      return A.sprite('shot' + tier, d, d, function (g) {
+      return A.sprite('shot' + tier + (color || ''), d, d, function (g) {
         var gr = g.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, d / 2);
-        gr.addColorStop(0, c.core); gr.addColorStop(0.3, c.core); gr.addColorStop(0.42, c.glow); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        gr.addColorStop(0, c.core); gr.addColorStop(0.3, c.core); gr.addColorStop(0.42, color || c.glow); gr.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = gr;
         g.fillRect(0, 0, d, d);
       });
@@ -119,13 +120,14 @@
       for (i = shots.length - 1; i >= 0; i--) {
         s = shots[i];
         t = now - s.t;
-        var st = SHOT[s.tier] || SHOT[1];
+        var base = SHOT[s.tier] || SHOT[1], st = { r: base.r, glow: s.color || base.glow };
         if (t >= FLIGHT) {
           shots.splice(i, 1);
           A.enemyHit[s.id] = now;
           hits.push({ x: s.x1, y: s.y1, t: now, tier: s.tier, rot: Math.random() * 6 });
           burst(s.x1, s.y1, [st.glow, '#fff'], s.tier + 1, 60 + s.tier * 15);
-          pop(s.dmg, s.x1, s.y1 - 24, 9 + s.tier * 1.6, s.tier === 3 ? '#ffe45c' : '#ffffff', s.id);
+          if (s.crit) pop(s.dmg + '!', s.x1, s.y1 - 28, 16, '#ff9d3f');
+          else if (s.dmg > 0) pop(s.dmg, s.x1, s.y1 - 24, 9 + s.tier * 1.6, s.tier === 3 ? '#ffe45c' : '#ffffff', s.id);
           continue;
         }
         // 포구 섬광
@@ -149,8 +151,8 @@
         ctx.lineTo(x, y);
         ctx.stroke();
         ctx.globalAlpha = 1;
-        var spr = shotSprite(s.tier);
-        if (s.tier === 2) {
+        var spr = shotSprite(s.tier, s.color);
+        if (s.tier === 2 && !s.color) {
           ctx.drawImage(spr, x - spr.w / 2, y - spr.h / 2 - 4, spr.w, spr.h);
           ctx.drawImage(spr, x - spr.w / 2, y - spr.h / 2 + 4, spr.w, spr.h);
         } else ctx.drawImage(spr, x - spr.w / 2, y - spr.h / 2, spr.w, spr.h);
@@ -273,19 +275,35 @@
       disable: clearAll,
       events: {
         'defense:enemyDamaged': function (p) {
-          if (!last || shots.length >= LIM.shots) return;
+          if (!last) return;
           var u = findBy(last.units, p.unitId), e = findBy(last.enemies, p.enemyId);
-          var ex, ey;
+          var ex, ey, shown = Math.round(p.damage * (e && e.guard ? e.guard : 1)); // 방패 중이면 실제로 깎인 만큼만 보여 준다
+          // 옆으로 튄 피해(폭발·번개·화상·포격)는 포탄 없이 숫자만
+          if (p.via && p.via !== 'crit' && p.via !== 'snipe' && p.via !== 'aim') {
+            A.enemyHit[p.enemyId] = A.now;
+            if (e) pop(shown, A.X(e.x), A.Y(e.y) - 26, 10, p.via === 'burn' ? '#ffb46b' : '#ffe9a8', p.enemyId);
+            return;
+          }
+          if (shots.length >= LIM.shots) return;
           if (e) { ex = A.X(e.x); ey = A.Y(e.y); } else if (prev[p.enemyId]) { ex = prev[p.enemyId].x; ey = prev[p.enemyId].y; } else return;
           if (!u) return;
           var s = A.slot(u.col, u.row), dir = ex < s.x ? -1 : 1;
           A.unitAnim[p.unitId] = { t: A.now, dir: dir };
-          shots.push({ x0: s.x + dir * (13 + u.tier * 3), y0: s.y - 2 - (u.tier === 2 ? 14 : 0), x1: ex, y1: ey - 4, id: p.enemyId, tier: u.tier, dmg: p.damage, t: A.now });
+          var def = heroOf(u.kind);
+          shots.push({ x0: s.x + dir * (13 + u.tier * 3), y0: s.y - 2 - (u.tier === 2 && !def ? 14 : 0), x1: ex, y1: ey - 4, id: p.enemyId, tier: u.tier, color: def ? def.color : null, crit: p.via === 'crit', dmg: shown, t: A.now });
         },
         'defense:summoned': function (p) {
           var s = A.slot(p.unit.col, p.unit.row);
           ring(s.x, s.y + 9, 30, '#ffffff', 420, 4);
           burst(s.x, s.y, ['#9fe2ff', '#fff', '#ffe066'], 10, 85, 'star');
+          var def = heroOf(p.unit.kind);
+          if (!def) return;
+          pop((['', '', '희귀! ', '전설! '][def.tier] || '') + def.name, s.x, s.y - 30, 10 + def.tier * 2.4, ['', '#ffffff', '#e6c4ff', '#ffe45c'][def.tier]);
+          if (def.tier > 1) {
+            rings.push({ x: s.x, y: s.y + 9, pillar: true, t: A.now, ms: 500 + def.tier * 200 });
+            ring(s.x, s.y + 9, 50, def.tier === 3 ? '#ffb52e' : '#c78bff', 600, 6);
+          }
+          if (def.tier === 3) A.shake(4, 320);
         },
         'defense:merged': function (p) {
           var d = A.slot(p.newUnit.col, p.newUnit.row);
@@ -297,13 +315,14 @@
           rings.push({ x: d.x, y: d.y + 9, r: 46, c: '#fff3a0', ms: 520, t: A.now + 170, w: 5 });
           rings.push({ x: d.x, y: d.y + 9, r: 30, c: p.toTier === 3 ? '#ffb52e' : '#7dff8a', ms: 420, t: A.now + 230, w: 4 });
           burst(d.x, d.y - 4, p.toTier === 3 ? ['#ffe14d', '#fff', '#ff8a4d'] : ['#a4ff8a', '#fff', '#ffe066'], p.toTier === 3 ? 22 : 14, 125, 'star');
-          pop(p.toTier === 3 ? '3단계 합성!' : '2단계 합성!', d.x, d.y - 34, p.toTier === 3 ? 15 : 13, '#ffe45c');
+          var def = heroOf(p.newUnit.kind);
+          pop(def ? (p.toTier === 3 ? '전설! ' : '희귀! ') + def.name : p.toTier === 3 ? '3단계 합성!' : '2단계 합성!', d.x, d.y - 34, p.toTier === 3 ? 15 : 13, '#ffe45c');
           if (p.toTier === 3) A.shake(3, 220);
         },
         'enemy:leaked': function (p) {
           leaked[p.enemyId] = true;
           var x = A.X(0.22), y = A.Y(3.65);
-          pop('♥ -1', x + 16, y - 46, 15, '#ff6b85');
+          pop('♥ -' + (p.damage || 1), x + 16, y - 46, 15, '#ff6b85');
           burst(x + 8, y - 12, ['#ff6b85', '#ffd2a0', '#fff'], 9, 90);
           A.shake(4, 260);
         },

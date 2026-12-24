@@ -99,6 +99,8 @@
       for (var i = v.enemies.length - 1; i >= 0; i--) { // 앞선 적이 위로 오게
         var en = v.enemies[i];
         if (en.hp <= 0) continue;
+        if (en.boss && A.drawBoss) { A.drawBoss(ctx, en, A.X(en.x), A.Y(en.y) + 11); continue; }
+        var big = en.boss ? 1.7 : 1;
         // 걸음은 시계가 아니라 진행도로: 느려지면 걸음도 느려지고 멈추면 멈춘다
         var steps = en.progress * 26 + en.id * 0.37;
         var frame = Math.floor((steps % 1) * FRAMES);
@@ -112,7 +114,7 @@
         ctx.save();
         ctx.translate(x + (hit < 120 ? Math.sin(hit) * 1.6 : 0), y + bob + 1);
         ctx.rotate(Math.sin(steps * Math.PI * 2) * 0.05);
-        ctx.scale(dir * fit * grow, fit * grow * (hit < 120 ? 0.9 : 1));
+        ctx.scale(dir * fit * grow * big, fit * grow * big * (hit < 120 ? 0.9 : 1));
         // 상자 안 발밑: (10+50, 14+92)/120
         ctx.drawImage(spr, -spr.w * 0.5, -spr.h * 0.883, spr.w, spr.h);
         if (hit < 90) {

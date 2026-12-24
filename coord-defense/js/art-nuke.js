@@ -26,7 +26,7 @@
       seen = {};
       for (i = 0; i < v.units.length; i++) {
         var p = A.slot(v.units[i].col, v.units[i].row);
-        seen[v.units[i].id] = { x: p.x, y: p.y, tier: v.units[i].tier };
+        seen[v.units[i].id] = { x: p.x, y: p.y, tier: v.units[i].tier, kind: v.units[i].kind };
       }
       if (scorch) {
         var st = (A.now - scorch.t) / 4200;
@@ -163,7 +163,7 @@
       boom.hits.forEach(function (h, n) {
         var q = t / 850;
         if (q >= 1 || !A.unitSprite) return;
-        var spr = A.unitSprite(h.tier, true);
+        var spr = A.unitSprite(h.tier, true, h.kind);
         ctx.save();
         ctx.globalAlpha = 1 - q * q;
         ctx.translate(h.x + (h.x - x + (n % 2 ? 9 : -9)) * q * 1.6, h.y - Math.sin(q * 2.7) * 56);

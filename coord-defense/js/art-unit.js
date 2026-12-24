@@ -1,6 +1,7 @@
 /*
  * [그림 조각 C] js/art-unit.js — 우리 편 캐릭터 3단계 (꼬마 펭귄포 → 쌍포 공룡 → 왕관 사자 거포)
  * 입력: view.units·draggingUnit·dragPos, A.unitAnim(발사 시각), defense:summoned/merged 이벤트
+ *       unit.kind가 있고 art-hero가 있으면 그 캐릭터 모습으로 그린다(없으면 단계별 옛 모습)
  * 출력: units 층 그림, 다른 조각이 쓰는 A.drawUnit(g, 단계, 눈감음) — 100×100 상자, 발밑 y=91
  * 켜고 끄기: index.html에서 이 줄을 지우면 숫자 도형 유닛으로 돌아간다
  */
@@ -9,8 +10,8 @@
   if (!root.CoordArt) return;
 
   root.CoordArt.add('unit', function (A) {
-    var SIZE = { 1: 40, 2: 47, 3: 56 };
-    var RIM = { 1: ['#7fd0ff', '#2f7fe0'], 2: ['#9af07c', '#1fa565'], 3: ['#ffe98a', '#f09a1c'] };
+    var SIZE = { 1: 40, 2: 47, 3: 52 };
+    var RIM = { 1: ['#7fd0ff', '#2f7fe0'], 2: ['#d9b0ff', '#8a3fe0'], 3: ['#ffe98a', '#f09a1c'] }; // 일반 파랑·희귀 보라·전설 금
     var born = {};
     var popKind = {};
 
@@ -104,25 +105,27 @@
     A.drawUnit = function (g, tier, shut) { (DRAW[tier] || drawPenguin)(g, shut); };
 
     // 140×140 여유 상자에 구운 그림
-    A.unitSprite = function (tier, shut) {
+    function keyOf(tier, shut, kind) { return 'unit' + (kind && A.hasHero && A.hasHero(kind) ? kind : tier) + (shut ? 'z' : ''); }
+    A.unitSprite = function (tier, shut, kind) {
       var px = (SIZE[tier] || 40) * 1.4;
-      return A.sprite('unit' + tier + (shut ? 'z' : ''), px, px, function (g) {
+      return A.sprite(keyOf(tier, shut, kind), px, px, function (g) {
         g.scale(px / 140, px / 140);
         g.translate(20, 22);
-        A.drawUnit(g, tier, shut);
+        if (kind && A.hasHero && A.hasHero(kind)) A.drawHero(g, kind, shut);
+        else A.drawUnit(g, tier, shut);
       });
     };
 
-    function drawPlate(ctx, x, y, tier) {
+    function drawPlate(ctx, x, y, tier, hero) {
       var rim = RIM[tier] || RIM[1], now = A.now;
-      var spr = A.sprite('plate' + tier, 58, 34, function (g) {
+      var spr = A.sprite('plate' + tier + (hero ? 'h' : ''), 58, 34, function (g) {
         g.translate(29, 14);
         if (tier === 3) A.ell(g, 0, 0, 27, 12.6, 'rgba(255,225,90,.45)');
         A.ell(g, 0, 2.6, 21.5, 10, rim[1], 1.8);
         A.ell(g, 0, 0, 21.5, 9.8, A.lin(g, 0, -9, 0, 9, ['#ffffff', rim[0], rim[1]]), 1.8);
         A.ell(g, 0, -0.6, 15.5, 6.4, 'rgba(255,255,255,.4)');
-        // 앞쪽에 단계만큼 별
-        for (var i = 0; i < tier; i++) {
+        // 앞쪽에 단계만큼 별 (캐릭터는 받침 색이 희귀도라서 별을 안 그린다)
+        for (var i = 0; i < (hero ? 0 : tier); i++) {
           A.star(g, (i - (tier - 1) / 2) * 11, 12, 6, 0.5, 5);
           g.fillStyle = '#ffe14d'; g.strokeStyle = A.INK; g.lineWidth = 2.2; g.lineJoin = 'round';
           g.stroke(); g.fill();
@@ -157,7 +160,7 @@
       }
       if (lifted) { oy = -9; rot = Math.sin(now / 120) * 0.07; sx *= 1.1; sy *= 1.1; }
       var shut = (now + unit.id * 733) % 3400 < 130;
-      var spr = A.unitSprite(unit.tier, shut);
+      var spr = A.unitSprite(unit.tier, shut, unit.kind);
       ctx.save();
       ctx.translate(x + ox, y + oy);
       ctx.rotate(rot);
@@ -166,7 +169,7 @@
       ctx.drawImage(spr, -spr.w * 0.5, -spr.h * 0.807, spr.w, spr.h);
       if (age < 160) {
         ctx.globalAlpha = 1 - age / 160;
-        ctx.drawImage(A.white('unit' + unit.tier + (shut ? 'z' : ''), spr), -spr.w * 0.5, -spr.h * 0.807, spr.w, spr.h);
+        ctx.drawImage(A.white(keyOf(unit.tier, shut, unit.kind), spr), -spr.w * 0.5, -spr.h * 0.807, spr.w, spr.h);
       }
       ctx.restore();
     }
@@ -189,18 +192,18 @@
       var i, u, s;
       if (drag) {
         var t = targetSlot(v);
-        var st = v.unitStats[drag.tier] || {};
+        var range = v.rangeOf ? v.rangeOf(drag) : (v.unitStats[drag.tier] || {}).range || 2;
         s = t ? A.slot(t.col, t.row) : { x: A.X(v.dragPos.x), y: A.Y(v.dragPos.y) };
         // 사거리(좌표 비율 그대로라 타원)
         ctx.setLineDash([6, 5]);
         ctx.lineDashOffset = -A.now / 50;
-        A.ell(ctx, s.x, s.y, A.X(st.range || 2), A.Y(st.range || 2), 'rgba(255,255,255,.13)', 1.8, 'rgba(255,255,255,.85)');
+        A.ell(ctx, s.x, s.y, A.X(range), A.Y(range), 'rgba(255,255,255,.13)', 1.8, 'rgba(255,255,255,.85)');
         ctx.setLineDash([]);
         if (t) A.ell(ctx, s.x, s.y + 9, 25, 12.5, 'rgba(255,240,120,.45)', 2.4, '#fff27a');
       }
       for (i = 0; i < list.length; i++) {
         s = A.slot(list[i].col, list[i].row);
-        if (list[i] !== drag) drawPlate(ctx, s.x, s.y + 9, list[i].tier);
+        if (list[i] !== drag) drawPlate(ctx, s.x, s.y + 9, list[i].tier, Boolean(list[i].kind));
       }
       for (i = 0; i < list.length; i++) {
         u = list[i];

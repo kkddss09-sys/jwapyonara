@@ -41,7 +41,7 @@
     waveBaseCount: 6,
     waveCountGrowth: 1,
     waveBaseHp: 40,
-    waveHpGrowth: 1.27,
+    waveHpGrowth: 1.44,
     enemyBaseSpeed: 0.12,
     enemyKillReward: 0,
 
@@ -54,6 +54,12 @@
       2: { name: '초록쌍포', tier: 2, dps: 48, range: 2.8, fireRate: 2.0, color: '#4ade80' },
       3: { name: '금빛거포', tier: 3, dps: 125, range: 3.4, fireRate: 2.5, color: '#facc15' }
     },
+
+    // RPG·캐릭터 (2차). 캐릭터별 숫자는 js/hero-data.js, 스킬은 js/skill-pick.js
+    heroOdds: { rare: 0.17, legend: 0.03 },  // 나머지는 일반
+    heroPity: 7,                              // 이 횟수째에는 희귀 이상 확정
+    bossHp: { 5: 9, 10: 14 },                 // 그 웨이브 보통 적 체력의 몇 배
+    job: { shellPct: 0.65, mergeCoins: 5, rareEvery: 4, rushRate: 0.7, rushSec: 5, rushCool: 9 },
 
     // 허용 범위 (단독 검증용)
     bounds: {

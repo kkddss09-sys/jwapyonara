@@ -2,6 +2,7 @@
  * [레고 조각 6] js/wave-loop.js — 1~10웨이브 적 출현·이동·슬로우 모션·승패 판정
  * 입력: puzzle:dragStart/End, nuke:warning/impact, defense:enemyDamaged, 시간 흐름(dt)
  * 출력: wave:started, wave:cleared, wave:enemiesUpdated, wave:stateChanged, puzzle:autoCoin, game:over
+ *       enemy:killed, boss:appeared, boss:defeated. 선택 입력: opts.boss(보스 조각), opts.status(느려짐·화상 조각), wave:heal { amount }
  * 켜고 끄기: bus.setEnabled('wave', false) 시 적 출현·패배 없는 연습 모드
  */
 (function (root) {
@@ -51,6 +52,10 @@
     var opts = options || {};
     var bus = opts.bus;
     var tuning = opts.tuning || root.TUNING_DATA || {};
+
+    var bossPart = opts.boss || null;
+    var status = opts.status || null;
+    var bossSpec = null; // 이번 웨이브에 아직 안 나온 보스
 
     var totalWaves = tuning.totalWaves || 10;
     var waveDurationSec = tuning.waveDurationSec || 20;
@@ -113,6 +118,7 @@
       waveHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
       spawnInterval = (waveDurationSec * 0.72) / Math.max(1, totalInWave);
       spawnTimer = 0.2;
+      bossSpec = bossPart ? bossPart.forWave(wave) : null;
 
       if (bus) {
         bus.setWave(wave);
@@ -130,6 +136,7 @@
       wave = 0;
       lives = startLives;
       enemies = [];
+      bossSpec = null;
       nextEnemyId = 1;
       running = true;
       gameOver = false;
@@ -146,17 +153,38 @@
       startWave(1);
     }
 
+    function addEnemy(hp, progress, boss) {
+      var pos = getPointAtProgress(progress);
+      var en = {
+        id: nextEnemyId++, hp: hp, maxHp: hp, progress: progress, x: pos.x, y: pos.y,
+        boss: boss || null, guard: 0, speed: boss ? boss.speed : 1, leak: boss ? boss.leak : 1
+      };
+      enemies.push(en);
+      return en;
+    }
+
     function spawnEnemy() {
-      var pos = getPointAtProgress(0);
-      enemies.push({
-        id: nextEnemyId++,
-        hp: waveHp,
-        maxHp: waveHp,
-        progress: 0,
-        x: pos.x,
-        y: pos.y
-      });
+      addEnemy(waveHp, 0, null);
       spawnedInWave++;
+      // 보스는 웨이브 중간에 나온다
+      if (bossSpec && spawnedInWave >= Math.ceil(totalInWave / 2)) {
+        var b = addEnemy(Math.round(waveHp * bossSpec.hp), 0, bossSpec);
+        if (bus) bus.emit('boss:appeared', { enemyId: b.id, id: bossSpec.id, name: bossSpec.name, text: bossSpec.text });
+        bossSpec = null;
+      }
+    }
+
+    function killEnemy(index) {
+      var en = enemies[index];
+      enemies.splice(index, 1);
+      if (status) status.remove(en.id);
+      if (bus) {
+        bus.emit('enemy:killed', { enemyId: en.id, boss: Boolean(en.boss) });
+        if (en.boss) bus.emit('boss:defeated', { id: en.boss.id, name: en.boss.name, x: en.x, y: en.y });
+      }
+      if (bossPart && en.boss) {
+        bossPart.onDeath(en).forEach(function (c) { addEnemy(Math.round(waveHp * c.hp), c.progress, null); });
+      }
     }
 
     function finishGame(isVictory) {
@@ -214,17 +242,21 @@
         }
       }
 
+      if (status) status.tick(scaledDt); // 화상으로 쓰러질 수 있어 이동보다 먼저
+
       // 적 이동 및 탈출 처리
       var defenseEnabled = !bus || bus.isEnabled('defense');
       for (var i = enemies.length - 1; i >= 0; i--) {
         var en = enemies[i];
-        en.progress += enemyBaseSpeed * scaledDt;
+        if (en.boss && bossPart) bossPart.tick(en, scaledDt);
+        en.progress += enemyBaseSpeed * scaledDt * en.speed * (status ? status.speed(en.id) : 1);
         if (en.progress >= 1) {
           enemies.splice(i, 1);
           if (defenseEnabled) {
-            lives = Math.max(0, lives - 1);
+            lives = Math.max(0, lives - en.leak);
+            if (status) status.remove(en.id);
             if (bus) {
-              bus.emit('enemy:leaked', { enemyId: en.id, livesRemaining: lives });
+              bus.emit('enemy:leaked', { enemyId: en.id, livesRemaining: lives, damage: en.leak });
             }
             emitState();
             if (lives <= 0) {
@@ -245,15 +277,18 @@
       if (bus) {
         bus.emit('wave:enemiesUpdated', {
           enemies: enemies.map(function (e) {
-            return { id: e.id, x: e.x, y: e.y, hp: e.hp, maxHp: e.maxHp, progress: e.progress };
+            return {
+              id: e.id, x: e.x, y: e.y, hp: e.hp, maxHp: e.maxHp, progress: e.progress,
+              boss: e.boss ? e.boss.id : null, bossName: e.boss ? e.boss.name : null, guard: e.guard, state: status ? status.flags(e.id) : null
+            };
           })
         });
       }
 
       // 웨이브 클리어 확인
-      if (spawnedInWave >= totalInWave && enemies.length === 0) {
+      if (spawnedInWave >= totalInWave && !bossSpec && enemies.length === 0) {
         if (bus) {
-          bus.emit('wave:cleared', { wave: wave, lives: lives });
+          bus.emit('wave:cleared', { wave: wave, totalWaves: totalWaves, lives: lives });
         }
         if (wave >= totalWaves) {
           finishGame(true);
@@ -288,6 +323,12 @@
         emitState();
       }, 'wave');
 
+      bus.on('wave:heal', function (env) {
+        if (gameOver) return;
+        lives += Math.max(0, env.payload.amount || 0);
+        emitState();
+      }, 'wave');
+
       bus.on('nuke:warning', function () {
         nukeActive = true;
       }, 'wave');
@@ -302,10 +343,8 @@
         var dmg = env.payload.damage || 0;
         for (var i = enemies.length - 1; i >= 0; i--) {
           if (enemies[i].id === id) {
-            enemies[i].hp -= dmg;
-            if (enemies[i].hp <= 0) {
-              enemies.splice(i, 1);
-            }
+            enemies[i].hp -= bossPart ? bossPart.onHit(enemies[i], dmg) : dmg;
+            if (enemies[i].hp <= 0) killEnemy(i);
             break;
           }
         }

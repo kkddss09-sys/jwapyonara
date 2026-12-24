@@ -247,7 +247,15 @@
     if (/[?&]art=0/.test(root.location ? root.location.search : '')) bus.setEnabled('art', false);
     else setActive(true);
 
-    return { setActive: function (on) { bus.setEnabled('art', on); }, isActive: function () { return active; }, parts: built };
+    // 화면 조각(rpg-ui)이 직업·캐릭터 그림을 빌려 쓰는 곳. 그 그림 조각이 없으면 false
+    function lend(fnName) {
+      return function (g, id) {
+        if (!active || !A[fnName]) return false;
+        A[fnName](g, id);
+        return true;
+      };
+    }
+    return { setActive: function (on) { bus.setEnabled('art', on); }, isActive: function () { return active; }, parts: built, draw: { job: lend('drawJob'), hero: lend('drawHero') } };
   }
 
   var api = { add: add, install: install, LAYERS: LAYERS };

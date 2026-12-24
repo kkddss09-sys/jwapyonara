@@ -10,13 +10,9 @@
   function mountGame(options) {
     var opts = options || {};
     var tuning = opts.tuning || root.TUNING_DATA || {};
-    var bus = root.CoordEventBus.createEventBus();
-
-    var puzzle = root.CoordPuzzleBoard.createPuzzleBoard({ bus: bus, tuning: tuning });
-    var defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning });
-    var nuke = root.CoordNukeAlert.createNukeAlert({ bus: bus, tuning: tuning });
-    var waveLoop = root.CoordWaveLoop.createWaveLoop({ bus: bus, tuning: tuning });
-    var audio = root.CoordAudioFx.createAudioFx({ bus: bus });
+    // 규칙 조각 조립은 game-kit이 맡고, 여기는 화면과 손가락만 맡는다
+    var game = root.CoordGameKit.createGame({ tuning: tuning });
+    var bus = game.bus, puzzle = game.puzzle, defense = game.defense, nuke = game.nuke, waveLoop = game.waveLoop, audio = game.audio;
 
     var rootEl = opts.rootEl || document.getElementById('game-root');
     var waveEl = document.getElementById('hud-wave');
@@ -39,13 +35,33 @@
     var endStats = document.getElementById('end-stats');
     var restartBtn = document.getElementById('btn-restart');
 
-    var paused = false;
+    // 멈춘 이유를 따로 센다(멈춤 단추·조각 메뉴). 스킬 고르기 멈춤은 game-kit이 스스로 한다
+    var pausedBy = { button: false, menu: false };
+    function isPaused() { return pausedBy.button || pausedBy.menu; }
+    // 멈춘 동안 퍼즐로 공짜 코인을 모으지 못하게 손길도 막는다
+    function lockPuzzle() { puzzleEl.style.pointerEvents = isPaused() ? 'none' : ''; }
+    var rpgUi = null;
     var started = false;
     var lastTime = 0;
     var rafId = null;
 
-    var summonCost = tuning.summonCost || 30;
-    summonBtn.textContent = '🎲 뽑기 (' + summonCost + '🪙)';
+    var summonLabel = '';
+    function updateSummon() {
+      var hero = game.heroes && bus.isEnabled('hero') ? game.heroes : null;
+      var label = '🎲 뽑기 (' + defense.getSummonCost() + '🪙)', left = hero ? hero.untilRare() : 0;
+      var note = !hero ? '' : left <= 1 ? '이번 뽑기 희귀 이상 확정!' : '희귀 확정까지 ' + left + '번';
+      var swap = defense.getSwapTarget();
+      if (swap) note = '꽉 참: ' + (hero ? hero.rarity[swap.tier].name : swap.tier + '단계') + ' 1명과 교체';
+      if (label + note !== summonLabel) {
+        summonLabel = label + note;
+        summonBtn.textContent = label;
+        if (note) {
+          var small = document.createElement('small');
+          small.textContent = note;
+          summonBtn.appendChild(small);
+        }
+      }
+    }
 
     // 캔버스 해상도 보정
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -61,6 +77,8 @@
       livesEl.textContent = '♥ ' + ws.lives;
       coinsEl.textContent = '🪙 ' + defense.getCoins();
 
+      updateSummon();
+      var summonCost = defense.getSummonCost();
       var mergeTier = defense.canMergeAny();
       mergeBtn.disabled = !mergeTier;
       mergeBtn.style.opacity = mergeTier ? '1' : '0.5';
@@ -85,7 +103,7 @@
         if (!bus.isEnabled('wave')) {
           bannerEl.textContent = '🧪 연습 모드 (웨이브 꺼짐)';
         } else {
-          bannerEl.textContent = '웨이브 ' + env.payload.wave + ' 진행 중 — 유닛을 배치하세요';
+          bannerEl.textContent = '웨이브 ' + env.payload.wave + ' — ' + (game.commander && game.commander.getJob() ? game.commander.getJob().tip : '유닛을 배치하세요');
         }
         bannerEl.className = 'alert-banner';
       }
@@ -105,6 +123,12 @@
       bannerEl.className = cnt > 0 ? 'alert-banner danger' : 'alert-banner';
     }, 'ui');
 
+    bus.on('boss:appeared', function (env) {
+      if (rootEl.classList.contains('nuke-flash')) return;
+      bannerEl.textContent = env.payload.name + ' 등장! ' + env.payload.text;
+      bannerEl.className = 'alert-banner danger';
+    }, 'ui');
+
     bus.on('game:over', function (env) {
       var p = env.payload;
       endOverlay.style.display = 'flex';
@@ -114,12 +138,12 @@
     }, 'ui');
 
     summonBtn.addEventListener('click', function () {
-      if (!started || paused) return;
+      if (!started || isPaused()) return;
       bus.emit('defense:summonRequested', {});
     });
 
     mergeBtn.addEventListener('click', function () {
-      if (!started || paused) return;
+      if (!started || isPaused()) return;
       bus.emit('defense:mergeRequested', {});
     });
 
@@ -131,8 +155,9 @@
 
     pauseBtn.addEventListener('click', function () {
       if (!started) return;
-      paused = !paused;
-      pauseBtn.textContent = paused ? '▶' : '⏸';
+      pausedBy.button = !pausedBy.button;
+      lockPuzzle();
+      pauseBtn.textContent = pausedBy.button ? '▶' : '⏸';
     });
 
     // 모듈 스위치 UI
@@ -148,14 +173,14 @@
     moduleBtn.addEventListener('click', function () {
       syncModuleCheckboxes();
       moduleModal.style.display = 'flex';
-      paused = true;
-      pauseBtn.textContent = '▶';
+      pausedBy.menu = true;
+      lockPuzzle();
     });
 
     moduleCloseBtn.addEventListener('click', function () {
       moduleModal.style.display = 'none';
-      paused = false;
-      pauseBtn.textContent = '⏸';
+      pausedBy.menu = false;
+      lockPuzzle();
     });
 
     moduleModal.addEventListener('change', function (e) {
@@ -170,17 +195,14 @@
     });
 
     function startNewGame() {
-      paused = false;
+      pausedBy.button = pausedBy.menu = false;
+      lockPuzzle();
       started = true;
       pauseBtn.textContent = '⏸';
       startOverlay.style.display = 'none';
       endOverlay.style.display = 'none';
       rootEl.classList.remove('nuke-flash');
-      nuke.reset();
-      defense.reset();
-      puzzle.initGrid();
-      puzzle.render();
-      waveLoop.startGame();
+      game.start(rpgUi ? rpgUi.getJob() : null);
       updateHud();
     }
 
@@ -192,11 +214,7 @@
       var dt = Math.min(0.05, (ts - lastTime) / 1000);
       lastTime = ts;
 
-      if (started && !paused) {
-        waveLoop.tick(dt);
-        nuke.tick(dt);
-        defense.tick(dt);
-      }
+      if (started && !isPaused()) game.tick(dt);
       defense.render();
       rafId = window.requestAnimationFrame(loop);
     }
@@ -214,10 +232,26 @@
       }
     }
 
+    // RPG 화면 조각(직업 고르기·스킬 창·설명 카드·경험치). 없으면 첫 직업으로 바로 시작한다
+    if (root.CoordRpgUi) {
+      try {
+        rpgUi = root.CoordRpgUi.install({
+          game: game, art: art, rootEl: rootEl, canvasEl: canvasEl, startOverlay: startOverlay, startBtn: startBtn,
+          endOverlay: endOverlay, restartBtn: restartBtn, toStart: function () { started = false; endOverlay.style.display = 'none'; startOverlay.style.display = 'flex'; }
+        });
+      } catch (err) {
+        console.warn('[RPG 화면 오류] 직업 화면 없이 진행', err);
+      }
+    }
+
+    // 스킬 창을 띄울 화면이 없으면 게임이 멈춘 채 남지 않게 스킬 조각을 끈다
+    if (!rpgUi) bus.setEnabled('skill', false);
+
     updateHud();
     rafId = window.requestAnimationFrame(loop);
 
     return {
+      game: game,
       bus: bus,
       puzzle: puzzle,
       defense: defense,
@@ -239,7 +273,7 @@
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.addEventListener('DOMContentLoaded', function () {
       if (document.getElementById('game-root')) {
-        mountGame();
+        root.CoordUiShell.current = mountGame(); // 시험·점검용으로 열어 둔다
       }
     });
   }

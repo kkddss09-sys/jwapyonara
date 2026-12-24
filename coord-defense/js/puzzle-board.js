@@ -2,6 +2,7 @@
  * [레고 조각 3] js/puzzle-board.js — 아래쪽 5×5 선 잇기 퍼즐판 계산·렌더
  * 입력: 포인터/터치 좌표, tuning 값, event-bus (nuke:warning, nuke:impact 등)
  * 출력: puzzle:dragStart, puzzle:dragEnd, puzzle:cleared ({ length, coinsEarned })
+ *       선택 입력: opts.mods(보너스 합계표)의 puzzleCoin 만큼 코인이 늘어난다
  * 켜고 끄기: bus.setEnabled('puzzle', false) 시 입력·퍼즐 차단 (자동 코인 모드로 대체됨)
  * 그림 꽂는 자리: setPainter(함수) — render() 끝에 상태(view)를 넘겨준다. 없으면 기본 그림 그대로.
  */
@@ -36,6 +37,13 @@
     var bus = opts.bus;
     var tuning = opts.tuning || root.TUNING_DATA || {};
     var rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
+
+    var mods = opts.mods || { get: function () { return 0; } };
+
+    // 화면 예상값·실제 지급·봇이 모두 이 함수 하나를 쓴다
+    function coinsFor(length) {
+      return Math.round(calculateCoins(length, tuning) * (1 + mods.get('puzzleCoin')));
+    }
 
     var size = tuning.puzzleGridSize || 5;
     var numTypes = Math.min(tuning.puzzleTypes || 4, TILE_TYPES.length);
@@ -255,7 +263,7 @@
           }
         }
         if (valid) {
-          var coins = calculateCoins(currentChain.length, tuning);
+          var coins = coinsFor(currentChain.length);
           applyGravityAndRefill(currentChain);
           if (bus) {
             bus.emit('puzzle:cleared', {
@@ -356,7 +364,7 @@
         if (!enabled) {
           previewEl.textContent = '퍼즐 꺼짐: 자동 코인 +' + (tuning.autoCoinPerSec || 2) + '/초';
         } else if (chain.length >= minChain) {
-          var est = calculateCoins(chain.length, tuning);
+          var est = coinsFor(chain.length);
           previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
         } else if (chain.length > 0) {
           previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
@@ -507,7 +515,7 @@
     initGrid();
 
     return {
-      calculateCoins: function (len) { return calculateCoins(len, tuning); },
+      calculateCoins: coinsFor,
       startDrag: startDrag,
       extendDrag: extendDrag,
       endDrag: endDrag,
