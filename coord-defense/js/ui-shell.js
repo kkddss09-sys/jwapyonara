@@ -102,12 +102,18 @@
         bannerEl.textContent = '⏳ 퍼즐 긋는 중' + secTxt + ' — 적 속도 ' + ws.timeScale + '배';
         bannerEl.className = 'alert-banner slow';
       } else if (!rootEl.classList.contains('nuke-flash')) {
-        if (!bus.isEnabled('wave')) {
+        var cpList = game.colorPower && bus.isEnabled('colorPower') ? game.colorPower.getActiveBuffs() : [];
+        if (cpList.length > 0) {
+          var cpTxt = cpList.map(function (b) { return b.info.name + b.info.symbol + ' ' + b.remaining.toFixed(1) + '초'; }).join(' · ');
+          bannerEl.textContent = '⚡ 색 힘 공속↑: ' + cpTxt;
+          bannerEl.className = 'alert-banner';
+        } else if (!bus.isEnabled('wave')) {
           bannerEl.textContent = '🧪 연습 모드 (웨이브 꺼짐)';
+          bannerEl.className = 'alert-banner';
         } else {
           bannerEl.textContent = '웨이브 ' + ws.wave + ' — ' + (game.commander && game.commander.getJob() ? game.commander.getJob().tip : '유닛을 배치하세요');
+          bannerEl.className = 'alert-banner';
         }
-        bannerEl.className = 'alert-banner';
       }
     }
 
@@ -119,6 +125,18 @@
     bus.on('slow:changed', function () {
       var ws = waveLoop.getState();
       if (ws.running && ws.timeScale < 1) updateBannerState(ws);
+    }, 'ui');
+
+    bus.on('colorPower:activated', function (env) {
+      if (rootEl.classList.contains('nuke-flash')) return;
+      var p = env.payload;
+      bannerEl.textContent = '⚡ ' + p.name + p.symbol + ' 캐릭터 ' + Math.round(p.sec) + '초간 공속 +' + Math.round(p.rateBonus * 100) + '%!';
+      bannerEl.className = 'alert-banner';
+    }, 'ui');
+
+    bus.on('colorPower:changed', function () {
+      var ws = waveLoop.getState();
+      if (ws.running) updateBannerState(ws);
     }, 'ui');
 
     bus.on('nuke:warning', function (env) {

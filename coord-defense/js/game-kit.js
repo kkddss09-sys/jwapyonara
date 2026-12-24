@@ -28,6 +28,7 @@
     g.difficulty = root.CoordDifficulty ? root.CoordDifficulty.createDifficulty({ bus: bus, tuning: tuning }) : null;
     g.records = root.CoordRecordSave ? root.CoordRecordSave.createRecordSave({ bus: bus, storage: o.storage, rpgSave: g.save }) : null;
     g.slowGauge = root.CoordSlowGauge ? root.CoordSlowGauge.createSlowGauge({ bus: bus, tuning: tuning }) : null;
+    g.colorPower = root.CoordColorPower ? root.CoordColorPower.createColorPower({ bus: bus, tuning: tuning }) : null;
     g.getLevel = function () { return o.level || (g.save ? g.save.getLevel() : 99); };
     var deps = { bus: bus, tuning: tuning, rng: rng, mods: g.mods || undefined, getLevel: g.getLevel };
 
@@ -45,7 +46,7 @@
     }
     g.commander = cd ? cd.createCommander(deps) : null;
     g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(deps);
-    g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes });
+    g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes, colorPower: g.colorPower });
     g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
     g.waveLoop = root.CoordWaveLoop.createWaveLoop({
       bus: bus, tuning: tuning, boss: g.boss, status: g.status,
@@ -77,6 +78,7 @@
       if (g.status) g.status.reset();
       if (g.heroes) g.heroes.reset();
       if (g.slowGauge) g.slowGauge.reset();
+      if (g.colorPower) g.colorPower.reset();
       if (g.records) g.records.resetRun();
       g.nuke.reset();
       g.defense.reset();
@@ -90,6 +92,7 @@
       g.waveLoop.tick(dt);
       g.nuke.tick(dt);
       g.defense.tick(dt);
+      if (g.colorPower) g.colorPower.tick(dt);
       if (g.commander) g.commander.tick(dt);
     };
     return g;

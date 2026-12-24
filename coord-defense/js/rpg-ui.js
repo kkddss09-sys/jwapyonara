@@ -33,8 +33,8 @@
     '.rpg-card canvas{flex:none;width:44px;height:44px}',
     '.rpg-card b{font-size:14px;font-weight:900}.rpg-card em{font-style:normal;font-size:10.5px;color:#fff;border-radius:7px;padding:1px 6px;margin:0 5px 0 0}',
     '.rpg-card small{color:#7a6a98;font-size:11px;margin-left:5px}',
-    '.rpg-new{width:100%;margin:0 0 10px;padding:7px 10px;border-radius:12px;background:#ffe14d;color:#2a1a45;border:2.5px solid #2a1a45;font-size:13px;font-weight:900;line-height:1.4;word-break:keep-all}',
-    '.rpg-job-btn{margin-top:9px;background:#fff8e6!important;box-shadow:inset 0 -5px 0 #ecd6ad!important;font-size:15px!important;padding:9px 24px 13px!important}',
+    '.rpg-new{width:100%;margin:0 0 6px;padding:5px 8px;border-radius:12px;background:#ffe14d;color:#2a1a45;border:2.5px solid #2a1a45;font-size:12px;font-weight:900;line-height:1.35;word-break:keep-all}',
+    '.rpg-job-btn{margin-top:6px;background:#fff8e6!important;box-shadow:inset 0 -5px 0 #ecd6ad!important;font-size:14px!important;padding:7px 18px 11px!important}',
     '@media (prefers-reduced-motion:reduce){.rpg-bar i{transition:none}}'
   ].join('\n');
 

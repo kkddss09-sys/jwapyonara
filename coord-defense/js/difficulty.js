@@ -9,8 +9,8 @@
 
   var DIFFS = [
     { id: 'easy', name: '쉬움', waveHpGrowth: 1.36, nukeWaves: [3, 6, 9], xpMult: 0.8, req: null, color: '#3fbf7a' },
-    { id: 'normal', name: '보통', waveHpGrowth: 1.44, nukeWaves: [3, 6, 9], xpMult: 1.0, req: null, color: '#38bdf8' },
-    { id: 'hard', name: '어려움', waveHpGrowth: 1.52, nukeWaves: [2, 4, 6, 8, 10], xpMult: 1.3, req: 'normal', color: '#f97316' },
+    { id: 'normal', name: '보통', waveHpGrowth: 1.45, nukeWaves: [3, 6, 9], xpMult: 1.0, req: null, color: '#38bdf8' },
+    { id: 'hard', name: '어려움', waveHpGrowth: 1.51, nukeWaves: [2, 4, 6, 8, 10], xpMult: 1.3, req: 'normal', color: '#f97316' },
     { id: 'hell', name: '지옥', waveHpGrowth: 1.60, nukeWaves: [2, 4, 6, 8, 10], xpMult: 1.6, req: 'hard', color: '#ef4444' }
   ];
 
@@ -28,7 +28,7 @@
     var normalDefault = {
       id: 'normal',
       name: '보통',
-      waveHpGrowth: tuning.waveHpGrowth || 1.44,
+      waveHpGrowth: tuning.waveHpGrowth || 1.45,
       nukeWaves: tuning.nukeWaves || [3, 6, 9],
       xpMult: 1.0,
       req: null,

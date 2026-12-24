@@ -116,6 +116,54 @@
       });
     };
 
+    function drawColorBadge(ctx, x, y, cInfo, buffed) {
+      if (!cInfo) return;
+      var spr = A.sprite('cbadge' + cInfo.type, 16, 16, function (g) {
+        g.translate(8, 8);
+        g.fillStyle = cInfo.color;
+        g.strokeStyle = A.INK;
+        g.lineWidth = 2.2;
+        g.lineJoin = 'round';
+        g.beginPath();
+        if (cInfo.type === 0) {
+          g.arc(0, 0, 5.2, 0, A.TAU);
+        } else if (cInfo.type === 1) {
+          g.roundRect(-4.8, -4.8, 9.6, 9.6, 2);
+        } else if (cInfo.type === 2) {
+          g.moveTo(0, -5.6); g.lineTo(5.6, 4.8); g.lineTo(-5.6, 4.8); g.closePath();
+        } else {
+          g.moveTo(0, -6); g.lineTo(5.6, 0); g.lineTo(0, 6); g.lineTo(-5.6, 0); g.closePath();
+        }
+        g.fill();
+        g.stroke();
+        A.ell(g, -1.5, -1.6, 1.5, 1.2, 'rgba(255,255,255,.75)');
+      });
+      ctx.save();
+      if (buffed && !A.reduced) {
+        var s = 1.12 + 0.08 * Math.sin(A.now / 140);
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.drawImage(spr, -8, -8, 16, 16);
+      } else {
+        ctx.drawImage(spr, x - 8, y - 8, 16, 16);
+      }
+      ctx.restore();
+    }
+
+    function drawBuffGlow(ctx, x, y, cBuff) {
+      if (!cBuff) return;
+      var pulse = A.reduced ? 0.7 : (0.55 + 0.45 * Math.sin(A.now / 130));
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.25 * pulse;
+      A.ell(ctx, x, y + 6, 26 + pulse * 3, 13 + pulse * 1.5, cBuff.info.glow);
+      ctx.globalAlpha = 0.75 + 0.25 * pulse;
+      A.ell(ctx, x, y + 6, 24 + pulse * 2.5, 11.5 + pulse * 1.2, null, 2.4, cBuff.info.color);
+      // 위쪽 반짝임
+      ctx.globalAlpha = 0.4 + 0.4 * pulse;
+      A.ell(ctx, x, y - 14, 17 + pulse * 3, 17 + pulse * 3, null, 2.0, cBuff.info.glow);
+      ctx.restore();
+    }
+
     function drawPlate(ctx, x, y, tier, hero) {
       var rim = RIM[tier] || RIM[1], now = A.now;
       var spr = A.sprite('plate' + tier + (hero ? 'h' : ''), 58, 34, function (g) {
@@ -203,7 +251,13 @@
       }
       for (i = 0; i < list.length; i++) {
         s = A.slot(list[i].col, list[i].row);
-        if (list[i] !== drag) drawPlate(ctx, s.x, s.y + 9, list[i].tier, Boolean(list[i].kind));
+        if (list[i] !== drag) {
+          var cBuff = v.colorPower ? v.colorPower.getUnitBuff(list[i]) : null;
+          if (cBuff) drawBuffGlow(ctx, s.x, s.y + 3, cBuff);
+          drawPlate(ctx, s.x, s.y + 9, list[i].tier, Boolean(list[i].kind));
+          var cInfo = v.colorPower ? v.colorPower.getUnitColor(list[i]) : null;
+          if (cInfo) drawColorBadge(ctx, s.x + 15, s.y + 13, cInfo, Boolean(cBuff));
+        }
       }
       for (i = 0; i < list.length; i++) {
         u = list[i];

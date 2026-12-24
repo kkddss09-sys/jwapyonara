@@ -41,7 +41,7 @@
     waveBaseCount: 6,
     waveCountGrowth: 1,
     waveBaseHp: 40,
-    waveHpGrowth: 1.44,
+    waveHpGrowth: 1.45,
     enemyBaseSpeed: 0.12,
     enemyKillReward: 0,
 

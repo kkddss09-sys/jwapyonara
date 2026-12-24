@@ -136,10 +136,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+      justify-content: safe center;
+      padding: 16px;
       z-index: 20;
       text-align: center;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .overlay h1, .overlay h2 {
       margin: 0 0 12px;
@@ -218,6 +220,7 @@
       <h1>🛡 좌표 방어선</h1>
       <div class="howto-list">
         <p><b>퍼즐</b> 같은 모양 3개↑ 잇기 → 코인</p>
+        <p><b>색 힘</b> 퍼즐 색과 같은 뱃지 캐릭터가 잠깐 강해져요</p>
         <p><b>뽑기</b> 랜덤 캐릭터! 받침 색이 같은 3개는 합성</p>
         <p><b>핵 경보</b> 6초 안에 빨간 칸에서 끌어 피하기</p>
       </div>
@@ -249,47 +252,49 @@
         <label class="module-row"><span>경험치 쌓기</span><input type="checkbox" data-mod="rpg" checked /></label>
         <label class="module-row"><span>난이도 고르기</span><input type="checkbox" data-mod="difficulty" checked /></label>
         <label class="module-row"><span>퍼즐 슬로우 4초 한도</span><input type="checkbox" data-mod="slow" checked /></label>
+        <label class="module-row"><span>퍼즐 색 = 캐릭터 힘</span><input type="checkbox" data-mod="colorPower" checked /></label>
       </div>
       <button id="btn-module-close" class="primary-btn" style="margin-top: 12px;">닫기</button>
     </div>
   </div>
 
-  <!-- 캐시 지문(?v=4) 일반 script 태그: file:// 에서도 동작 -->
-  <script src="tuning-01.js?v=4"></script>
-  <script src="js/event-bus.js?v=4"></script>
-  <script src="js/mods.js?v=4"></script>
-  <script src="js/puzzle-board.js?v=4"></script>
-  <script src="js/hero-data.js?v=4"></script>
-  <script src="js/hero-skill.js?v=4"></script>
-  <script src="js/enemy-status.js?v=4"></script>
-  <script src="js/commander.js?v=4"></script>
-  <script src="js/skill-pick.js?v=4"></script>
-  <script src="js/boss.js?v=4"></script>
-  <script src="js/rpg-save.js?v=4"></script>
-  <script src="js/difficulty.js?v=4"></script>
-  <script src="js/slow-gauge.js?v=4"></script>
-  <script src="js/record-save.js?v=4"></script>
-  <script src="js/defense-map.js?v=4"></script>
-  <script src="js/nuke-alert.js?v=4"></script>
-  <script src="js/wave-loop.js?v=4"></script>
-  <script src="js/audio-fx.js?v=4"></script>
-  <script src="js/game-kit.js?v=4"></script>
+  <!-- 캐시 지문(?v=5) 일반 script 태그: file:// 에서도 동작 -->
+  <script src="tuning-01.js?v=5"></script>
+  <script src="js/event-bus.js?v=5"></script>
+  <script src="js/mods.js?v=5"></script>
+  <script src="js/puzzle-board.js?v=5"></script>
+  <script src="js/hero-data.js?v=5"></script>
+  <script src="js/hero-skill.js?v=5"></script>
+  <script src="js/enemy-status.js?v=5"></script>
+  <script src="js/commander.js?v=5"></script>
+  <script src="js/skill-pick.js?v=5"></script>
+  <script src="js/boss.js?v=5"></script>
+  <script src="js/rpg-save.js?v=5"></script>
+  <script src="js/difficulty.js?v=5"></script>
+  <script src="js/slow-gauge.js?v=5"></script>
+  <script src="js/color-power.js?v=5"></script>
+  <script src="js/record-save.js?v=5"></script>
+  <script src="js/defense-map.js?v=5"></script>
+  <script src="js/nuke-alert.js?v=5"></script>
+  <script src="js/wave-loop.js?v=5"></script>
+  <script src="js/audio-fx.js?v=5"></script>
+  <script src="js/game-kit.js?v=5"></script>
   <!-- 그림 조각: 아래 줄을 하나씩(또는 전부) 지워도 게임은 기본 그림으로 돌아간다 -->
-  <script src="js/art-core.js?v=4"></script>
-  <script src="js/art-map.js?v=4"></script>
-  <script src="js/art-hero.js?v=4"></script>
-  <script src="js/art-unit.js?v=4"></script>
-  <script src="js/art-boss.js?v=4"></script>
-  <script src="js/art-enemy.js?v=4"></script>
-  <script src="js/art-skillfx.js?v=4"></script>
-  <script src="js/art-fx.js?v=4"></script>
-  <script src="js/art-job.js?v=4"></script>
-  <script src="js/art-nuke.js?v=4"></script>
-  <script src="js/art-puzzle.js?v=4"></script>
-  <script src="js/art-ui.js?v=4"></script>
+  <script src="js/art-core.js?v=5"></script>
+  <script src="js/art-map.js?v=5"></script>
+  <script src="js/art-hero.js?v=5"></script>
+  <script src="js/art-unit.js?v=5"></script>
+  <script src="js/art-boss.js?v=5"></script>
+  <script src="js/art-enemy.js?v=5"></script>
+  <script src="js/art-skillfx.js?v=5"></script>
+  <script src="js/art-fx.js?v=5"></script>
+  <script src="js/art-job.js?v=5"></script>
+  <script src="js/art-nuke.js?v=5"></script>
+  <script src="js/art-puzzle.js?v=5"></script>
+  <script src="js/art-ui.js?v=5"></script>
   <!-- 화면 조각: rpg-ui를 지우면 직업 고르기·스킬 창 없이 돈다 -->
-  <script src="js/rpg-ui.js?v=4"></script>
-  <script src="js/diff-ui.js?v=4"></script>
-  <script src="js/ui-shell.js?v=4"></script>
+  <script src="js/rpg-ui.js?v=5"></script>
+  <script src="js/diff-ui.js?v=5"></script>
+  <script src="js/ui-shell.js?v=5"></script>
 </body>
 </html>

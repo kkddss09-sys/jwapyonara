@@ -9,15 +9,15 @@
   'use strict';
 
   var CSS = [
-    '.art-on #start-overlay .art-hero{min-height:130px}',
+    '.art-on #start-overlay .art-hero{min-height:110px}',
     '.diff-row{display:flex;gap:6px;width:100%;margin:0 0 8px}',
     '.diff-btn{flex:1;min-width:0;border:2px solid #2a1a45;border-radius:11px;background:#efe3ca;color:#2a1a45;padding:6px 2px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;white-space:nowrap}',
     '.diff-btn.on{background:#fffdf2;box-shadow:0 0 0 2.5px #ffd23e;transform:translateY(-1px)}',
     '.diff-btn.lock{background:#a79fc4;color:#4a3d6e;opacity:.85}',
-    '.diff-end-box{width:100%;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#fff8e6;color:#2a1a45;border:2.5px solid #2a1a45;font-size:12.5px;font-weight:800;line-height:1.4;word-break:keep-all}',
+    '.diff-end-box{width:100%;margin:0 0 6px;padding:6px 8px;border-radius:12px;background:#fff8e6;color:#2a1a45;border:2.5px solid #2a1a45;font-size:12px;font-weight:800;line-height:1.35;word-break:keep-all}',
     '.diff-end-box .diff-warn{margin-top:4px;color:#b91c1c;font-size:11.5px}',
     '.diff-end-box .diff-medal{margin-top:4px;color:#b45309;font-size:12px}',
-    '.diff-next-btn{margin-bottom:8px;background:linear-gradient(#b8ffb0,#3fbf5a)!important;box-shadow:inset 0 -5px 0 #26823b!important;color:#0f2a15!important}'
+    '.diff-next-btn{margin-bottom:6px;background:linear-gradient(#b8ffb0,#3fbf5a)!important;box-shadow:inset 0 -5px 0 #26823b!important;color:#0f2a15!important}'
   ].join('\n');
 
   function el(tag, cls, text) {

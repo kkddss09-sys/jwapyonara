@@ -33,6 +33,7 @@
     var rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
 
     var heroes = opts.heroes || null;
+    var colorPower = opts.colorPower || null;
     var mods = opts.mods || { get: function () { return 0; } };
 
     var cols = tuning.defenseGridCols || 4;
@@ -92,6 +93,7 @@
       view.dragPos = dragPos;
       view.notice = statusNotice;
       view.unitStats = unitStats;
+      view.colorPower = colorPower;
       view.rangeOf = function (u) { return statOf(u).range; };
       view.mergeTier = canMergeAny();
     }
@@ -414,7 +416,8 @@
         }
 
         if (bestEnemy) {
-          u.cooldown += 1 / (stat.fireRate * (u.buffSec > 0 ? 1 + u.buffRate : 1));
+          var colorRate = colorPower ? colorPower.getRateBuff(u) : 0;
+          u.cooldown += 1 / (stat.fireRate * (1 + (u.buffSec > 0 ? u.buffRate : 0) + colorRate));
           u.fireFlash = 0.12;
           bullets.push({
             x1: pos.x,
@@ -613,6 +616,18 @@
         var uy = uPos.y * sy;
         var stat = statOf(unit);
         var ur = Math.min(sx, sy) * (0.20 + (unit.tier - 1) * 0.03);
+        var cBuff = colorPower ? colorPower.getUnitBuff(unit) : null;
+        var cInfo = colorPower ? colorPower.getUnitColor(unit) : null;
+
+        if (cBuff) {
+          ctx.save();
+          ctx.strokeStyle = cBuff.info.glow;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(ux, uy, ur + 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         ctx.fillStyle = unit.fireFlash > 0 ? '#ffffff' : stat.color;
         ctx.beginPath();
@@ -637,6 +652,20 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(unit.kind ? stat.name.charAt(0) : String(unit.tier), ux, uy + 1);
+
+        if (cInfo) {
+          var bx = ux + ur * 0.72, by = uy + ur * 0.72, br = Math.max(4.5, ur * 0.34);
+          ctx.fillStyle = cInfo.color;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (cInfo.type === 0) ctx.arc(bx, by, br, 0, Math.PI * 2);
+          else if (cInfo.type === 1) ctx.rect(bx - br, by - br, br * 2, br * 2);
+          else if (cInfo.type === 2) { ctx.moveTo(bx, by - br); ctx.lineTo(bx + br, by + br); ctx.lineTo(bx - br, by + br); ctx.closePath(); }
+          else { ctx.moveTo(bx, by - br * 1.1); ctx.lineTo(bx + br * 1.1, by); ctx.lineTo(bx, by + br * 1.1); ctx.lineTo(bx - br * 1.1, by); ctx.closePath(); }
+          ctx.fill();
+          ctx.stroke();
+        }
       }
     }
 
