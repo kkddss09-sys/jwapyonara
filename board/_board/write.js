@@ -61,13 +61,15 @@
     h2.textContent = meta.writeTitle || ({
       danga: '단가표 올리기 (등록 업체 전용)',
       story: '새 이야기 쓰기',
+      novel: '새 웹소설 쓰기',
       review: '새 후기 쓰기',
       cardnews: '카드뉴스 올리기 (운영진 전용)'
     }[boardType] || '새 글 쓰기');
     sec.appendChild(h2);
 
     var titleMax = settings.TITLE_MAX_LENGTH || 80;
-    var bodyMax = settings.BODY_MAX_LENGTH || 5000;
+    var bodyMax = meta.bodyMaxLength || settings.BODY_MAX_LENGTH || 5000;
+    var bodyMaxLabel = bodyMax.toLocaleString('ko-KR');
     var maxImages = meta.maxImages || (boardType === 'cardnews' ? 10 : (settings.MAX_IMAGES || 5));
     var allowExcel = Boolean(meta.allowExcel || boardType === 'danga');
 
@@ -91,7 +93,7 @@
     fBody.className = 'field';
     var lBody = document.createElement('label');
     lBody.setAttribute('for', 'bdBody');
-    lBody.textContent = '내용 (1~5,000자)';
+    lBody.textContent = '내용 (1~' + bodyMaxLabel + '자)';
     var tBody = document.createElement('textarea');
     tBody.id = 'bdBody';
     tBody.maxLength = bodyMax;
@@ -178,7 +180,7 @@
       }
       if (!bodyVal || bodyVal.length > bodyMax) {
         formMsg.className = 'bd-msg err';
-        formMsg.textContent = '내용을 1자 이상 5,000자 이하로 입력해 주세요.';
+        formMsg.textContent = '내용을 1자 이상 ' + bodyMaxLabel + '자 이하로 입력해 주세요.';
         tBody.focus();
         return;
       }

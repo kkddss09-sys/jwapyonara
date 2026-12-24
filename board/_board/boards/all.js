@@ -1,5 +1,5 @@
 // 좌표나라 전체글 보기 게시판 (site/board/_board/boards/all.js)
-// 단가표·이야기·후기·카드뉴스의 모든 글을 걸러 보고 쪽 번호로 이동하는 파일입니다.
+// 단가표·이야기·후기·웹소설·카드뉴스의 모든 글을 걸러 보고 쪽 번호로 이동하는 파일입니다.
 
 (function (window) {
   'use strict';
@@ -8,9 +8,9 @@
   var allBoardGeneration = 0;
 
   function buildBoardNames(settings) {
-    var order = (settings && settings.ALL_BOARD_ORDER) || ['danga', 'story', 'review', 'cardnews'];
+    var order = (settings && settings.ALL_BOARD_ORDER) || ['danga', 'story', 'review', 'novel', 'cardnews'];
     var boards = (settings && settings.BOARDS) || {};
-    var defaults = { danga: '단가표', story: '이야기', review: '후기', cardnews: '카드뉴스' };
+    var defaults = { danga: '단가표', story: '이야기', review: '후기', novel: '웹소설', cardnews: '카드뉴스' };
     var names = {};
     order.forEach(function (key) {
       names[key] = (boards[key] && boards[key].name) ? boards[key].name : (defaults[key] || key);

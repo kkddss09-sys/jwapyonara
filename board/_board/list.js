@@ -121,6 +121,7 @@
     listTitle.textContent = metaInfo.listTitle || ({
       danga: '등록된 단가표 목록',
       story: '이야기 글 목록',
+      novel: '웹소설 글 목록',
       review: '후기 글 목록',
       cardnews: '카드뉴스 목록'
     }[boardType] || '글 목록');
@@ -185,12 +186,28 @@
 
     function openPostDetail(post) {
       activePostId = post.id;
-      detail.renderPostDetail(post, boardType, detailSlot, function () {
-        activePostId = null;
-      }, function () {
-        activePostId = null;
-        loadPosts(true);
-      });
+      function show(fullPost) {
+        if (activePostId !== post.id) return;
+        detail.renderPostDetail(fullPost, boardType, detailSlot, function () {
+          activePostId = null;
+        }, function () {
+          activePostId = null;
+          loadPosts(true);
+        });
+      }
+      if (boardType !== 'novel') { show(post); return; }
+      detailSlot.textContent = '글을 불러오는 중입니다…';
+      state.sb.from('posts')
+        .select('id, board, user_id, author_name, title, body, image_paths, file_path, file_name, report_count, hidden, created_at')
+        .eq('id', post.id).eq('board', boardType).maybeSingle()
+        .then(function (res) {
+          if (activePostId !== post.id) return;
+          if (res && res.error) throw res.error;
+          if (!res || !res.data) { detailSlot.textContent = '글이 삭제되었거나 볼 수 없습니다.'; return; }
+          show(res.data);
+        }).catch(function (err) {
+          if (activePostId === post.id) detailSlot.textContent = core.friendlyError(err, boardType);
+        });
     }
 
     function loadPosts(reset) {
@@ -203,7 +220,9 @@
       moreBtn.style.display = 'none';
 
       state.sb.from('posts')
-        .select('id, board, user_id, author_name, title, body, image_paths, file_path, file_name, report_count, hidden, created_at')
+        .select(boardType === 'novel'
+          ? 'id, board, user_id, author_name, title, image_paths, file_path, file_name, report_count, hidden, created_at'
+          : 'id, board, user_id, author_name, title, body, image_paths, file_path, file_name, report_count, hidden, created_at')
         .eq('board', boardType)
         .eq('hidden', false)
         .order('created_at', { ascending: false })

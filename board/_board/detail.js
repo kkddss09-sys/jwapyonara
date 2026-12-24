@@ -82,6 +82,7 @@
     // 본문
     var bodyEl = document.createElement('div');
     bodyEl.className = 'bd-detail-body';
+    bodyEl.style.whiteSpace = 'pre-wrap';
     bodyEl.textContent = post.body || '';
     box.appendChild(bodyEl);
 

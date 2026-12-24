@@ -4,7 +4,7 @@
 (function (window) {
   'use strict';
 
-  var BOARD_VERSION = '20261025-7';
+  var BOARD_VERSION = '20261224-novel-1';
   var MODULES = [
     'settings.js',
     'styles.js',

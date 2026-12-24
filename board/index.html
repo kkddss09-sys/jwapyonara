@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex, follow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>좌표나라 게시판 — 전체글·단가표·이야기·후기·카드뉴스·영상</title>
-<meta name="description" content="등록된 업체가 올리는 휴대폰 단가표, 손님들의 이야기와 후기, 한눈에 보는 카드뉴스, 전체글 모아보기와 짧은 영상을 한곳에서 보세요. 좌표나라 게시판.">
+<title>좌표나라 게시판 — 전체글·단가표·이야기·후기·웹소설·카드뉴스·영상</title>
+<meta name="description" content="등록된 업체가 올리는 휴대폰 단가표, 손님들의 이야기·후기·웹소설, 한눈에 보는 카드뉴스, 전체글 모아보기와 짧은 영상을 한곳에서 보세요. 좌표나라 게시판.">
 <meta name="theme-color" content="#1b64da">
 <link rel="icon" href="../_common/icon-192.png">
 <link rel="apple-touch-icon" href="../_common/icon-192.png">
@@ -17,7 +17,7 @@
 <main class="wrap">
   <nav class="crumb" aria-label="현재 위치"><a href="../index.html">좌표나라</a> <span>›</span> 게시판</nav>
   <h1>좌표나라 게시판</h1>
-  <p class="lead">전체글 모아보기나 단가표·이야기·후기·카드뉴스·영상 가운데 원하시는 게시판을 골라 보세요. 글 읽기와 영상 보기는 로그인 없이 바로 됩니다.</p>
+  <p class="lead">전체글 모아보기나 단가표·이야기·후기·웹소설·카드뉴스·영상 가운데 원하시는 게시판을 골라 보세요. 글 읽기와 영상 보기는 로그인 없이 바로 됩니다.</p>
 
   <a class="cta" href="all/index.html" style="margin-bottom:14px;">전체글 보기 ›</a>
 
@@ -27,6 +27,7 @@
     <a href="danga/index.html">단가표</a>
     <a href="story/index.html">이야기</a>
     <a href="review/index.html">후기</a>
+    <a href="novel/index.html">웹소설</a>
     <a href="cardnews/index.html">카드뉴스</a>
     <a href="cardnews/index.html?cat=AI학습">AI학습</a>
     <a href="video/index.html">영상</a>
@@ -51,6 +52,12 @@
       <b>✍️ 후기 게시판</b>
       <span>직접 겪은 경험과 사용 후기를 사진(최대 5장)과 함께 올리고 나누는 공간입니다.</span>
       <small>후기 보러 가기 ›</small>
+    </a>
+
+    <a class="catcard big" href="novel/index.html">
+      <b>📖 웹소설 게시판</b>
+      <span>로그인한 누구나 직접 쓴 소설을 최대 20,000자까지 올리고 읽을 수 있습니다.</span>
+      <small>웹소설 보러 가기 ›</small>
     </a>
 
     <a class="catcard big" href="cardnews/index.html">
@@ -81,7 +88,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="_board/config.js"></script>
-<script src="_board/board.js"></script>
+<script src="_board/board.js?v=20261224-novel-1"></script>
 <script src="../_common/common.js"></script>
 <script>
 window.ZW_BOARD.init({ page: 'hub', targetId: 'boardApp' });

@@ -252,7 +252,7 @@
       ZW_BOARD.styles.injectStyles();
     }
 
-    var page = options.page || 'hub'; // 'hub' | 'all' | 'danga' | 'story' | 'review' | 'cardnews' | 'video'
+    var page = options.page || 'hub'; // 'hub' | 'all' | 'danga' | 'story' | 'review' | 'novel' | 'cardnews' | 'video'
     var container = document.getElementById(options.targetId || 'boardApp');
     if (!container) return;
 
