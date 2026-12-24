@@ -81,7 +81,12 @@
           btn.title = (d.req === 'normal' ? '보통' : '어려움') + ' 클리어 시 열림';
         }
         btn.addEventListener('click', function () {
-          if (!d.open) return;
+          if (!d.open) {
+            if (root.CoordWhyNot && (!bus || bus.isEnabled('whyNot'))) {
+              root.CoordWhyNot.show(root.CoordWhyNot.getReason('diff', d), { rootEl: o.rootEl });
+            }
+            return;
+          }
           diffId = d.id;
           game.difficulty.select(diffId);
           if (game.records) game.records.setLastDiff(diffId);

@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>좌표 방어선 — 선 잇고 지키는 디펜스 게임 (시험판) | 좌표나라</title>
-  <meta name="description" content="아래에서 선을 이어 코인을 벌고 위에서 캐릭터를 뽑아 합성해 지키는 휴대폰 무료 디펜스 게임 시험판." />
+  <title>좌표 방어선 — 퍼즐·뽑기·핵 대피 디펜스</title>
+  <meta name="description" content="퍼즐을 이어 코인을 벌고 캐릭터를 뽑아 합성하며 핵 경보를 피해 적을 막는 무료 10웨이브 디펜스 게임!" />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#020617" />
+  <meta property="og:title" content="좌표 방어선 — 퍼즐·뽑기·핵 대피 디펜스" />
+  <meta property="og:description" content="퍼즐을 이어 코인을 벌고 캐릭터를 합성해 적과 핵 경보를 막아 보세요!" />
+  <meta property="og:url" content="https://jwapyonara.com/coord-defense/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://jwapyonara.com/coord-defense/og.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -19,25 +28,29 @@
       overscroll-behavior: none;
     }
     #game-root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --gh: 100vh;
       width: 100%;
-      max-width: 380px;
+      max-width: 480px;
+      height: 100vh;
       height: 100dvh;
-      max-height: 640px;
       margin: 0 auto;
-      padding: max(4px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom));
+      padding: calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 5px;
       background: #0b1220;
       position: relative;
-      border-left: 1px solid #1e293b;
-      border-right: 1px solid #1e293b;
+      overflow: hidden;
     }
     #game-root.nuke-flash {
       box-shadow: inset 0 0 0 3px #ef4444;
     }
     .hud-bar {
-      height: 36px;
+      height: 46px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -63,9 +76,9 @@
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 6px;
-      width: 28px;
-      height: 26px;
-      font-size: 13px;
+      width: 42px;
+      height: 44px;
+      font-size: 15px;
       cursor: pointer;
       padding: 0;
     }
@@ -94,16 +107,17 @@
     }
     #defense-canvas {
       width: 100%;
-      height: 216px;
+      height: 0;
+      flex: 50 1 0;
+      min-height: 190px;
       border-radius: 10px;
       border: 1px solid #1e293b;
       background: #0f172a;
       display: block;
-      flex-shrink: 0;
       touch-action: none;
     }
     .action-bar {
-      height: 38px;
+      height: 48px;
       display: flex;
       gap: 8px;
       flex-shrink: 0;
@@ -121,14 +135,17 @@
     #btn-summon { background: #38bdf8; }
     #btn-merge { background: #facc15; }
     #puzzle-area {
-      height: 232px;
+      flex: 51 1 0;
+      min-height: 0;
+      container-type: size;
       background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 10px;
       padding: 6px;
-      flex-shrink: 0;
       touch-action: none;
     }
+    /* 퍼즐판은 남은 자리에 맞춰 커진다(정사각형) */
+    .pz-board { position: relative; width: 204px; height: 204px; width: min(100cqw - 4px, 100cqh - 22px); height: min(100cqw - 4px, 100cqh - 22px); }
     .overlay {
       position: absolute;
       inset: 0;
@@ -137,7 +154,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: safe center;
-      padding: 16px;
+      padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab));
       z-index: 20;
       text-align: center;
       overflow-y: auto;
@@ -253,48 +270,74 @@
         <label class="module-row"><span>난이도 고르기</span><input type="checkbox" data-mod="difficulty" checked /></label>
         <label class="module-row"><span>퍼즐 슬로우 4초 한도</span><input type="checkbox" data-mod="slow" checked /></label>
         <label class="module-row"><span>퍼즐 색 = 캐릭터 힘</span><input type="checkbox" data-mod="colorPower" checked /></label>
+        <label class="module-row"><span>계절 맵 (그림만)</span><input type="checkbox" data-mod="season" checked /></label>
+        <label class="module-row"><span>캐릭터 조합</span><input type="checkbox" data-mod="heroCombo" checked /></label>
+        <label class="module-row"><span>장점·약점 필수 고르기</span><input type="checkbox" data-mod="perkFlaw" checked /></label>
+        <label class="module-row"><span>무한 모드 (11W~)</span><input type="checkbox" data-mod="endless" checked /></label>
+        <label class="module-row"><span>하던 판 이어하기</span><input type="checkbox" data-mod="runSave" checked /></label>
       </div>
       <button id="btn-module-close" class="primary-btn" style="margin-top: 12px;">닫기</button>
     </div>
   </div>
 
-  <!-- 캐시 지문(?v=5) 일반 script 태그: file:// 에서도 동작 -->
-  <script src="tuning-01.js?v=5"></script>
-  <script src="js/event-bus.js?v=5"></script>
-  <script src="js/mods.js?v=5"></script>
-  <script src="js/puzzle-board.js?v=5"></script>
-  <script src="js/hero-data.js?v=5"></script>
-  <script src="js/hero-skill.js?v=5"></script>
-  <script src="js/enemy-status.js?v=5"></script>
-  <script src="js/commander.js?v=5"></script>
-  <script src="js/skill-pick.js?v=5"></script>
-  <script src="js/boss.js?v=5"></script>
-  <script src="js/rpg-save.js?v=5"></script>
-  <script src="js/difficulty.js?v=5"></script>
-  <script src="js/slow-gauge.js?v=5"></script>
-  <script src="js/color-power.js?v=5"></script>
-  <script src="js/record-save.js?v=5"></script>
-  <script src="js/defense-map.js?v=5"></script>
-  <script src="js/nuke-alert.js?v=5"></script>
-  <script src="js/wave-loop.js?v=5"></script>
-  <script src="js/audio-fx.js?v=5"></script>
-  <script src="js/game-kit.js?v=5"></script>
+  <!-- 캐시 지문(?v=8) 일반 script 태그: file:// 에서도 동작 -->
+  <script src="tuning-01.js?v=8"></script>
+  <script src="js/event-bus.js?v=8"></script>
+  <script src="js/mods.js?v=8"></script>
+  <script src="js/drag-fill.js?v=8"></script>
+  <script src="js/puzzle-board.js?v=8"></script>
+  <script src="js/hero-data.js?v=8"></script>
+  <script src="js/hero-skill.js?v=8"></script>
+  <script src="js/hero-combo.js?v=8"></script>
+  <script src="js/enemy-status.js?v=8"></script>
+  <script src="js/commander.js?v=8"></script>
+  <script src="js/skill-pick.js?v=8"></script>
+  <script src="js/boss.js?v=8"></script>
+  <script src="js/rpg-save.js?v=8"></script>
+  <script src="js/difficulty.js?v=8"></script>
+  <script src="js/slow-gauge.js?v=8"></script>
+  <script src="js/color-power.js?v=8"></script>
+  <script src="js/perk-flaw.js?v=8"></script>
+  <script src="js/endless.js?v=8"></script>
+  <script src="js/record-save.js?v=8"></script>
+  <script src="js/run-save.js?v=8"></script>
+  <script src="js/slot-pick.js?v=8"></script>
+  <script src="js/defense-map.js?v=8"></script>
+  <script src="js/nuke-alert.js?v=8"></script>
+  <script src="js/wave-loop.js?v=8"></script>
+  <script src="js/audio-fx.js?v=8"></script>
+  <script src="js/game-kit.js?v=8"></script>
   <!-- 그림 조각: 아래 줄을 하나씩(또는 전부) 지워도 게임은 기본 그림으로 돌아간다 -->
-  <script src="js/art-core.js?v=5"></script>
-  <script src="js/art-map.js?v=5"></script>
-  <script src="js/art-hero.js?v=5"></script>
-  <script src="js/art-unit.js?v=5"></script>
-  <script src="js/art-boss.js?v=5"></script>
-  <script src="js/art-enemy.js?v=5"></script>
-  <script src="js/art-skillfx.js?v=5"></script>
-  <script src="js/art-fx.js?v=5"></script>
-  <script src="js/art-job.js?v=5"></script>
-  <script src="js/art-nuke.js?v=5"></script>
-  <script src="js/art-puzzle.js?v=5"></script>
-  <script src="js/art-ui.js?v=5"></script>
-  <!-- 화면 조각: rpg-ui를 지우면 직업 고르기·스킬 창 없이 돈다 -->
-  <script src="js/rpg-ui.js?v=5"></script>
-  <script src="js/diff-ui.js?v=5"></script>
-  <script src="js/ui-shell.js?v=5"></script>
+  <script src="js/art-core.js?v=8"></script>
+  <script src="js/art-map.js?v=8"></script>
+  <script src="js/season-map.js?v=8"></script>
+  <script src="js/art-hero.js?v=8"></script>
+  <script src="js/art-unit.js?v=8"></script>
+  <script src="js/art-boss.js?v=8"></script>
+  <script src="js/art-enemy.js?v=8"></script>
+  <script src="js/art-skillfx.js?v=8"></script>
+  <script src="js/art-fx.js?v=8"></script>
+  <script src="js/art-job.js?v=8"></script>
+  <script src="js/art-nuke.js?v=8"></script>
+  <script src="js/art-puzzle.js?v=8"></script>
+  <script src="js/art-ui.js?v=8"></script>
+  <script src="js/art-panel.js?v=8"></script>
+  <!-- 화면·편의 조각: 각각 지워도 게임은 그대로 돈다 -->
+  <script src="js/rpg-ui.js?v=8"></script>
+  <script src="js/diff-ui.js?v=8"></script>
+  <script src="js/why-not.js?v=8"></script>
+  <script src="js/speed.js?v=8"></script>
+  <script src="js/fit-screen.js?v=8"></script>
+  <script src="js/sound-setting.js?v=8"></script>
+  <script src="js/patch-notes.js?v=8"></script>
+  <script src="js/help-ui.js?v=8"></script>
+  <script src="js/codex.js?v=8"></script>
+  <script src="js/status-ui.js?v=8"></script>
+  <script src="js/result-stats.js?v=8"></script>
+  <script src="js/share-text.js?v=8"></script>
+  <script src="js/menu-ui.js?v=8"></script>
+  <script src="js/visit-count.js?v=8"></script>
+  <script src="js/ext-open.js?v=8"></script>
+  <script src="js/ui-shell.js?v=8"></script>
 </body>
 </html>

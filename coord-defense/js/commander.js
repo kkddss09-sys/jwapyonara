@@ -55,6 +55,11 @@
         return job;
       },
       getJob: function () { return bus.isEnabled('commander') ? job : null; },
+      getStatus: function () {
+        var c = {};
+        for (var k in cool) if (Object.prototype.hasOwnProperty.call(cool, k)) c[k] = cool[k];
+        return { job: bus.isEnabled('commander') ? job : null, shells: shells, cool: c, maxCool: t.rushCool };
+      },
       tick: function (dt) {
         for (var id in cool) if ((cool[id] -= dt) <= 0) delete cool[id];
         if (!shells || !bus.isEnabled('commander')) return;

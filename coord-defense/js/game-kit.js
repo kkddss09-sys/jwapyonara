@@ -29,6 +29,10 @@
     g.records = root.CoordRecordSave ? root.CoordRecordSave.createRecordSave({ bus: bus, storage: o.storage, rpgSave: g.save }) : null;
     g.slowGauge = root.CoordSlowGauge ? root.CoordSlowGauge.createSlowGauge({ bus: bus, tuning: tuning }) : null;
     g.colorPower = root.CoordColorPower ? root.CoordColorPower.createColorPower({ bus: bus, tuning: tuning }) : null;
+    g.seasonMap = root.CoordSeasonMap ? root.CoordSeasonMap.createSeasonMap({ bus: bus, storage: o.storage }) : null;
+    g.heroCombo = root.CoordHeroCombo ? root.CoordHeroCombo.createHeroCombo({ bus: bus, mods: g.mods }) : null;
+    g.perkFlaw = root.CoordPerkFlaw ? root.CoordPerkFlaw.createPerkFlaw({ bus: bus, mods: g.mods }) : null;
+    g.endless = root.CoordEndless ? root.CoordEndless.createEndless({ bus: bus, storage: o.storage }) : null;
     g.getLevel = function () { return o.level || (g.save ? g.save.getLevel() : 99); };
     var deps = { bus: bus, tuning: tuning, rng: rng, mods: g.mods || undefined, getLevel: g.getLevel };
 
@@ -50,17 +54,52 @@
     g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
     g.waveLoop = root.CoordWaveLoop.createWaveLoop({
       bus: bus, tuning: tuning, boss: g.boss, status: g.status,
-      difficulty: g.difficulty, slowGauge: g.slowGauge,
+      difficulty: g.difficulty, slowGauge: g.slowGauge, perkFlaw: g.perkFlaw,
       getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
     });
     g.skills = sd ? sd.createSkillPick(Object.assign({ hasJob: function () { return Boolean(g.commander && g.commander.getJob()); } }, deps)) : null;
     g.audio = root.CoordAudioFx ? root.CoordAudioFx.createAudioFx({ bus: bus }) : null;
 
+    g.exportRun = function () {
+      var ws = g.waveLoop.exportState ? g.waveLoop.exportState() : g.waveLoop.getState();
+      var pfSel = g.perkFlaw ? g.perkFlaw.getSelection() : { perkId: null, flawId: null };
+      return {
+        v: 2,
+        wave: ws.wave,
+        lives: ws.lives,
+        coins: g.defense.getCoins(),
+        units: g.defense.getUnitsSnapshot(),
+        enemies: ws.enemies || [],
+        spawnedInWave: ws.spawnedInWave || 0,
+        totalInWave: ws.totalInWave || 0,
+        waveHp: ws.waveHp,
+        spawnTimer: ws.spawnTimer,
+        spawnInterval: ws.spawnInterval,
+        waveGapTimer: ws.waveGapTimer,
+        bossPending: Boolean(ws.bossPending),
+        nextEnemyId: ws.nextEnemyId,
+        autoCoinAcc: ws.autoCoinAcc || 0,
+        nuke: g.nuke.getState ? g.nuke.getState() : { active: false },
+        slowRemaining: g.slowGauge ? g.slowGauge.getState().remaining : undefined,
+        running: Boolean(ws.running),
+        gameOver: Boolean(ws.gameOver),
+        jobId: g.commander && g.commander.getJob() ? g.commander.getJob().id : '',
+        diffId: g.difficulty ? g.difficulty.get().id : 'normal',
+        skills: g.skills ? g.skills.getTaken() : {},
+        perkId: pfSel.perkId,
+        flawId: pfSel.flawId,
+        endless: Boolean(ws.endless),
+        tainted: g.records ? g.records.isTainted() : false
+      };
+    };
+
+    g.runSave = root.CoordRunSave ? root.CoordRunSave.createRunSave({ bus: bus, storage: o.storage, exportRun: g.exportRun }) : null;
+
     g.jobs = function () {
       if (!cd || !bus.isEnabled('commander')) return [];
       return cd.JOBS.map(function (j) { return Object.assign({ open: j.unlock <= g.getLevel() }, j); });
     };
-    g.start = function (jobId, diffId) {
+    g.start = function (jobId, diffId, runOpts) {
       if (g.difficulty) {
         // 잠긴 난이도는 화면 밖에서 불러도 시작하지 않는다
         if (diffId) g.difficulty.select(diffId);
@@ -74,6 +113,12 @@
         g.commander.select(ok ? ok.id : null);
         if (ok && g.save) g.save.setJob(ok.id);
       }
+      if (g.perkFlaw) {
+        if (runOpts && runOpts.perkId) g.perkFlaw.selectPerk(runOpts.perkId);
+        if (runOpts && runOpts.flawId) g.perkFlaw.selectFlaw(runOpts.flawId);
+        g.perkFlaw.applyMods();
+      }
+      if (g.heroCombo) g.heroCombo.reset();
       if (g.skills) g.skills.reset();
       if (g.status) g.status.reset();
       if (g.heroes) g.heroes.reset();
@@ -82,9 +127,66 @@
       if (g.records) g.records.resetRun();
       g.nuke.reset();
       g.defense.reset();
+      if (g.perkFlaw) {
+        var pfMods = g.perkFlaw.getModifiers();
+        if (pfMods.addCoins) g.defense.setCoins(g.defense.getCoins() + pfMods.addCoins);
+      }
       g.puzzle.initGrid();
       g.puzzle.render();
       g.waveLoop.startGame();
+    };
+
+    g.resumeRun = function (snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      if (g.difficulty && snap.diffId) {
+        g.difficulty.select(snap.diffId);
+        if (g.records && !g.records.isUnlocked(g.difficulty.get().id)) g.difficulty.select('normal');
+      }
+      if (g.mods) g.mods.clear();
+      if (g.commander) {
+        var list = g.jobs().filter(function (j) { return j.open; });
+        var ok = list.filter(function (j) { return j.id === snap.jobId; })[0] || list[0];
+        g.commander.select(ok ? ok.id : null);
+      }
+      if (g.perkFlaw) {
+        g.perkFlaw.selectPerk(snap.perkId || null);
+        g.perkFlaw.selectFlaw(snap.flawId || null);
+        g.perkFlaw.applyMods();
+      }
+      if (g.heroCombo) g.heroCombo.reset();
+      if (g.skills) g.skills.restoreTaken(snap.skills);
+      if (g.status) g.status.reset();
+      if (g.heroes) g.heroes.reset();
+      if (g.slowGauge) {
+        g.slowGauge.reset();
+        if (typeof snap.slowRemaining === 'number' && g.slowGauge.setRemaining) {
+          g.slowGauge.setRemaining(snap.slowRemaining);
+        }
+      }
+      if (g.colorPower) g.colorPower.reset();
+      if (g.records) {
+        g.records.resetRun();
+        if (snap.tainted) g.records.setTainted(true);
+      }
+      g.nuke.reset();
+      g.defense.reset();
+      g.defense.setCoins(typeof snap.coins === 'number' ? snap.coins : (tuning.startCoins || 80));
+      g.defense.restoreUnits(snap.units);
+      g.puzzle.initGrid();
+      g.puzzle.render();
+      g.waveLoop.restoreState(snap);
+      // 핵 경보는 웨이브 복원 뒤에 되살린다 (웨이브 복원이 경보 느려짐을 끄기 때문)
+      if (snap.nuke && g.nuke.restoreState) {
+        g.nuke.restoreState(snap.nuke);
+      }
+      if (g.records && snap.tainted) g.records.setTainted(true);
+      return true;
+    };
+
+    g.continueEndless = function () {
+      if (g.waveLoop && g.waveLoop.continueEndless) {
+        g.waveLoop.continueEndless();
+      }
     };
     g.isHeld = function () { return Boolean(g.skills && g.skills.isOpen()); };
     g.tick = function (dt) {

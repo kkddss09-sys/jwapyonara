@@ -1,0 +1,17 @@
+{
+  "name": "좌표 방어선",
+  "short_name": "좌표방어선",
+  "description": "퍼즐을 이어 코인을 벌고 캐릭터를 합성해 적과 핵 경보를 막는 무료 디펜스 게임",
+  "lang": "ko",
+  "id": "/coord-defense/",
+  "start_url": "/coord-defense/",
+  "scope": "/coord-defense/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

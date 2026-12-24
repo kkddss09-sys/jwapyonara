@@ -12,6 +12,7 @@
   root.CoordArt.add('unit', function (A) {
     var SIZE = { 1: 40, 2: 47, 3: 52 };
     var RIM = { 1: ['#7fd0ff', '#2f7fe0'], 2: ['#d9b0ff', '#8a3fe0'], 3: ['#ffe98a', '#f09a1c'] }; // 일반 파랑·희귀 보라·전설 금
+    var EDGE = { 1: '#ffffff', 2: '#f1dcff', 3: '#fff0a0' }; // 바깥 테두리도 희귀도를 따라간다
     var born = {};
     var popKind = {};
 
@@ -109,45 +110,34 @@
     A.unitSprite = function (tier, shut, kind) {
       var px = (SIZE[tier] || 40) * 1.4;
       return A.sprite(keyOf(tier, shut, kind), px, px, function (g) {
-        g.scale(px / 140, px / 140);
-        g.translate(20, 22);
-        if (kind && A.hasHero && A.hasHero(kind)) A.drawHero(g, kind, shut);
-        else A.drawUnit(g, tier, shut);
+        A.sticker(g, px, px, EDGE[tier] || '#fff', 1.15, function (c) {
+          c.scale(px / 140, px / 140);
+          c.translate(20, 22);
+          if (kind && A.hasHero && A.hasHero(kind)) A.drawHero(c, kind, shut);
+          else A.drawUnit(c, tier, shut);
+        });
       });
     };
 
     function drawColorBadge(ctx, x, y, cInfo, buffed) {
       if (!cInfo) return;
-      var spr = A.sprite('cbadge' + cInfo.type, 16, 16, function (g) {
-        g.translate(8, 8);
+      // 퍼즐 보석과 똑같은 모양·색에 흰 테두리(약 23px)
+      var spr = A.sprite('cbadge' + cInfo.type, 28, 28, function (g) {
+        A.ell(g, 14, 15.6, 11.6, 11.4, 'rgba(20,10,50,.45)');
+        A.ell(g, 14, 14, 11.6, 11.6, '#ffffff', 1.8);
+        A.ell(g, 14, 14, 9.6, 9.6, cInfo.border || cInfo.color);
+        if (A.drawGem) { g.translate(5.2, 5.2 + (cInfo.type === 2 ? -0.6 : 0)); g.scale(0.176, 0.176); A.drawGem(g, cInfo.type); return; }
+        g.translate(14, 14);
         g.fillStyle = cInfo.color;
-        g.strokeStyle = A.INK;
-        g.lineWidth = 2.2;
-        g.lineJoin = 'round';
         g.beginPath();
-        if (cInfo.type === 0) {
-          g.arc(0, 0, 5.2, 0, A.TAU);
-        } else if (cInfo.type === 1) {
-          g.roundRect(-4.8, -4.8, 9.6, 9.6, 2);
-        } else if (cInfo.type === 2) {
-          g.moveTo(0, -5.6); g.lineTo(5.6, 4.8); g.lineTo(-5.6, 4.8); g.closePath();
-        } else {
-          g.moveTo(0, -6); g.lineTo(5.6, 0); g.lineTo(0, 6); g.lineTo(-5.6, 0); g.closePath();
-        }
+        if (cInfo.type === 0) g.arc(0, 0, 6, 0, A.TAU);
+        else if (cInfo.type === 1) g.roundRect(-5.4, -5.4, 10.8, 10.8, 2);
+        else if (cInfo.type === 2) { g.moveTo(0, -6.4); g.lineTo(6.4, 5); g.lineTo(-6.4, 5); g.closePath(); }
+        else { g.moveTo(0, -7); g.lineTo(6.4, 0); g.lineTo(0, 7); g.lineTo(-6.4, 0); g.closePath(); }
         g.fill();
-        g.stroke();
-        A.ell(g, -1.5, -1.6, 1.5, 1.2, 'rgba(255,255,255,.75)');
       });
-      ctx.save();
-      if (buffed && !A.reduced) {
-        var s = 1.12 + 0.08 * Math.sin(A.now / 140);
-        ctx.translate(x, y);
-        ctx.scale(s, s);
-        ctx.drawImage(spr, -8, -8, 16, 16);
-      } else {
-        ctx.drawImage(spr, x - 8, y - 8, 16, 16);
-      }
-      ctx.restore();
+      var d = 27 * Math.max(0.92, A.fit()) * (buffed && !A.reduced ? 1.14 + 0.08 * Math.sin(A.now / 140) : 1);
+      ctx.drawImage(spr, x - d / 2, y - d / 2, d, d);
     }
 
     function drawBuffGlow(ctx, x, y, cBuff) {
@@ -165,11 +155,12 @@
     }
 
     function drawPlate(ctx, x, y, tier, hero) {
-      var rim = RIM[tier] || RIM[1], now = A.now;
+      var rim = RIM[tier] || RIM[1], now = A.now, f = A.fit();
       var spr = A.sprite('plate' + tier + (hero ? 'h' : ''), 58, 34, function (g) {
         g.translate(29, 14);
         if (tier === 3) A.ell(g, 0, 0, 27, 12.6, 'rgba(255,225,90,.45)');
-        A.ell(g, 0, 2.6, 21.5, 10, rim[1], 1.8);
+        A.ell(g, 0, 6.4, 22, 10.4, 'rgba(20,15,60,.3)');
+        A.ell(g, 0, 3.6, 21.5, 10, rim[1], 1.8);
         A.ell(g, 0, 0, 21.5, 9.8, A.lin(g, 0, -9, 0, 9, ['#ffffff', rim[0], rim[1]]), 1.8);
         A.ell(g, 0, -0.6, 15.5, 6.4, 'rgba(255,255,255,.4)');
         // 앞쪽에 단계만큼 별 (캐릭터는 받침 색이 희귀도라서 별을 안 그린다)
@@ -179,11 +170,11 @@
           g.stroke(); g.fill();
         }
       });
-      ctx.drawImage(spr, x - 29, y - 14, 58, 34);
+      ctx.drawImage(spr, x - 29 * f, y - 14 * f, 58 * f, 34 * f);
       if (tier === 3 && !A.reduced) {
         var p = 0.5 + 0.5 * Math.sin(now / 260);
         ctx.globalAlpha = 0.35 + 0.5 * p;
-        A.ell(ctx, x, y, 24 + p * 2, 11 + p, null, 1.6, '#fff3a0');
+        A.ell(ctx, x, y, (24 + p * 2) * f, (11 + p) * f, null, 1.8, '#fff3a0');
         ctx.globalAlpha = 1;
       }
     }
@@ -255,8 +246,6 @@
           var cBuff = v.colorPower ? v.colorPower.getUnitBuff(list[i]) : null;
           if (cBuff) drawBuffGlow(ctx, s.x, s.y + 3, cBuff);
           drawPlate(ctx, s.x, s.y + 9, list[i].tier, Boolean(list[i].kind));
-          var cInfo = v.colorPower ? v.colorPower.getUnitColor(list[i]) : null;
-          if (cInfo) drawColorBadge(ctx, s.x + 15, s.y + 13, cInfo, Boolean(cBuff));
         }
       }
       for (i = 0; i < list.length; i++) {
@@ -265,10 +254,18 @@
         s = A.slot(u.col, u.row);
         drawOne(ctx, u, s.x, s.y + 11, false);
       }
+      // 퍼즐 색 표시는 캐릭터에 가리지 않게 모두 그린 뒤에 얹는다
+      var f = A.fit();
+      for (i = 0; v.colorPower && i < list.length; i++) {
+        if (list[i] === drag) continue;
+        s = A.slot(list[i].col, list[i].row);
+        drawColorBadge(ctx, s.x - 18 * f, s.y + 13 * f, v.colorPower.getUnitColor(list[i]), Boolean(v.colorPower.getUnitBuff(list[i])));
+      }
       if (drag) {
         var dx = A.X(v.dragPos.x), dy = A.Y(v.dragPos.y);
         A.ell(ctx, dx, dy + 13, 16, 6, 'rgba(20,20,60,.35)');
         drawOne(ctx, drag, dx, dy + 13, true);
+        if (v.colorPower) drawColorBadge(ctx, dx - 20 * f, dy + 10, v.colorPower.getUnitColor(drag), true);
       }
     }
 

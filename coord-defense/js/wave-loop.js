@@ -57,8 +57,10 @@
     var status = opts.status || null;
     var difficulty = opts.difficulty || null;
     var slowGauge = opts.slowGauge || null;
+    var perkFlaw = opts.perkFlaw || null;
     var getJobId = typeof opts.getJobId === 'function' ? opts.getJobId : null;
     var bossSpec = null; // 이번 웨이브에 아직 안 나온 보스
+    var endlessMode = false;
 
     var totalWaves = tuning.totalWaves || 10;
     var waveDurationSec = tuning.waveDurationSec || 20;
@@ -110,7 +112,8 @@
         timeScale: getTimeScale(),
         running: running,
         gameOver: gameOver,
-        victory: victory
+        victory: victory,
+        endless: endlessMode
       });
     }
 
@@ -119,8 +122,10 @@
       spawnedInWave = 0;
       totalInWave = waveBaseCount + (wave - 1) * waveCountGrowth;
       var activeGrowth = difficulty ? difficulty.get().waveHpGrowth : waveHpGrowth;
+      var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
+      var hpMult = pfMods ? pfMods.enemyHpMult : 1;
       var normalHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
-      waveHp = Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1));
+      waveHp = Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1) * hpMult);
       spawnInterval = (waveDurationSec * 0.72) / Math.max(1, totalInWave);
       spawnTimer = 0.2;
       bossSpec = bossPart ? bossPart.forWave(wave) : null;
@@ -132,7 +137,8 @@
           totalWaves: totalWaves,
           enemyCount: totalInWave,
           enemyHp: waveHp,
-          baseEnemyHp: normalHp
+          baseEnemyHp: normalHp,
+          endless: endlessMode
         });
       }
       emitState();
@@ -140,13 +146,15 @@
 
     function startGame() {
       wave = 0;
-      lives = startLives;
+      var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
+      lives = Math.max(1, startLives + (pfMods ? pfMods.addLives : 0));
       enemies = [];
       bossSpec = null;
       nextEnemyId = 1;
       running = true;
       gameOver = false;
       victory = false;
+      endlessMode = false;
       puzzleDragging = false;
       nukeActive = false;
       autoCoinAcc = 0;
@@ -158,6 +166,132 @@
         return;
       }
       startWave(1);
+    }
+
+    function continueEndless() {
+      endlessMode = true;
+      running = true;
+      gameOver = false;
+      victory = false;
+      enemies = [];
+      bossSpec = null;
+      puzzleDragging = false;
+      nukeActive = false;
+      waveGapTimer = 0;
+      startWave(wave + 1);
+    }
+
+    function restoreState(s) {
+      wave = Math.max(1, Number(s.wave) || 1);
+      lives = Math.max(1, Number(s.lives) || startLives);
+      endlessMode = Boolean(s.endless);
+      enemies = [];
+      bossSpec = null;
+      running = true;
+      gameOver = false;
+      victory = false;
+      puzzleDragging = false;
+      nukeActive = false;
+      autoCoinAcc = Number(s.autoCoinAcc) || 0;
+      waveGapTimer = 0;
+
+      if (Array.isArray(s.enemies)) {
+        var activeGrowth = difficulty ? difficulty.get().waveHpGrowth : waveHpGrowth;
+        var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
+        var hpMult = pfMods ? pfMods.enemyHpMult : 1;
+        var normalHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
+        totalInWave = typeof s.totalInWave === 'number' ? s.totalInWave : (waveBaseCount + (wave - 1) * waveCountGrowth);
+        spawnedInWave = Math.max(0, Number(s.spawnedInWave) || 0);
+        waveHp = typeof s.waveHp === 'number' ? s.waveHp : Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1) * hpMult);
+        spawnInterval = typeof s.spawnInterval === 'number' ? s.spawnInterval : (waveDurationSec * 0.72) / Math.max(1, totalInWave);
+        spawnTimer = typeof s.spawnTimer === 'number' ? s.spawnTimer : 0.2;
+        waveGapTimer = Math.max(0, Number(s.waveGapTimer) || 0);
+        bossSpec = (s.bossPending && bossPart) ? bossPart.forWave(wave) : null;
+
+        var maxId = 0;
+        for (var i = 0; i < s.enemies.length; i++) {
+          var se = s.enemies[i];
+          if (!se || typeof se.hp !== 'number' || se.hp <= 0) continue;
+          var prog = Math.max(0, Math.min(1, Number(se.progress) || 0));
+          var pos = getPointAtProgress(prog);
+          var eid = Number(se.id) || (i + 1);
+          if (eid > maxId) maxId = eid;
+          enemies.push({
+            id: eid,
+            hp: se.hp,
+            maxHp: se.maxHp || se.hp,
+            progress: prog,
+            x: pos.x,
+            y: pos.y,
+            boss: se.boss ? Object.assign({}, se.boss) : null,
+            guard: Number(se.guard) || 0,
+            guardClock: Number(se.guardClock) || 0,
+            speed: Number(se.speed) || 1,
+            leak: Number(se.leak) || 1
+          });
+        }
+        nextEnemyId = Math.max(Number(s.nextEnemyId) || 1, maxId + 1);
+
+        if (bus) {
+          bus.setWave(wave);
+          bus.emit('wave:started', {
+            wave: wave,
+            totalWaves: totalWaves,
+            enemyCount: totalInWave,
+            enemyHp: waveHp,
+            baseEnemyHp: normalHp,
+            endless: endlessMode,
+            resumed: true
+          });
+          bus.emit('wave:enemiesUpdated', {
+            enemies: enemies.map(function (e) {
+              return {
+                id: e.id, x: e.x, y: e.y, hp: e.hp, maxHp: e.maxHp, progress: e.progress,
+                boss: e.boss ? e.boss.id : null, bossName: e.boss ? e.boss.name : null, guard: e.guard, state: status ? status.flags(e.id) : null
+              };
+            })
+          });
+        }
+        emitState();
+        return;
+      }
+
+      if (slowGauge) slowGauge.reset();
+      startWave(wave);
+    }
+
+    function exportState() {
+      return {
+        wave: wave,
+        totalWaves: totalWaves,
+        lives: lives,
+        endless: endlessMode,
+        running: running,
+        gameOver: gameOver,
+        victory: victory,
+        spawnedInWave: spawnedInWave,
+        totalInWave: totalInWave,
+        waveHp: waveHp,
+        spawnTimer: spawnTimer,
+        spawnInterval: spawnInterval,
+        waveGapTimer: waveGapTimer,
+        bossPending: Boolean(bossSpec),
+        nextEnemyId: nextEnemyId,
+        autoCoinAcc: autoCoinAcc,
+        enemies: enemies.map(function (e) {
+          return {
+            id: e.id,
+            hp: e.hp,
+            maxHp: e.maxHp,
+            progress: e.progress,
+            boss: e.boss ? Object.assign({}, e.boss) : null,
+            guard: e.guard || 0,
+            guardClock: e.guardClock || 0,
+            speed: e.speed || 1,
+            leak: e.leak || 1
+          };
+        })
+      };
     }
 
     function addEnemy(hp, progress, boss) {
@@ -200,14 +334,17 @@
       victory = isVictory;
       var practice = bus ? !bus.isEnabled('defense') || !bus.isEnabled('wave') : false;
       var diff = difficulty ? difficulty.get() : null;
+      var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
+      var xpMult = (diff ? diff.xpMult : 1) * (1 + (pfMods ? pfMods.xpBonus : 0));
       if (bus) {
         bus.emit('game:over', {
           victory: isVictory,
           wave: wave,
           lives: lives,
           practiceMode: practice,
+          endless: endlessMode,
           diffId: diff ? diff.id : 'normal',
-          xpMult: diff ? diff.xpMult : 1,
+          xpMult: xpMult,
           jobId: getJobId ? getJobId() : ''
         });
       }
@@ -242,7 +379,7 @@
 
       if (waveGapTimer > 0) {
         waveGapTimer -= dt;
-        if (waveGapTimer <= 0 && wave < totalWaves) {
+        if (waveGapTimer <= 0 && (endlessMode || wave < totalWaves)) {
           startWave(wave + 1);
         }
         return;
@@ -261,10 +398,11 @@
 
       // 적 이동 및 탈출 처리
       var defenseEnabled = !bus || bus.isEnabled('defense');
+      var pfSpeed = perkFlaw ? perkFlaw.getModifiers().enemySpeedMult : 1;
       for (var i = enemies.length - 1; i >= 0; i--) {
         var en = enemies[i];
         if (en.boss && bossPart) bossPart.tick(en, scaledDt);
-        en.progress += enemyBaseSpeed * scaledDt * en.speed * (status ? status.speed(en.id) : 1);
+        en.progress += enemyBaseSpeed * pfSpeed * scaledDt * en.speed * (status ? status.speed(en.id) : 1);
         if (en.progress >= 1) {
           enemies.splice(i, 1);
           if (defenseEnabled) {
@@ -303,9 +441,9 @@
       // 웨이브 클리어 확인
       if (spawnedInWave >= totalInWave && !bossSpec && enemies.length === 0) {
         if (bus) {
-          bus.emit('wave:cleared', { wave: wave, totalWaves: totalWaves, lives: lives });
+          bus.emit('wave:cleared', { wave: wave, totalWaves: totalWaves, lives: lives, endless: endlessMode });
         }
-        if (wave >= totalWaves) {
+        if (!endlessMode && wave >= totalWaves) {
           finishGame(true);
         } else {
           waveGapTimer = 0.6;
@@ -323,7 +461,8 @@
         enemyCount: enemies.length,
         running: running,
         gameOver: gameOver,
-        victory: victory
+        victory: victory,
+        endless: endlessMode
       };
     }
 
@@ -379,6 +518,9 @@
 
     return {
       startGame: startGame,
+      continueEndless: continueEndless,
+      restoreState: restoreState,
+      exportState: exportState,
       tick: tick,
       getTimeScale: getTimeScale,
       getState: getState,

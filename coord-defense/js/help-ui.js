@@ -1,0 +1,167 @@
+/*
+ * [레고 조각] js/help-ui.js — 도움말: 놀이 방법 · 난이도 설명 · 해금 표
+ * 입력: buildHelpData({ tuning, difficulty, heroes, commander, skills }) 또는 install({ game, rootEl })
+ * 출력: 규칙·수치 표에서 직접 읽어 온 도움말 데이터 및 모달 open(), close()
+ * 켜고 끄기: 파일을 빼거나 bus.setEnabled('help', false) 시 메뉴에서 빠지고 게임은 그대로 돈다
+ */
+(function (root) {
+  'use strict';
+
+  function buildHelpData(deps) {
+    var d = deps || {};
+    var t = d.tuning || root.TUNING_DATA || {};
+    var diffMod = d.difficulty || root.CoordDifficulty || null;
+    var heroMod = d.heroes || root.CoordHeroData || null;
+    var cmdMod = d.commander || root.CoordCommander || null;
+    var skillMod = d.skills || root.CoordSkillPick || null;
+
+    var coinTable = t.puzzleCoinTable || { 3: 10, 4: 18, 5: 28 };
+    var summonCost = t.summonCost || 30;
+    var nukeSec = t.nukeWarningSec || 6;
+
+    var howto = [
+      '퍼즐판에서 같은 모양 3개 이상을 이어 코인을 얻습니다 (3칸 +' + (coinTable[3] || 10) + ', 4칸 +' + (coinTable[4] || 18) + ', 5칸 +' + (coinTable[5] || 28) + '🪙).',
+      '퍼즐을 긋는 동안 위쪽 적이 0.25배로 느려집니다(최대 4초 한도, 퍼즐 성공/새 웨이브마다 충전).',
+      '이은 퍼즐 색과 같은 뱃지의 캐릭터는 잠깐 공격 속도가 35% 빨라집니다.',
+      summonCost + '🪙으로 캐릭터를 뽑고, 받침 색(희귀도)이 같은 3명을 3합성해 상위 희귀도를 만듭니다. 빈 칸을 먼저 눌러 뽑을 자리를 고를 수 있습니다.',
+      '핵 경보가 뜨면 ' + nukeSec + '초 안에 빨간 2×2 위험 칸의 캐릭터를 끌어 피해야 파괴되지 않습니다.'
+    ];
+
+    var diffs = (diffMod && diffMod.DIFFS ? diffMod.DIFFS : []).map(function (df) {
+      var reqTxt = df.req ? ((df.req === 'normal' ? '보통' : '어려움') + ' 클리어 시 해금') : '처음부터 열림';
+      var rec = df.id === 'normal' ? ' (처음이면 추천!)' : '';
+      return {
+        id: df.id,
+        name: df.name + rec,
+        detail: '적 체력 성장 ×' + df.waveHpGrowth + ' · 핵 경보 ' + df.nukeWaves.join('·') + 'W · 경험치 ×' + df.xpMult + ' · ' + reqTxt
+      };
+    });
+
+    var unlocks = [];
+    if (cmdMod && cmdMod.JOBS) {
+      cmdMod.JOBS.forEach(function (j) {
+        if ((j.unlock || 1) > 1) unlocks.push({ level: j.unlock, type: '직업', name: j.name });
+      });
+    }
+    if (heroMod && heroMod.HEROES) {
+      heroMod.HEROES.forEach(function (h) {
+        if ((h.unlock || 1) > 1) unlocks.push({ level: h.unlock, type: '캐릭터', name: h.name });
+      });
+    }
+    if (skillMod && skillMod.SKILLS) {
+      skillMod.SKILLS.forEach(function (s) {
+        if ((s.unlock || 1) > 1) unlocks.push({ level: s.unlock, type: '스킬', name: s.name });
+      });
+    }
+    unlocks.sort(function (a, b) { return a.level - b.level; });
+
+    return { howto: howto, diffs: diffs, unlocks: unlocks };
+  }
+
+  function install(o) {
+    var opts = o || {};
+    var game = opts.game || {};
+    var bus = game.bus;
+    var rootEl = opts.rootEl || (typeof document !== 'undefined' ? document.getElementById('game-root') : null);
+    if (!rootEl || typeof document === 'undefined') return null;
+
+    var modal = document.createElement('div');
+    modal.id = 'help-ui-modal';
+    modal.className = 'overlay';
+    modal.style.display = 'none';
+    modal.style.zIndex = '26';
+
+    var box = document.createElement('div');
+    box.className = 'module-box';
+    box.style.maxHeight = 'calc(var(--gh, 100dvh) * .84)';
+    box.style.overflowY = 'auto';
+
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';
+    var h2 = document.createElement('h2');
+    h2.textContent = '📖 도움말';
+    h2.style.cssText = 'margin:0;font-size:18px;color:#ffd23e';
+    var closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.textContent = '✕';
+    closeX.className = 'icon-btn';
+    head.appendChild(h2);
+    head.appendChild(closeX);
+    box.appendChild(head);
+
+    var body = document.createElement('div');
+    box.appendChild(body);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'primary-btn';
+    closeBtn.style.marginTop = '10px';
+    closeBtn.textContent = '닫기';
+    box.appendChild(closeBtn);
+
+    modal.appendChild(box);
+    rootEl.appendChild(modal);
+
+    function renderContent() {
+      var data = buildHelpData({ tuning: game.tuning });
+      body.textContent = '';
+
+      function sec(title, rows) {
+        var wrap = document.createElement('div');
+        wrap.className = 'panel-sec';
+        wrap.style.marginBottom = '10px';
+        var st = document.createElement('div');
+        st.style.cssText = 'font-weight:900;font-size:13px;color:#f97316;margin-bottom:4px';
+        st.className = 'panel-title';
+        st.textContent = title;
+        wrap.appendChild(st);
+        rows.forEach(function (r) {
+          var p = document.createElement('div');
+          p.style.cssText = 'font-size:12px;line-height:1.45;margin-bottom:3px;word-break:keep-all';
+          p.textContent = r;
+          wrap.appendChild(p);
+        });
+        body.appendChild(wrap);
+      }
+
+      sec('놀이 방법', data.howto.map(function (s, i) { return (i + 1) + '. ' + s; }));
+      if (data.diffs.length) {
+        sec('난이도 안내', data.diffs.map(function (d) { return '• ' + d.name + ': ' + d.detail; }));
+      }
+      if (data.unlocks.length) {
+        sec('레벨별 해금 표', data.unlocks.map(function (u) { return '• Lv' + u.level + ' [' + u.type + '] ' + u.name; }));
+      }
+    }
+
+    function close() {
+      modal.style.display = 'none';
+      if (typeof opts.onClose === 'function') opts.onClose();
+    }
+
+    function open() {
+      if (bus && !bus.isEnabled('help')) return false;
+      renderContent();
+      modal.style.display = 'flex';
+      return true;
+    }
+
+    closeX.addEventListener('click', close);
+    closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) close();
+    });
+
+    return {
+      buildHelpData: buildHelpData,
+      open: open,
+      close: close
+    };
+  }
+
+  var api = {
+    buildHelpData: buildHelpData,
+    install: install
+  };
+  root.CoordHelpUi = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

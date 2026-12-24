@@ -59,17 +59,31 @@
       else if (type === 2) A.ell(c, 42, 27, 4, 7, '#fff');
       else A.ell(c, 31, 26, 9, 5.5, 'rgba(255,255,255,.95)');
     }
+    A.drawGem = drawGem; // 캐릭터 색 표시·도감이 같은 보석 그림을 쓴다
     function gem(type) {
-      return A.sprite('gem' + type, 40, 40, function (c) { c.scale(0.4, 0.4); drawGem(c, type); });
+      return A.sprite('gem' + type, 62, 66, function (c) {
+        c.scale(0.62, 0.62);
+        A.ell(c, 50, 95, 34, 8, 'rgba(5,0,30,.45)');
+        drawGem(c, type);
+        // 안쪽 아래에서 올라오는 빛 + 또렷한 반짝점
+        c.save();
+        c.clip(new Path2D(gemPath(type)));
+        var gr = c.createRadialGradient(50, 88, 2, 50, 84, 42);
+        gr.addColorStop(0, GEM[type].glow); gr.addColorStop(1, GEM[type].glow + '00');
+        c.globalAlpha = 0.62; c.fillStyle = gr; c.fillRect(0, 0, 100, 100);
+        c.restore();
+        A.star(c, type === 3 ? 38 : 32, type === 2 ? 34 : 28, 11, 0.22, 4); c.fillStyle = '#fff'; c.fill();
+      });
     }
     function drawBoard(c, size) {
       A.box(c, PAD - 6, PAD - 4, BOARD + 12, BOARD + 12, 15, '#140c33');
-      A.box(c, PAD - 6, PAD - 6, BOARD + 12, BOARD + 12, 15, A.lin(c, 0, 0, 0, FULL, ['#ffe59a', '#f2ae3c', '#b56420']), 2.4);
+      A.box(c, PAD - 6, PAD - 6, BOARD + 12, BOARD + 12, 15, A.lin(c, 0, 0, FULL * 0.5, FULL, ['#fff3bf', '#ffcf5c', '#e0912c', '#a4551a']), 2.4);
+      A.box(c, PAD + 6, PAD - 5, BOARD - 12, 1.6, 0.8, 'rgba(255,255,255,.75)');
       A.box(c, PAD - 2.5, PAD - 2.5, BOARD + 5, BOARD + 5, 11, '#241a57', 2, '#7c4218');
       var p = BOARD / size;
       for (var r = 0; r < size; r++) {
         for (var q = 0; q < size; q++) {
-          A.box(c, PAD + q * p + 1.5, PAD + r * p + 1.5, p - 3, p - 3, 8, (r + q) % 2 ? '#352a78' : '#3e3289');
+          A.box(c, PAD + q * p + 1.5, PAD + r * p + 1.5, p - 3, p - 3, 8, A.lin(c, 0, PAD + r * p, 0, PAD + r * p + p, (r + q) % 2 ? ['#2a2068', '#43379a'] : ['#33287a', '#5044ad']));
           A.box(c, PAD + q * p + 1.5, PAD + r * p + 1.5, p - 3, 4, 3, 'rgba(10,5,40,.35)');
         }
       }
@@ -81,12 +95,23 @@
       if (cv && cv.parentNode === v.boardEl) return;
       cv = document.createElement('canvas');
       cv.className = 'art-gems';
-      cv.style.cssText = 'position:absolute;left:-' + PAD + 'px;top:-' + PAD + 'px;width:' + FULL + 'px;height:' + FULL + 'px;pointer-events:none;z-index:2;';
-      var d = Math.max(1, Math.min(2, root.devicePixelRatio || 1));
-      cv.width = FULL * d; cv.height = FULL * d;
+      cv.style.cssText = 'position:absolute;left:' + pct(-PAD) + ';top:' + pct(-PAD) + ';width:' + pct(FULL) + ';height:' + pct(FULL) + ';pointer-events:none;z-index:2;';
       g = cv.getContext('2d');
-      g.setTransform(d, 0, 0, d, 0, 0);
       v.boardEl.appendChild(cv);
+      resize();
+      if (root.ResizeObserver) new root.ResizeObserver(resize).observe(v.boardEl);
+      root.addEventListener('resize', resize);
+    }
+    function pct(n) { return (n / BOARD) * 100 + '%'; }
+    // 안쪽 좌표는 늘 204칸 그대로, 실제 해상도만 보이는 크기에 맞춘다
+    function resize() {
+      if (!cv) return;
+      var shown = cv.getBoundingClientRect().width || FULL;
+      var d = A.clamp(shown * (root.devicePixelRatio || 1) / FULL, 1, 3), px = Math.round(FULL * d);
+      if (cv.width === px) return;
+      cv.width = cv.height = px;
+      g.setTransform(px / FULL, 0, 0, px / FULL, 0, 0);
+      wake();
     }
 
     function paint(v) {
@@ -119,7 +144,7 @@
       lastT = now;
       var size = view.size, chain = view.chain, G = GEM[chainType];
       g.clearRect(0, 0, FULL, FULL);
-      g.drawImage(A.sprite('board' + size, FULL, FULL, function (x) { drawBoard(x, size); }), 0, 0, FULL, FULL);
+      g.drawImage(A.sprite('board' + size, FULL * 1.5, FULL * 1.5, function (x) { x.scale(1.5, 1.5); drawBoard(x, size); }), 0, 0, FULL, FULL);
       var pos = {};
       for (i = 0; i < chain.length; i++) pos[chain[i].r * size + chain[i].c] = i + 1;
       var gs = cellPx * 0.84;
@@ -167,7 +192,7 @@
           }
           if (n) sc = 1.13 + Math.sin(now / 110 - n) * 0.035;
           g.globalAlpha = view.enabled ? (chain.length && !n && view.grid[r][c] !== chainType ? 0.5 : 1) : 0.35;
-          g.drawImage(gem(view.grid[r][c]), x - gs * sc / 2, y - gs * sc * sy / 2, gs * sc, gs * sc * sy);
+          g.drawImage(gem(view.grid[r][c]), x - gs * sc / 2, y - gs * sc * sy / 2, gs * sc, gs * sc * sy * 1.065);
         }
       }
       g.restore();

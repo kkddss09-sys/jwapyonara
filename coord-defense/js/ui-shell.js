@@ -1,5 +1,5 @@
 /*
- * [레고 조각 8] js/ui-shell.js — 360×640 화면 배치·터치 분배·조각 조립
+ * [레고 조각 8] js/ui-shell.js — 화면 배치·터치 분배·조각 조립
  * 입력: 사용자 터치/클릭, event-bus 모든 상태 이벤트, tuning 값
  * 출력: DOM 화면 갱신, 각 조각에 시작/정지/뽑기/합성/스위치 이벤트 전달
  * 켜고 끄기: index.html에서 조각들을 조립하는 껍데기 (각 조각 스위치는 ⚙ 메뉴에서 제어)
@@ -68,23 +68,47 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvasEl.width = 344 * dpr;
     canvasEl.height = 216 * dpr;
+    // 지도 캔버스를 실제로 보이는 크기에 맞춰 또렷하게(최대 3배). 느린 폰이면 game quality가 낮춰 부른다
+    var maxDensity = 3;
+    function fitCanvas(limit) {
+      if (typeof limit === 'number') maxDensity = limit;
+      var cw = canvasEl.clientWidth, ch = canvasEl.clientHeight;
+      if (!cw || !ch) return;
+      var shown = canvasEl.getBoundingClientRect().width || cw;
+      var w = Math.round(344 * Math.max(1, Math.min(maxDensity, shown * (window.devicePixelRatio || 1) / 344)));
+      var h = Math.round((w * ch) / cw);
+      if (canvasEl.width !== w || canvasEl.height !== h) { canvasEl.width = w; canvasEl.height = h; }
+    }
+    window.addEventListener('resize', function () { fitCanvas(); });
+    if (window.ResizeObserver) new window.ResizeObserver(function () { fitCanvas(); }).observe(canvasEl);
+    // 글자가 그대로면 화면을 건드리지 않는다(10배속에서 한 프레임에 여러 번 불린다)
+    function put(el, text) {
+      if (el.shownText === text) return;
+      el.shownText = text;
+      el.textContent = text;
+    }
 
     defense.mount(canvasEl);
     puzzle.mount(puzzleEl);
 
     function updateHud(state) {
       var ws = state || waveLoop.getState();
-      waveEl.textContent = 'W ' + ws.wave + '/' + ws.totalWaves;
-      livesEl.textContent = '♥ ' + ws.lives;
-      coinsEl.textContent = '🪙 ' + defense.getCoins();
+      put(waveEl, ws.endless ? ('W ' + ws.wave + '♾') : ('W ' + ws.wave + '/' + ws.totalWaves));
+      put(livesEl, '♥ ' + ws.lives);
+      put(coinsEl, '🪙 ' + defense.getCoins());
+      coinsEl.parentNode.classList.toggle('many', (waveEl.shownText + livesEl.shownText + coinsEl.shownText).length > 16);
 
       updateSummon();
       var summonCost = defense.getSummonCost();
       var mergeTier = defense.canMergeAny();
-      mergeBtn.disabled = !mergeTier;
+      var whyOn = Boolean(root.CoordWhyNot && bus.isEnabled('whyNot'));
+      var canSummon = defense.getCoins() >= summonCost;
+      mergeBtn.disabled = whyOn ? false : !mergeTier;
+      mergeBtn.setAttribute('aria-disabled', String(!mergeTier));
       mergeBtn.style.opacity = mergeTier ? '1' : '0.5';
-      summonBtn.disabled = defense.getCoins() < summonCost;
-      summonBtn.style.opacity = defense.getCoins() >= summonCost ? '1' : '0.6';
+      summonBtn.disabled = whyOn ? false : !canSummon;
+      summonBtn.setAttribute('aria-disabled', String(!canSummon));
+      summonBtn.style.opacity = canSummon ? '1' : '0.6';
     }
 
     bus.on('defense:coinsChanged', function () {
@@ -99,19 +123,19 @@
       if (ws.timeScale < 1 && !rootEl.classList.contains('nuke-flash')) {
         var sg = game.slowGauge && bus.isEnabled('slow') ? game.slowGauge.getState() : null;
         var secTxt = sg ? ' (' + sg.remaining.toFixed(1) + '초)' : '';
-        bannerEl.textContent = '⏳ 퍼즐 긋는 중' + secTxt + ' — 적 속도 ' + ws.timeScale + '배';
+        put(bannerEl, '⏳ 퍼즐 긋는 중' + secTxt + ' — 적 속도 ' + ws.timeScale + '배');
         bannerEl.className = 'alert-banner slow';
       } else if (!rootEl.classList.contains('nuke-flash')) {
         var cpList = game.colorPower && bus.isEnabled('colorPower') ? game.colorPower.getActiveBuffs() : [];
         if (cpList.length > 0) {
           var cpTxt = cpList.map(function (b) { return b.info.name + b.info.symbol + ' ' + b.remaining.toFixed(1) + '초'; }).join(' · ');
-          bannerEl.textContent = '⚡ 색 힘 공속↑: ' + cpTxt;
+          put(bannerEl, '⚡ 색 힘 공속↑: ' + cpTxt);
           bannerEl.className = 'alert-banner';
         } else if (!bus.isEnabled('wave')) {
-          bannerEl.textContent = '🧪 연습 모드 (웨이브 꺼짐)';
+          put(bannerEl, '🧪 연습 모드 (웨이브 꺼짐)');
           bannerEl.className = 'alert-banner';
         } else {
-          bannerEl.textContent = '웨이브 ' + ws.wave + ' — ' + (game.commander && game.commander.getJob() ? game.commander.getJob().tip : '유닛을 배치하세요');
+          put(bannerEl, '웨이브 ' + ws.wave + ' — ' + (game.commander && game.commander.getJob() ? game.commander.getJob().tip : '유닛을 배치하세요'));
           bannerEl.className = 'alert-banner';
         }
       }
@@ -130,7 +154,7 @@
     bus.on('colorPower:activated', function (env) {
       if (rootEl.classList.contains('nuke-flash')) return;
       var p = env.payload;
-      bannerEl.textContent = '⚡ ' + p.name + p.symbol + ' 캐릭터 ' + Math.round(p.sec) + '초간 공속 +' + Math.round(p.rateBonus * 100) + '%!';
+      put(bannerEl, '⚡ ' + p.name + p.symbol + ' 캐릭터 ' + Math.round(p.sec) + '초간 공속 +' + Math.round(p.rateBonus * 100) + '%!');
       bannerEl.className = 'alert-banner';
     }, 'ui');
 
@@ -141,7 +165,7 @@
 
     bus.on('nuke:warning', function (env) {
       var sec = Math.max(0, env.payload.remainingSec).toFixed(1);
-      bannerEl.textContent = '⚠ 핵 경보! ' + sec + '초 내 빨간 칸 유닛 대피!';
+      put(bannerEl, '⚠ 핵 경보! ' + sec + '초 내 빨간 칸 유닛 대피!');
       bannerEl.className = 'alert-banner danger';
       rootEl.classList.add('nuke-flash');
     }, 'ui');
@@ -149,31 +173,51 @@
     bus.on('nuke:impact', function (env) {
       rootEl.classList.remove('nuke-flash');
       var cnt = (env.payload.affectedUnitIds || []).length;
-      bannerEl.textContent = cnt > 0 ? '💥 핵 폭발! 유닛 ' + cnt + '개 파괴!' : '✅ 핵 폭발 회피 성공!';
+      put(bannerEl, cnt > 0 ? '💥 핵 폭발! 유닛 ' + cnt + '개 파괴!' : '✅ 핵 폭발 회피 성공!');
       bannerEl.className = cnt > 0 ? 'alert-banner danger' : 'alert-banner';
     }, 'ui');
 
     bus.on('boss:appeared', function (env) {
       if (rootEl.classList.contains('nuke-flash')) return;
-      bannerEl.textContent = env.payload.name + ' 등장! ' + env.payload.text;
+      put(bannerEl, env.payload.name + ' 등장! ' + env.payload.text);
       bannerEl.className = 'alert-banner danger';
     }, 'ui');
 
     bus.on('game:over', function (env) {
       var p = env.payload;
       endOverlay.style.display = 'flex';
-      endTitle.textContent = p.victory ? '🎉 10웨이브 방어 성공!' : '💥 기지가 무너졌습니다';
-      endStats.textContent = '도달 웨이브: ' + p.wave + '/' + (tuning.totalWaves || 10) +
+      if (p.endless) {
+        endTitle.textContent = '♾ 무한 도전 종료 (W' + p.wave + ')';
+      } else {
+        endTitle.textContent = p.victory ? '🎉 10웨이브 방어 성공!' : '💥 기지가 무너졌습니다';
+      }
+      endStats.textContent = '도달 웨이브: ' + p.wave + (p.endless ? ' (무한)' : '/' + (tuning.totalWaves || 10)) +
         ' · 남은 체력: ' + p.lives + ' · 남은 코인: ' + defense.getCoins() + '🪙';
     }, 'ui');
 
     summonBtn.addEventListener('click', function () {
       if (!started || isPaused()) return;
-      bus.emit('defense:summonRequested', {});
+      var cost = defense.getSummonCost();
+      if (defense.getCoins() < cost) {
+        if (root.CoordWhyNot && bus.isEnabled('whyNot')) {
+          root.CoordWhyNot.show(root.CoordWhyNot.getReason('summon', { coins: defense.getCoins(), cost: cost }), { rootEl: rootEl });
+        }
+        return;
+      }
+      var res = defense.summonUnit(false);
+      if (!res.ok && res.reason === 'board_full' && root.CoordWhyNot && bus.isEnabled('whyNot')) {
+        root.CoordWhyNot.show(root.CoordWhyNot.getReason('summon', { coins: defense.getCoins(), cost: cost, boardFull: true, canMerge: Boolean(defense.canMergeAny()) }), { rootEl: rootEl });
+      }
     });
 
     mergeBtn.addEventListener('click', function () {
       if (!started || isPaused()) return;
+      if (!defense.canMergeAny()) {
+        if (root.CoordWhyNot && bus.isEnabled('whyNot')) {
+          root.CoordWhyNot.show(root.CoordWhyNot.getReason('merge'), { rootEl: rootEl });
+        }
+        return;
+      }
       bus.emit('defense:mergeRequested', {});
     });
 
@@ -225,6 +269,12 @@
     });
 
     function startNewGame(overrideDiffId) {
+      if (game.perkFlaw && !game.perkFlaw.isReady()) {
+        if (root.CoordWhyNot && bus.isEnabled('whyNot')) {
+          root.CoordWhyNot.show(root.CoordWhyNot.getReason('perkFlaw'), { rootEl: rootEl });
+        }
+        return;
+      }
       pausedBy.button = pausedBy.menu = false;
       lockPuzzle();
       started = true;
@@ -239,12 +289,40 @@
     startBtn.addEventListener('click', function () { startNewGame(); });
     restartBtn.addEventListener('click', function () { startNewGame(); });
 
+    var speedCtrl = null;
+    if (root.CoordSpeed) {
+      speedCtrl = root.CoordSpeed.createSpeed({ bus: bus });
+      var speedBtn = document.createElement('button');
+      speedBtn.id = 'btn-speed';
+      speedBtn.type = 'button';
+      speedBtn.className = 'icon-btn';
+      speedBtn.title = '배속';
+      speedBtn.textContent = speedCtrl.getSpeed() + '×';
+      pauseBtn.parentNode.insertBefore(speedBtn, pauseBtn);
+      speedBtn.addEventListener('click', function () {
+        speedBtn.textContent = speedCtrl.cycle() + '×';
+      });
+      bus.on('module:toggled', function (e) {
+        if (e.payload.module === 'speed') {
+          speedBtn.style.display = e.payload.enabled ? '' : 'none';
+        }
+      });
+    }
+
     function loop(ts) {
       if (!lastTime) lastTime = ts;
       var dt = Math.min(0.05, (ts - lastTime) / 1000);
       lastTime = ts;
 
-      if (started && !isPaused()) game.tick(dt);
+      if (started && !isPaused()) {
+        if (speedCtrl) {
+          speedCtrl.stepTick(dt, game.tick, function () {
+            return { isHeld: game.isHeld(), gameOver: waveLoop.getState().gameOver };
+          });
+        } else {
+          game.tick(dt);
+        }
+      }
       defense.render();
       rafId = window.requestAnimationFrame(loop);
     }
@@ -255,7 +333,7 @@
       try {
         art = root.CoordArt.install({
           bus: bus, tuning: tuning, defense: defense, puzzle: puzzle, rootEl: rootEl, canvasEl: canvasEl,
-          puzzleEl: puzzleEl, baseCanvasSize: { width: canvasEl.width, height: canvasEl.height }
+          puzzleEl: puzzleEl, fitCanvas: fitCanvas
         });
       } catch (err) {
         console.warn('[그림 조각 오류] 설치 실패 → 기본 그림 사용', err);
@@ -291,6 +369,114 @@
       }
     }
 
+    // 3차 패치 화면·편의 조각 (하나씩 빼도 게임은 그대로 돈다)
+    function setMenuPaused(flag) {
+      pausedBy.menu = Boolean(flag);
+      lockPuzzle();
+      pauseBtn.textContent = isPaused() ? '▶' : '⏸';
+    }
+    var subMenus = {};
+    var menuUi = null;
+    function onSubClose() {
+      setMenuPaused(false);
+      if (menuUi && menuUi.refreshBadges) menuUi.refreshBadges();
+    }
+    if (root.CoordSoundSetting) {
+      subMenus.sound = root.CoordSoundSetting.install({ game: game, rootEl: rootEl, muteBtn: muteBtn, onClose: onSubClose });
+    }
+    if (root.CoordPatchNotes) {
+      subMenus.patch = root.CoordPatchNotes.install({ game: game, rootEl: rootEl, onClose: onSubClose });
+    }
+    if (root.CoordHelpUi) {
+      subMenus.help = root.CoordHelpUi.install({ game: game, rootEl: rootEl, onClose: onSubClose });
+    }
+    if (root.CoordCodexUi) {
+      subMenus.codex = root.CoordCodexUi.install({ game: game, rootEl: rootEl, art: art, onClose: onSubClose });
+    }
+    if (root.CoordStatusUi) {
+      subMenus.status = root.CoordStatusUi.install({ game: game, rootEl: rootEl, onClose: onSubClose });
+    }
+    if (root.CoordMenuUi) {
+      menuUi = root.CoordMenuUi.install({
+        game: game,
+        rootEl: rootEl,
+        pauseBtn: pauseBtn,
+        startOverlay: startOverlay,
+        isStarted: function () { return started; },
+        setMenuPaused: setMenuPaused,
+        toStart: function () {
+          started = false;
+          setMenuPaused(false);
+          endOverlay.style.display = 'none';
+          startOverlay.style.display = 'flex';
+        },
+        subMenus: subMenus
+      });
+    }
+    if (root.CoordResultStats) {
+      root.CoordResultStats.install({ game: game, endOverlay: endOverlay, restartBtn: restartBtn });
+    }
+    if (root.CoordShareText) {
+      root.CoordShareText.install({ game: game, endOverlay: endOverlay, restartBtn: restartBtn });
+    }
+    if (root.CoordFitScreen) {
+      root.CoordFitScreen.install({ rootEl: rootEl, bus: bus });
+    }
+    if (root.CoordSeasonMap) {
+      root.CoordSeasonMap.install({ game: game, startOverlay: startOverlay });
+    }
+    var perkUi = null;
+    if (root.CoordPerkFlaw) {
+      perkUi = root.CoordPerkFlaw.install({ game: game, rootEl: rootEl, startOverlay: startOverlay, startBtn: startBtn });
+    }
+    if (root.CoordEndless) {
+      root.CoordEndless.install({
+        game: game,
+        endOverlay: endOverlay,
+        restartBtn: restartBtn,
+        onContinueEndless: function () {
+          endOverlay.style.display = 'none';
+          started = true;
+          pausedBy.button = pausedBy.menu = false;
+          lockPuzzle();
+          game.continueEndless();
+          updateHud();
+        }
+      });
+    }
+    var runSaveUi = null;
+    if (root.CoordRunSave) {
+      runSaveUi = root.CoordRunSave.install({
+        game: game,
+        startOverlay: startOverlay,
+        startBtn: startBtn,
+        onResume: function (saved) {
+          pausedBy.button = pausedBy.menu = false;
+          lockPuzzle();
+          started = true;
+          pauseBtn.textContent = '⏸';
+          startOverlay.style.display = 'none';
+          endOverlay.style.display = 'none';
+          rootEl.classList.remove('nuke-flash');
+          game.resumeRun(saved);
+          if (perkUi && perkUi.renderRows) perkUi.renderRows();
+          updateHud();
+        }
+      });
+    }
+    if (runSaveUi) {
+      bus.on('wave:started', function () { runSaveUi.refreshBtn(); });
+    }
+
+    var saveTimerId = null;
+    if (typeof setInterval === 'function' && game.runSave && game.runSave.saveNow) {
+      saveTimerId = setInterval(function () {
+        if (started && !isPaused() && !waveLoop.getState().gameOver) {
+          game.runSave.saveNow();
+        }
+      }, 1000);
+    }
+
     updateHud();
     rafId = window.requestAnimationFrame(loop);
 
@@ -306,6 +492,7 @@
       startNewGame: startNewGame,
       destroy: function () {
         if (rafId) window.cancelAnimationFrame(rafId);
+        if (saveTimerId) clearInterval(saveTimerId);
       }
     };
   }

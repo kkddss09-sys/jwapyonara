@@ -1,6 +1,6 @@
 /*
  * [그림 조각 A] js/art-core.js — 그림 조각들을 모아 꽂고 빼는 틀 + 공용 그리기 도구
- * 입력: install({ bus, tuning, defense, puzzle, rootEl, canvasEl, puzzleEl, baseCanvasSize })
+ * 입력: install({ bus, tuning, defense, puzzle, rootEl, canvasEl, puzzleEl, fitCanvas(최대배율) })
  *       다른 그림 조각은 CoordArt.add(이름, 만들기함수)로 자기를 등록한다.
  * 출력: defense.setPainter / puzzle.setPainter 에 그림 함수를 꽂는다. 게임 상태는 읽기만 한다.
  * 켜고 끄기: bus.setEnabled('art', false) · 주소 끝에 ?art=0 · index.html에서 이 줄 삭제
@@ -94,8 +94,8 @@
       X: function (lx) { return lx * (W / 4); },
       Y: function (ly) { return ly * (A.H / 4); },
       slot: function (c, r) { return { x: (0.62 + c * 0.72) * (W / 4), y: (0.92 + r * 0.72) * (A.H / 4) }; },
-      // 크기에 맞춘 그림 배율(지도 높이가 낮은 폰이면 살짝 작게)
-      fit: function () { return clamp(A.H / 262, 0.84, 1.04); },
+      // 크기에 맞춘 그림 배율(지도가 낮으면 살짝 작게, 긴 폰이면 크게)
+      fit: function () { return clamp(A.H / 256, 0.84, 1.22); },
       sprite: function (key, w, h, draw) {
         var s = cache[key];
         if (s) return s;
@@ -109,6 +109,7 @@
         cache[key] = s;
         return s;
       },
+      drop: function (key) { delete cache[key]; },
       white: function (key, spr) {
         return A.sprite(key + '|white', spr.w, spr.h, function (g) {
           g.drawImage(spr, 0, 0, spr.w, spr.h);
@@ -116,6 +117,33 @@
           g.fillStyle = '#fff';
           g.fillRect(0, 0, spr.w, spr.h);
         });
+      },
+      // 굽는 순간 한 번만: 왼쪽 위는 밝게, 오른쪽 아래는 그늘지게 해서 둥글게 보이게 한다
+      polish: function (g, w, h, power) {
+        var p = power || 1;
+        g.save();
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = lin(g, w * 0.2, h * 0.08, w * 0.72, h * 0.96, ['rgba(255,255,255,' + 0.34 * p + ')', 'rgba(255,255,255,0)', 'rgba(40,10,80,0)', 'rgba(40,10,80,' + 0.36 * p + ')']);
+        g.fillRect(-w, -h, w * 3, h * 3);
+        g.restore();
+      },
+      // 스티커처럼 바탕과 또렷이 나뉘는 바깥 테두리 + 입체 빛까지 함께 굽는다
+      sticker: function (g, w, h, color, r, draw) {
+        function layer() {
+          var c = document.createElement('canvas');
+          c.width = Math.ceil(w * spriteScale); c.height = Math.ceil(h * spriteScale);
+          var x = c.getContext('2d'); x.scale(spriteScale, spriteScale);
+          return { c: c, g: x };
+        }
+        var body = layer(), edge = layer();
+        body.g.save(); draw(body.g); body.g.restore();
+        A.polish(body.g, w, h);
+        edge.g.drawImage(body.c, 0, 0, w, h);
+        edge.g.globalCompositeOperation = 'source-in';
+        edge.g.fillStyle = color;
+        edge.g.fillRect(0, 0, w, h);
+        for (var i = 0; i < 16; i++) g.drawImage(edge.c, Math.cos(i * TAU / 16) * r, Math.sin(i * TAU / 16) * r, w, h);
+        g.drawImage(body.c, 0, 0, w, h);
       },
       // 말랑한 연기·빛 덩어리 (color는 #rrggbb)
       puff: function (color) {
@@ -141,13 +169,28 @@
       A.reduced = Boolean(mq && mq.matches);
     } catch (_) {}
 
+    // 느린 폰 지킴이: 한 장 그리는 데 오래 걸리는 상태가 이어지면 해상도 → 알갱이 수 순서로 낮춘다
+    var slowMs = 16, frames = 0, level = 0;
+    function watchSpeed() {
+      var gap = A.now - prevNow;
+      prevNow = A.now;
+      if (gap <= 0 || gap > 120) return; // 다른 창에 다녀온 틈은 세지 않는다
+      slowMs += (gap - slowMs) * 0.04;
+      if (++frames < 120 || slowMs < 20 || level >= 2) return;
+      level++; frames = 0; slowMs = 16;
+      A.lite = level > 1;
+      if (opts.fitCanvas) opts.fitCanvas(level === 1 ? 2 : 1.5);
+    }
+    var prevNow = 0;
+
     function startFrame(ctx, v) {
       A.now = performance.now();
       A.dt = Math.min(0.05, (A.now - lastFrame) / 1000);
       lastFrame = A.now;
       A.k = v.w / W;
       A.H = v.h / A.k;
-      var want = Math.max(2, Math.min(3, A.k));
+      watchSpeed();
+      var want = Math.max(1.5, Math.min(3, A.k));
       if (want !== spriteScale) { spriteScale = want; cache = {}; }
     }
 
@@ -198,15 +241,6 @@
       }
     }
 
-    function fitCanvas() {
-      if (!active) return;
-      var cw = canvasEl.clientWidth, ch = canvasEl.clientHeight;
-      if (!cw || !ch) return;
-      var w = opts.baseCanvasSize.width;
-      var h = Math.round((w * ch) / cw);
-      if (canvasEl.width !== w || canvasEl.height !== h) { canvasEl.width = w; canvasEl.height = h; }
-    }
-
     function setActive(on) {
       if (on === active) return;
       active = on;
@@ -218,8 +252,7 @@
       });
       LAYERS.forEach(function (l) { opts.defense.setPainter(l, on ? makePainter(l) : null); });
       opts.puzzle.setPainter(on ? puzzlePainter : null);
-      if (on) fitCanvas();
-      else { canvasEl.width = opts.baseCanvasSize.width; canvasEl.height = opts.baseCanvasSize.height; }
+      if (opts.fitCanvas) opts.fitCanvas();
     }
 
     // 공용 상태(읽기 전용으로 모아 둠)
@@ -242,7 +275,6 @@
     bus.on('module:toggled', function (e) {
       if (e.payload.module === 'art') setActive(e.payload.enabled);
     });
-    root.addEventListener('resize', fitCanvas);
 
     if (/[?&]art=0/.test(root.location ? root.location.search : '')) bus.setEnabled('art', false);
     else setActive(true);
@@ -255,7 +287,7 @@
         return true;
       };
     }
-    return { setActive: function (on) { bus.setEnabled('art', on); }, isActive: function () { return active; }, parts: built, draw: { job: lend('drawJob'), hero: lend('drawHero') } };
+    return { setActive: function (on) { bus.setEnabled('art', on); }, isActive: function () { return active; }, parts: built, draw: { job: lend('drawJob'), hero: lend('drawHero'), boss: lend('drawBossPic'), gem: lend('drawGem') } };
   }
 
   var api = { add: add, install: install, LAYERS: LAYERS };

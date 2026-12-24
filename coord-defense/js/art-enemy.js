@@ -11,7 +11,7 @@
 
   root.CoordArt.add('enemy', function (A) {
     var FRAMES = 6;
-    var PX = 38;
+    var PX = 41;
     var TINT = {
       1: ['#ffd0f2', '#ff7ccd', '#c73a9d'], 2: ['#e7d1ff', '#a874ff', '#6334c9'], 3: ['#ffe0b0', '#ff9b45', '#cf4f1f'],
       4: ['#ff9f96', '#ef4e5c', '#a91d4a'], 5: ['#a9c8ff', '#5277ee', '#2c369f'], 6: ['#e6a6ff', '#a744d8', '#5c1c8f'],
@@ -88,9 +88,11 @@
 
     A.enemySprite = function (wave, frame) {
       return A.sprite('enemy' + wave + '_' + frame, PX * 1.2, PX * 1.2, function (g) {
-        g.scale(PX / 100, PX / 100);
-        g.translate(10, 14);
-        drawEnemy(g, wave, (frame / FRAMES) * A.TAU);
+        A.sticker(g, PX * 1.2, PX * 1.2, 'rgba(70,10,40,.55)', 0.7, function (c) {
+          c.scale(PX / 100, PX / 100);
+          c.translate(10, 14);
+          drawEnemy(c, wave, (frame / FRAMES) * A.TAU);
+        });
       });
     };
 
@@ -110,7 +112,7 @@
         var hit = A.now - (A.enemyHit[en.id] || -1e9);
         var grow = A.clamp(en.progress / 0.035, 0.25, 1);
         var spr = A.enemySprite(wave, frame);
-        A.ell(ctx, x, y, 12 * grow, 4.2 * grow, 'rgba(60,30,40,.32)');
+        A.ell(ctx, x, y, 14 * fit * grow, 5 * fit * grow, 'rgba(50,20,40,.36)');
         ctx.save();
         ctx.translate(x + (hit < 120 ? Math.sin(hit) * 1.6 : 0), y + bob + 1);
         ctx.rotate(Math.sin(steps * Math.PI * 2) * 0.05);
@@ -124,10 +126,10 @@
         ctx.restore();
         var ratio = A.clamp(en.hp / en.maxHp, 0, 1);
         if (ratio < 1) {
-          var by = y - 36.5 * fit;
+          var by = y - 39 * fit;
           if (by < 3) by = y + 2; // 맨 윗길은 머리 위 자리가 없어 발밑에 둔다
-          A.box(ctx, x - 14, by, 28, 5.6, 2.8, '#2a1a45');
-          if (ratio > 0.03) A.box(ctx, x - 12.8, by + 1.2, 25.6 * ratio, 3.2, 1.6, ratio > 0.5 ? '#6cf25e' : ratio > 0.25 ? '#ffd23e' : '#ff5560');
+          A.box(ctx, x - 16, by, 32, 6.4, 3.2, '#2a1a45');
+          if (ratio > 0.03) A.box(ctx, x - 14.6, by + 1.4, 29.2 * ratio, 3.6, 1.8, ratio > 0.5 ? '#6cf25e' : ratio > 0.25 ? '#ffd23e' : '#ff5560');
         }
       }
     }

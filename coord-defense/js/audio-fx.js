@@ -12,6 +12,7 @@
     var bus = opts.bus;
     var ctx = null;
     var lastPlayed = [];
+    var volume = typeof opts.volume === 'number' ? Math.max(0, Math.min(1, opts.volume)) : 0.8;
 
     function getAudioContext() {
       if (ctx) return ctx;
@@ -42,8 +43,9 @@
         var gain = ac.createGain();
         osc.type = type || 'sine';
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(gainVal || 0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        var gv = Math.max(0.0001, (gainVal || 0.08) * volume);
+        gain.gain.setValueAtTime(gv, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         osc.connect(gain);
         gain.connect(ac.destination);
         osc.start(now);
@@ -116,6 +118,8 @@
     return {
       playTone: playTone,
       playEventSound: playEventSound,
+      setVolume: function (v) { volume = Math.max(0, Math.min(1, Number(v) || 0)); },
+      getVolume: function () { return volume; },
       getLastPlayed: function () { return lastPlayed.slice(); }
     };
   }

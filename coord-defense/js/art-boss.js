@@ -36,10 +36,11 @@
       A.shape(g, 'M88 66 L114 62 L120 82 C118 98 108 106 100 108 C90 102 84 92 84 82 Z', A.lin(g, 84, 60, 120, 106, ['#ffe58a', '#c9791a']), 4); A.shape(g, 'M102 72 L106 82 L102 98 L97 84 Z', '#e01b4a', 2.4);
     }
     var DRAW = { jelly: jelly, knight: knight };
+    A.drawBossPic = function (g, id) { (DRAW[id] || jelly)(g); }; // 도감이 빌려 쓰는 그림
 
     A.drawBoss = function (ctx, en, x, y) {
       var now = A.now, fit = A.fit(), steps = en.progress * 18;
-      var spr = A.sprite('boss' + en.boss, 84, 84, function (g) { g.scale(0.58, 0.58); g.translate(14, 26); (DRAW[en.boss] || jelly)(g); });
+      var spr = A.sprite('boss' + en.boss, 84, 84, function (g) { A.sticker(g, 84, 84, '#ffe08a', 1.2, function (c) { c.scale(0.58, 0.58); c.translate(14, 26); (DRAW[en.boss] || jelly)(c); }); });
       var hit = now - (A.enemyHit[en.id] || -1e9), sq = Math.sin(steps * Math.PI * 2) * 0.05, dir = en.progress > 0.69 ? -1 : 1;
       var grow = A.clamp(en.progress / 0.035, 0.3, 1);
       A.ell(ctx, x, y, 24 * grow, 7 * grow, 'rgba(50,20,50,.38)');

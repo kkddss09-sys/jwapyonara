@@ -1,0 +1,224 @@
+/*
+ * [레고 조각] js/patch-notes.js — 패치 소식과 새 글 표시
+ * 입력: createPatchNotes({ storage }) 또는 install({ rootEl, bus })
+ * 출력: PATCHES 목록, hasUnread(), markRead(), open(), close()
+ * 저장 칸: coord_defense_settings_v1 (patchSeen 필드만 읽고 씀)
+ * 켜고 끄기: 파일을 빼거나 bus.setEnabled('patchNotes', false) 시 메뉴에서 빠지고 게임은 그대로 돈다
+ */
+(function (root) {
+  'use strict';
+
+  var SETTINGS_KEY = 'coord_defense_settings_v1';
+
+  var PATCHES = [
+    {
+      id: '2026-12-25-v5',
+      date: '2026-12-25',
+      title: '화면 꽉 차게 · 그래픽 새 단장',
+      items: [
+        '휴대폰 화면을 빈 띠 없이 꽉 채우고 지도·퍼즐·단추를 크게',
+        '계절마다 땅·길·나무·물·날씨가 모두 다르게',
+        '캐릭터의 퍼즐 색 표시를 보석 모양으로 크게',
+        '메뉴·도감·도움말·결과 화면을 같은 그림체로, 도감에 얼굴 그림 추가'
+      ]
+    },
+    {
+      id: '2026-12-25-v4',
+      date: '2026-12-25',
+      title: '3차 패치 2차 — 계절 맵·조합·장점/약점·무한·이어하기',
+      items: [
+        '계절 맵 4종(봄·여름·가을·겨울) 그림 추가',
+        '캐릭터 조합 4종 시너지 및 장점·약점 필수 고르기 추가',
+        '10웨이브 클리어 후 무한 모드(11W~) 계속하기 및 이 폰 최고 기록 저장',
+        '웨이브 시작 시 자동 저장되어 하던 판 이어하기 지원'
+      ]
+    },
+    {
+      id: '2026-12-25-v3',
+      date: '2026-12-25',
+      title: '3차 패치 — 메뉴·조작·편의 대폭 개선',
+      items: [
+        '⏸ 메뉴 통합(도움말·도감·내 상태·패치 소식·소리 설정·다른 게임)',
+        '빠른 퍼즐 쓸기 보간 및 빈 칸 눌러 뽑기 위치 지정',
+        '안 되는 단추 누를 때 이유 표시, 배속(1·2·4·10배) 추가',
+        '큰 화면 비율 확대, 결과 한 줄 복사, 소리 크기·음소거 기억'
+      ]
+    },
+    {
+      id: '2026-12-25-v2b',
+      date: '2026-12-25',
+      title: '퍼즐 색 = 캐릭터 힘 · 360×640 결과 화면 정리',
+      items: [
+        '퍼즐 색과 같은 뱃지 캐릭터의 공격 속도가 35% 빨라집니다',
+        '결과 화면이 작은 폰에서도 잘리지 않도록 정리했습니다'
+      ]
+    },
+    {
+      id: '2026-12-25-v2',
+      date: '2026-12-25',
+      title: '난이도 4단계 · 슬로우 4초 한도 · 메달 12개',
+      items: [
+        '쉬움·보통·어려움·지옥 난이도와 직업별 메달 12개 추가',
+        '퍼즐을 긋는 동안 적 느려짐이 최대 4초 한도로 제한됩니다'
+      ]
+    },
+    {
+      id: '2026-12-24-v1',
+      date: '2026-12-24',
+      title: '좌표 방어선 첫 공개 (RPG·캐릭터·보스)',
+      items: [
+        '10종의 캐릭터, 지휘관 직업 3종, 웨이브 스킬 3택1, 5·10웨이브 보스 추가'
+      ]
+    }
+  ];
+
+  function readSettings(storage) {
+    try {
+      var raw = storage && storage.getItem(SETTINGS_KEY);
+      var d = raw ? JSON.parse(raw) : {};
+      return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeSettings(storage, patch) {
+    try {
+      if (!storage) return false;
+      var cur = readSettings(storage);
+      for (var k in patch) {
+        if (Object.prototype.hasOwnProperty.call(patch, k)) cur[k] = patch[k];
+      }
+      storage.setItem(SETTINGS_KEY, JSON.stringify(cur));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function createPatchNotes(options) {
+    var opts = options || {};
+    var storage = opts.storage;
+    if (storage === undefined) {
+      try { storage = root.localStorage; } catch (_) { storage = null; }
+    }
+    var bus = opts.bus || null;
+
+    function latestId() {
+      return PATCHES.length ? PATCHES[0].id : '';
+    }
+
+    function hasUnread() {
+      if (bus && !bus.isEnabled('patchNotes')) return false;
+      var s = readSettings(storage);
+      return s.patchSeen !== latestId();
+    }
+
+    function markRead() {
+      writeSettings(storage, { patchSeen: latestId() });
+      if (bus) bus.emit('patchNotes:read', { id: latestId() });
+    }
+
+    return {
+      PATCHES: PATCHES,
+      latestId: latestId,
+      hasUnread: hasUnread,
+      markRead: markRead
+    };
+  }
+
+  function install(o) {
+    var opts = o || {};
+    var bus = opts.game ? opts.game.bus : opts.bus;
+    var rootEl = opts.rootEl || (typeof document !== 'undefined' ? document.getElementById('game-root') : null);
+    if (!rootEl || typeof document === 'undefined') return null;
+
+    var core = createPatchNotes({ bus: bus, storage: opts.storage });
+    var modal = document.createElement('div');
+    modal.id = 'patch-notes-modal';
+    modal.className = 'overlay';
+    modal.style.display = 'none';
+    modal.style.zIndex = '26';
+
+    var box = document.createElement('div');
+    box.className = 'module-box';
+    box.style.maxHeight = 'calc(var(--gh, 100dvh) * .82)';
+    box.style.overflowY = 'auto';
+
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
+    var h2 = document.createElement('h2');
+    h2.textContent = '📢 패치 소식';
+    h2.style.cssText = 'margin:0;font-size:18px;color:#ffd23e';
+    var closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.textContent = '✕';
+    closeX.className = 'icon-btn';
+    head.appendChild(h2);
+    head.appendChild(closeX);
+    box.appendChild(head);
+
+    var listEl = document.createElement('div');
+    PATCHES.forEach(function (p) {
+      var card = document.createElement('div');
+      card.className = 'panel-sec';
+      card.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.28)';
+      var title = document.createElement('div');
+      title.className = 'panel-title';
+      title.style.cssText = 'font-weight:900;font-size:13px;margin-bottom:4px';
+      title.textContent = '[' + p.date + '] ' + p.title;
+      card.appendChild(title);
+      p.items.forEach(function (line) {
+        var li = document.createElement('div');
+        li.style.cssText = 'font-size:12px;line-height:1.45;opacity:0.92;padding-left:6px';
+        li.textContent = '• ' + line;
+        card.appendChild(li);
+      });
+      listEl.appendChild(card);
+    });
+    box.appendChild(listEl);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'primary-btn';
+    closeBtn.style.marginTop = '12px';
+    closeBtn.textContent = '닫기';
+    box.appendChild(closeBtn);
+    modal.appendChild(box);
+    rootEl.appendChild(modal);
+
+    function close() {
+      modal.style.display = 'none';
+      if (typeof opts.onClose === 'function') opts.onClose();
+    }
+
+    function open() {
+      if (bus && !bus.isEnabled('patchNotes')) return false;
+      core.markRead();
+      modal.style.display = 'flex';
+      return true;
+    }
+
+    closeX.addEventListener('click', close);
+    closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) close();
+    });
+
+    return {
+      PATCHES: PATCHES,
+      hasUnread: core.hasUnread,
+      markRead: core.markRead,
+      open: open,
+      close: close
+    };
+  }
+
+  var api = {
+    PATCHES: PATCHES,
+    createPatchNotes: createPatchNotes,
+    install: install
+  };
+  root.CoordPatchNotes = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

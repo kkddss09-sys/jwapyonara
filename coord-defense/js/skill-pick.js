@@ -43,7 +43,7 @@
     }
 
     bus.on('wave:cleared', function (e) {
-      if (e.payload.wave < (e.payload.totalWaves || 10)) offer();
+      if (e.payload.wave < (e.payload.totalWaves || 10) || (e.payload.endless && e.payload.wave % 3 === 0)) offer();
     }, 'skill');
     bus.on('module:toggled', function (e) {
       if (e.payload.module === 'skill' && !e.payload.enabled && choices) { choices = null; bus.emit('skill:closed', {}); }
@@ -62,6 +62,22 @@
         if (s.emit) bus.emit(s.emit[0], Object.assign({}, s.emit[1]));
         bus.emit('skill:picked', { skill: s, count: taken[id] });
         return true;
+      },
+      restoreTaken: function (savedTaken) {
+        taken = {};
+        choices = null;
+        if (mods) mods.clear('skill');
+        if (!savedTaken || typeof savedTaken !== 'object') return;
+        for (var id in savedTaken) {
+          var count = Math.max(0, Math.floor(Number(savedTaken[id]) || 0));
+          if (!count) continue;
+          var s = SKILLS.filter(function (x) { return x.id === id; })[0];
+          if (!s) continue;
+          taken[id] = count;
+          if (mods && s.add) {
+            for (var k in s.add) mods.add('skill', k, s.add[k] * count);
+          }
+        }
       },
       reset: function () { taken = {}; choices = null; if (mods) mods.clear('skill'); }
     };

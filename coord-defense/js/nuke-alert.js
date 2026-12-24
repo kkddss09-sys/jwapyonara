@@ -69,7 +69,34 @@
         remainingSec: warningSec,
         totalSec: warningSec
       };
+      function restoreState(nukeState) {
+      if (!nukeState || !nukeState.active || !nukeState.zone || !(nukeState.remainingSec > 0)) {
+        activeNuke = null;
+        return;
+      }
+      if (bus && !bus.isEnabled('nuke')) {
+        activeNuke = null;
+        return;
+      }
+      activeNuke = {
+        zone: {
+          col: Number(nukeState.zone.col) || 0,
+          row: Number(nukeState.zone.row) || 0,
+          size: Number(nukeState.zone.size) || zoneSize
+        },
+        remainingSec: Number(nukeState.remainingSec),
+        totalSec: Number(nukeState.totalSec) || warningSec
+      };
       if (bus) {
+        bus.emit('nuke:warning', {
+          zone: activeNuke.zone,
+          remainingSec: activeNuke.remainingSec,
+          totalSec: activeNuke.totalSec
+        });
+      }
+    }
+
+    if (bus) {
         bus.emit('nuke:warning', {
           zone: zone,
           remainingSec: activeNuke.remainingSec,
@@ -88,7 +115,34 @@
 
       activeNuke.remainingSec -= dt;
       if (activeNuke.remainingSec > 0) {
-        if (bus) {
+        function restoreState(nukeState) {
+      if (!nukeState || !nukeState.active || !nukeState.zone || !(nukeState.remainingSec > 0)) {
+        activeNuke = null;
+        return;
+      }
+      if (bus && !bus.isEnabled('nuke')) {
+        activeNuke = null;
+        return;
+      }
+      activeNuke = {
+        zone: {
+          col: Number(nukeState.zone.col) || 0,
+          row: Number(nukeState.zone.row) || 0,
+          size: Number(nukeState.zone.size) || zoneSize
+        },
+        remainingSec: Number(nukeState.remainingSec),
+        totalSec: Number(nukeState.totalSec) || warningSec
+      };
+      if (bus) {
+        bus.emit('nuke:warning', {
+          zone: activeNuke.zone,
+          remainingSec: activeNuke.remainingSec,
+          totalSec: activeNuke.totalSec
+        });
+      }
+    }
+
+    if (bus) {
           bus.emit('nuke:warning', {
             zone: activeNuke.zone,
             remainingSec: activeNuke.remainingSec,
@@ -108,7 +162,34 @@
         }
       }
 
+      function restoreState(nukeState) {
+      if (!nukeState || !nukeState.active || !nukeState.zone || !(nukeState.remainingSec > 0)) {
+        activeNuke = null;
+        return;
+      }
+      if (bus && !bus.isEnabled('nuke')) {
+        activeNuke = null;
+        return;
+      }
+      activeNuke = {
+        zone: {
+          col: Number(nukeState.zone.col) || 0,
+          row: Number(nukeState.zone.row) || 0,
+          size: Number(nukeState.zone.size) || zoneSize
+        },
+        remainingSec: Number(nukeState.remainingSec),
+        totalSec: Number(nukeState.totalSec) || warningSec
+      };
       if (bus) {
+        bus.emit('nuke:warning', {
+          zone: activeNuke.zone,
+          remainingSec: activeNuke.remainingSec,
+          totalSec: activeNuke.totalSec
+        });
+      }
+    }
+
+    if (bus) {
         bus.emit('nuke:impact', {
           zone: zone,
           affectedUnitIds: affectedUnitIds
@@ -130,15 +211,45 @@
       } : { active: false };
     }
 
+    function restoreState(nukeState) {
+      if (!nukeState || !nukeState.active || !nukeState.zone || !(nukeState.remainingSec > 0)) {
+        activeNuke = null;
+        return;
+      }
+      if (bus && !bus.isEnabled('nuke')) {
+        activeNuke = null;
+        return;
+      }
+      activeNuke = {
+        zone: {
+          col: Number(nukeState.zone.col) || 0,
+          row: Number(nukeState.zone.row) || 0,
+          size: Number(nukeState.zone.size) || zoneSize
+        },
+        remainingSec: Number(nukeState.remainingSec),
+        totalSec: Number(nukeState.totalSec) || warningSec
+      };
+      if (bus) {
+        bus.emit('nuke:warning', {
+          zone: activeNuke.zone,
+          remainingSec: activeNuke.remainingSec,
+          totalSec: activeNuke.totalSec
+        });
+      }
+    }
+
     if (bus) {
       bus.on('defense:stateChanged', function (env) {
         latestUnits = Array.isArray(env.payload.units) ? env.payload.units.slice() : [];
       }, 'nuke');
 
       bus.on('wave:started', function (env) {
+        if (env && env.payload && env.payload.resumed) return;
         var wave = env.payload.wave;
-        var waves = (difficulty ? difficulty.get().nukeWaves : null) || nukeWaves;
-        if (waves.indexOf(wave) !== -1) {
+        var diffObj = difficulty ? difficulty.get() : null;
+        var waves = (diffObj ? diffObj.nukeWaves : null) || nukeWaves;
+        var endlessHit = wave > 10 && ((diffObj && (diffObj.id === 'hard' || diffObj.id === 'hell')) ? wave % 2 === 0 : wave % 3 === 0);
+        if (waves.indexOf(wave) !== -1 || endlessHit) {
           triggerWarning();
         }
       }, 'nuke');
@@ -159,6 +270,7 @@
       triggerWarning: triggerWarning,
       tick: tick,
       reset: reset,
+      restoreState: restoreState,
       getState: getState,
       isUnitInZone: isUnitInZone
     };

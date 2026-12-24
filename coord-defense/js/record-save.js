@@ -12,7 +12,8 @@
   var RULE_MODS = [
     'puzzle', 'defense', 'nuke', 'wave',
     'hero', 'status', 'commander', 'skill', 'boss', 'rpg',
-    'difficulty', 'slow'
+    'difficulty', 'slow',
+    'colorPower', 'heroCombo', 'perkFlaw', 'endless', 'slotPick'
   ];
 
   function createRecordSave(options) {
@@ -111,7 +112,7 @@
 
     if (bus) {
       bus.on('wave:started', function (e) {
-        if (e.payload.wave === 1) resetRun();
+        if (e.payload.wave === 1 && !e.payload.resumed) resetRun();
       }, 'records');
 
       bus.on('module:toggled', function (e) {
@@ -123,6 +124,7 @@
       bus.on('game:over', function (e) {
         if (!bus.isEnabled('records')) return;
         var p = e.payload;
+        if (p.endless) return;
         var diffId = p.diffId || 'normal';
         var jobId = p.jobId || '';
         var invalid = tainted || Boolean(p.practiceMode);
@@ -176,6 +178,7 @@
       setLastDiff: setLastDiff,
       getMedalCount: getMedalCount,
       isTainted: function () { return tainted; },
+      setTainted: function (v) { tainted = Boolean(v); },
       resetRun: resetRun
     };
   }

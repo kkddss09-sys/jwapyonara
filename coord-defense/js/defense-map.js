@@ -35,6 +35,7 @@
     var heroes = opts.heroes || null;
     var colorPower = opts.colorPower || null;
     var mods = opts.mods || { get: function () { return 0; } };
+    var slotPick = opts.slotPick || (root.CoordSlotPick ? root.CoordSlotPick.createSlotPick({ bus: bus, cols: tuning.defenseGridCols || 4, rows: tuning.defenseGridRows || 4 }) : null);
 
     var cols = tuning.defenseGridCols || 4;
     var rows = tuning.defenseGridRows || 4;
@@ -60,6 +61,7 @@
     var draggingUnit = null;
     var dragPos = null;
     var dragStart = null;
+    var pendingSlotTap = null;
     var activePointerId = null;
     var statusNotice = '';
     var noticeTimer = 0;
@@ -216,7 +218,14 @@
         emitCoinsChanged();
       }
 
-      var pick = empty[Math.floor(rng() * empty.length)];
+      var pickedSlot = slotPick ? slotPick.get() : null;
+      var pick = null;
+      if (pickedSlot && !findUnitAt(pickedSlot.col, pickedSlot.row)) {
+        pick = slotPick.consume();
+      } else {
+        if (pickedSlot && slotPick) slotPick.clear();
+        pick = empty[Math.floor(rng() * empty.length)];
+      }
       var hero = heroesOn() ? heroes.roll(want) : null;
       var unit = {
         id: nextUnitId++,
@@ -448,6 +457,7 @@
     function reset() {
       units = [];
       enemies = [];
+      if (slotPick) slotPick.clear();
       bullets = [];
       nukeZone = null;
       nukeRemaining = 0;
@@ -465,6 +475,27 @@
     function setCoins(val) {
       coins = Math.max(0, Number(val) || 0);
       emitCoinsChanged();
+    }
+
+    function restoreUnits(savedList) {
+      units = [];
+      nextUnitId = 1;
+      if (Array.isArray(savedList)) {
+        for (var i = 0; i < savedList.length; i++) {
+          var s = savedList[i];
+          if (!s || typeof s.col !== 'number' || typeof s.row !== 'number') continue;
+          units.push({
+            id: nextUnitId++,
+            col: s.col,
+            row: s.row,
+            tier: Math.max(1, Math.min(maxTier, Number(s.tier) || 1)),
+            kind: s.kind || null,
+            cooldown: 0,
+            fireFlash: 0
+          });
+        }
+      }
+      emitStateChanged('restore');
     }
 
     // --- Canvas 렌더링 & 포인터 드래그 ---
@@ -515,6 +546,7 @@
       }
 
       if (!paint('slots')) drawBaseSlots(sx, sy);
+      if (slotPick) slotPick.drawHighlight(ctx, sx, sy, getSlotCenter);
       if (!paint('enemies')) drawBaseEnemies(sx, sy);
       if (!paint('units')) drawBaseUnits(sx, sy);
       if (!paint('bullets')) drawBaseBullets(sx, sy);
@@ -707,7 +739,13 @@
         var slot = logicalToSlot(pos.x, pos.y);
         if (!slot) return;
         var unit = findUnitAt(slot.col, slot.row);
-        if (!unit) return;
+        if (!unit) {
+          if (slotPick) {
+            activePointerId = e.pointerId;
+            pendingSlotTap = { col: slot.col, row: slot.row, start: pos };
+          }
+          return;
+        }
         activePointerId = e.pointerId;
         draggingUnit = unit;
         dragPos = pos;
@@ -723,7 +761,20 @@
       });
 
       function finishDrag(e) {
-        if (activePointerId !== e.pointerId || !draggingUnit) return;
+        if (activePointerId !== e.pointerId) return;
+        if (pendingSlotTap && !draggingUnit) {
+          var tapPos = canvasToLogical(e.clientX, e.clientY);
+          var tapSlot = logicalToSlot(tapPos.x, tapPos.y);
+          var tap = pendingSlotTap;
+          pendingSlotTap = null;
+          activePointerId = null;
+          if (e.type !== 'pointercancel' && tapSlot && tapSlot.col === tap.col && tapSlot.row === tap.row &&
+              Math.hypot(tapPos.x - tap.start.x, tapPos.y - tap.start.y) < 0.35 && !findUnitAt(tap.col, tap.row)) {
+            slotPick.toggle(tap.col, tap.row);
+          }
+          return;
+        }
+        if (!draggingUnit) return;
         var pos = canvasToLogical(e.clientX, e.clientY);
         var slot = logicalToSlot(pos.x, pos.y);
         var uid = draggingUnit.id;
@@ -830,6 +881,7 @@
       getSwapTarget: getSwapTarget,
       tapUnit: tapUnit,
       setCoins: setCoins,
+      restoreUnits: restoreUnits,
       tick: tick,
       reset: reset,
       mount: mount,

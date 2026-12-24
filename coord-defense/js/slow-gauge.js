@@ -44,6 +44,11 @@
       emit();
     }
 
+    function setRemaining(val) {
+      remaining = Math.max(0, Math.min(maxSec, Number(val) || 0));
+      emit();
+    }
+
     function tick(dt) {
       if (!dragging || !isActive() || remaining <= 0) return;
       remaining = Math.max(0, remaining - dt);
@@ -70,7 +75,9 @@
       }, 'slow');
 
       bus.on('puzzle:cleared', recharge, 'slow');
-      bus.on('wave:started', recharge, 'slow');
+      bus.on('wave:started', function (e) {
+        if (!e || !e.payload || !e.payload.resumed) recharge();
+      }, 'slow');
 
       bus.on('game:over', function () {
         dragging = false;
@@ -87,6 +94,7 @@
       tick: tick,
       reset: reset,
       recharge: recharge,
+      setRemaining: setRemaining,
       getState: getState
     };
   }

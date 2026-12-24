@@ -28,7 +28,7 @@
     }
 
     function burst(x, y, colors, n, speed, kind) {
-      if (A.reduced) n = Math.ceil(n / 3);
+      if (A.reduced || A.lite) n = Math.ceil(n / 3);
       for (var i = 0; i < n && bits.length < LIM.bits; i++) {
         var a = Math.random() * A.TAU, s = (speed || 70) * (0.4 + Math.random() * 0.8);
         bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, r: 1.6 + Math.random() * 2.4, c: colors[i % colors.length], t: A.now, ms: 380 + Math.random() * 300, star: kind === 'star' });
@@ -78,7 +78,8 @@
         if (t >= 0 && !g.done) {
           g.done = true;
           burst(g.x, g.y, ['#fff', '#ffe066', '#ff8fc7', '#b98cff'], 9, 95, 'star');
-          ring(g.x, g.y, 20, '#ffffff', 260, 3.5);
+          ring(g.x, g.y, 30, '#ffffff', 300, 5);
+          hits.push({ x: g.x, y: g.y - 6, t: A.now, tier: 3, c: '#ffb52e', rot: g.x });
         }
         if (t > 420) { ghosts.splice(i, 1); continue; }
         var q = A.clamp(t / 420, 0, 1);
@@ -113,6 +114,32 @@
       });
     }
 
+    // 맞는 순간의 번쩍임: 색 빛무리 + 테두리 있는 별 (한 번 굽고 계속 쓴다)
+    function hitSprite(color) {
+      return A.sprite('hit' + color, 64, 64, function (g) {
+        var gr = g.createRadialGradient(32, 32, 3, 32, 32, 32);
+        gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, color); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.globalAlpha = 0.85; g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.globalAlpha = 1;
+        A.star(g, 32, 32, 24, 0.42, 8); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = A.INK; g.stroke();
+        g.lineWidth = 2.6; g.strokeStyle = color; g.stroke();
+        g.fillStyle = A.rad(g, 32, 32, 24, ['#ffffff', '#fffbd6', '#ffe27a']); g.fill();
+      });
+    }
+    // 합성·전설 뽑기 뒤에서 도는 빛살
+    function raySprite(color) {
+      return A.sprite('rays' + color, 140, 140, function (g) {
+        for (var i = 0; i < 12; i++) {
+          g.beginPath(); g.moveTo(70, 70); g.arc(70, 70, 70, i * A.TAU / 12, i * A.TAU / 12 + 0.27); g.closePath();
+          g.fillStyle = i % 2 ? '#fffbe0' : color; g.fill();
+        }
+        g.globalCompositeOperation = 'destination-in';
+        var gr = g.createRadialGradient(70, 70, 8, 70, 70, 70);
+        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 140, 140);
+      });
+    }
+    function rays(x, y, r, color, ms, wait) { if (!A.reduced && rings.length < LIM.rings) rings.push({ rays: true, x: x, y: y, r: r, c: color, ms: ms, t: A.now + (wait || 0) }); }
+
     function bulletsLayer(ctx) {
       var now = A.now, i, s, t, q;
       drawGhosts(ctx);
@@ -124,7 +151,7 @@
         if (t >= FLIGHT) {
           shots.splice(i, 1);
           A.enemyHit[s.id] = now;
-          hits.push({ x: s.x1, y: s.y1, t: now, tier: s.tier, rot: Math.random() * 6 });
+          hits.push({ x: s.x1, y: s.y1, t: now, tier: s.tier, c: st.glow, rot: Math.random() * 6 });
           burst(s.x1, s.y1, [st.glow, '#fff'], s.tier + 1, 60 + s.tier * 15);
           if (s.crit) pop(s.dmg + '!', s.x1, s.y1 - 28, 16, '#ff9d3f');
           else if (s.dmg > 0) pop(s.dmg, s.x1, s.y1 - 24, 9 + s.tier * 1.6, s.tier === 3 ? '#ffe45c' : '#ffffff', s.id);
@@ -161,11 +188,22 @@
         s = hits[i];
         t = (now - s.t) / 170;
         if (t >= 1) { hits.splice(i, 1); continue; }
-        ctx.globalAlpha = 1 - t;
-        A.star(ctx, s.x, s.y, (7 + s.tier * 3.5) * (0.6 + t * 0.6), 0.42, 7, s.rot);
-        ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = (SHOT[s.tier] || SHOT[1]).glow; ctx.stroke();
+        ctx.globalAlpha = 1 - t * t;
+        var hs = (30 + s.tier * 12) * (0.55 + t * 0.6), flash = hitSprite(s.c);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.drawImage(flash, -hs / 2, -hs / 2, hs, hs);
+        ctx.restore();
         ctx.globalAlpha = 1;
+      }
+    }
+
+    // 피해 숫자는 한 글자씩 구워 둔 그림을 이어 붙인다(글자 테두리 그리기가 가장 무거웠다)
+    function label(ctx, str, x, y, size, color) {
+      if (!/^[0-9]+!?$/.test(str)) { A.text(ctx, str, x, y, size, color, A.INK, 3.4); return; }
+      var h = size * 1.6, step = size * 0.62, left = x - (str.length - 1) * step / 2;
+      for (var i = 0; i < str.length; i++) {
+        var ch = str.charAt(i);
+        ctx.drawImage(A.sprite('num' + ch + color, 32, 32, function (g) { A.text(g, ch, 16, 16.5, 20, color, A.INK, 6); }), left + i * step - h / 2, y - h / 2, h, h);
       }
     }
 
@@ -206,7 +244,13 @@
         if (t < 0) continue;
         q = A.easeOut(t);
         ctx.globalAlpha = 1 - t;
-        if (b.pillar) {
+        if (b.rays) {
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(t * 1.3);
+          ctx.globalAlpha = 0.9 * (1 - t * t);
+          var rr = b.r * (0.5 + 0.5 * q);
+          ctx.drawImage(raySprite(b.c), -rr, -rr, rr * 2, rr * 2);
+          ctx.restore();
+        } else if (b.pillar) {
           var pw = 24 * (1 - t * 0.6);
           ctx.drawImage(A.sprite('pillar', 30, 100, function (g) {
             g.fillStyle = A.lin(g, 0, 0, 30, 0, ['rgba(255,240,150,0)', '#fffbe0', 'rgba(255,240,150,0)']);
@@ -237,7 +281,7 @@
         ctx.globalAlpha = t > 0.6 ? (1 - t) / 0.4 : 1;
         var sc = b.size * (t < 0.15 ? 0.7 + t * 4 : 1.3 - Math.min(0.3, (t - 0.15) * 1.5));
         var tx = b.id ? b.x : A.clamp(b.x, 34, A.W - 34);
-        A.text(ctx, String(b.n), tx, Math.max(10, b.y - A.easeOut(t) * 16), sc, b.c, A.INK, 3.4);
+        label(ctx, String(b.n), tx, Math.max(10, b.y - A.easeOut(t) * 16), sc, b.c);
       }
       ctx.globalAlpha = 1;
       if (!v.nukeZone) drawBanner(ctx); // 핵 경보 때는 대피할 유닛을 가리지 않는다
@@ -303,7 +347,7 @@
             rings.push({ x: s.x, y: s.y + 9, pillar: true, t: A.now, ms: 500 + def.tier * 200 });
             ring(s.x, s.y + 9, 50, def.tier === 3 ? '#ffb52e' : '#c78bff', 600, 6);
           }
-          if (def.tier === 3) A.shake(4, 320);
+          if (def.tier === 3) { A.shake(4, 320); rays(s.x, s.y - 8, 92, '#ffc83a', 1000); }
         },
         'defense:merged': function (p) {
           var d = A.slot(p.newUnit.col, p.newUnit.row);
@@ -317,6 +361,7 @@
           burst(d.x, d.y - 4, p.toTier === 3 ? ['#ffe14d', '#fff', '#ff8a4d'] : ['#a4ff8a', '#fff', '#ffe066'], p.toTier === 3 ? 22 : 14, 125, 'star');
           var def = heroOf(p.newUnit.kind);
           pop(def ? (p.toTier === 3 ? '전설! ' : '희귀! ') + def.name : p.toTier === 3 ? '3단계 합성!' : '2단계 합성!', d.x, d.y - 34, p.toTier === 3 ? 15 : 13, '#ffe45c');
+          rays(d.x, d.y - 8, p.toTier === 3 ? 92 : 66, p.toTier === 3 ? '#ffc83a' : '#d59bff', 800, 160);
           if (p.toTier === 3) A.shake(3, 220);
         },
         'enemy:leaked': function (p) {

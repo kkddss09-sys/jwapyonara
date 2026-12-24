@@ -389,9 +389,7 @@
 
       var boardWrap = document.createElement('div');
       boardEl = boardWrap;
-      boardWrap.style.position = 'relative';
-      boardWrap.style.width = '204px';
-      boardWrap.style.height = '204px';
+      boardWrap.className = 'pz-board'; // 크기는 index.html의 .pz-board가 정한다(화면에 맞춰 커짐)
       boardWrap.style.touchAction = 'none';
 
       gridEl = document.createElement('div');
@@ -470,7 +468,18 @@
       boardWrap.addEventListener('pointermove', function (e) {
         if (activePointerId !== e.pointerId) return;
         var cell = getCellFromPoint(e.clientX, e.clientY);
-        if (cell) extendDrag(cell.r, cell.c);
+        if (!cell) return;
+        if (root.CoordDragFill && (!bus || bus.isEnabled('dragFill')) && chain.length > 0) {
+          var last = chain[chain.length - 1];
+          if (Math.abs(cell.r - last.r) > 1 || Math.abs(cell.c - last.c) > 1) {
+            var steps = root.CoordDragFill.traceSteps(last.r, last.c, cell.r, cell.c, size);
+            for (var s = 0; s < steps.length; s++) {
+              if (!extendDrag(steps[s].r, steps[s].c)) break;
+            }
+            return;
+          }
+        }
+        extendDrag(cell.r, cell.c);
       });
 
       function handlePointerFinish(e) {
