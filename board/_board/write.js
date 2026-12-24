@@ -72,6 +72,32 @@
     var bodyMaxLabel = bodyMax.toLocaleString('ko-KR');
     var maxImages = meta.maxImages || (boardType === 'cardnews' ? 10 : (settings.MAX_IMAGES || 5));
     var allowExcel = Boolean(meta.allowExcel || boardType === 'danga');
+    var novelTags = boardType === 'novel' ? ZW_BOARD.novelTags : null;
+
+    var genreSelect = null;
+    if (novelTags) {
+      var fGenre = document.createElement('div');
+      fGenre.className = 'field';
+      var lGenre = document.createElement('label');
+      lGenre.setAttribute('for', 'bdNovelGenre');
+      lGenre.textContent = '장르(선택)';
+      genreSelect = document.createElement('select');
+      genreSelect.id = 'bdNovelGenre';
+      genreSelect.className = 'bd-select';
+      var none = document.createElement('option');
+      none.value = '';
+      none.textContent = '말머리 없음';
+      genreSelect.appendChild(none);
+      novelTags.genres.forEach(function (genre) {
+        var option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreSelect.appendChild(option);
+      });
+      fGenre.appendChild(lGenre);
+      fGenre.appendChild(genreSelect);
+      sec.appendChild(fGenre);
+    }
 
     // 제목
     var fTitle = document.createElement('div');
@@ -87,6 +113,12 @@
     fTitle.appendChild(lTitle);
     fTitle.appendChild(iTitle);
     sec.appendChild(fTitle);
+    if (genreSelect) genreSelect.addEventListener('change', function () {
+      var limit = novelTags.remaining(genreSelect.value, titleMax);
+      iTitle.maxLength = limit;
+      lTitle.textContent = '제목 (1~' + limit + '자)';
+      iTitle.placeholder = '제목을 입력해 주세요 (' + limit + '자 이내)';
+    });
 
     // 내용
     var fBody = document.createElement('div');
@@ -172,9 +204,10 @@
       }
       var titleVal = iTitle.value.trim();
       var bodyVal = tBody.value.trim();
-      if (!titleVal || titleVal.length > titleMax) {
+      var allowedTitleLength = novelTags ? novelTags.remaining(genreSelect.value, titleMax) : titleMax;
+      if (!titleVal || titleVal.length > allowedTitleLength) {
         formMsg.className = 'bd-msg err';
-        formMsg.textContent = '제목을 1자 이상 ' + titleMax + '자 이하로 입력해 주세요.';
+        formMsg.textContent = '제목을 1자 이상 ' + allowedTitleLength + '자 이하로 입력해 주세요.';
         iTitle.focus();
         return;
       }
@@ -240,7 +273,7 @@
           board: boardType,
           user_id: uid,
           author_name: core.deriveAuthorName(state.currentUser, boardType),
-          title: titleVal,
+          title: novelTags ? novelTags.title(genreSelect.value, titleVal) : titleVal,
           body: bodyVal,
           image_paths: imagePaths,
           file_path: filePath,
@@ -251,6 +284,10 @@
       }).then(function (insRes) {
         if (insRes && insRes.error) throw insRes.error;
         iTitle.value = '';
+        if (genreSelect) {
+          genreSelect.value = '';
+          genreSelect.dispatchEvent(new Event('change'));
+        }
         tBody.value = '';
         iImg.value = '';
         if (iExcel) iExcel.value = '';

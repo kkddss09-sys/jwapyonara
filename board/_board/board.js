@@ -4,10 +4,11 @@
 (function (window) {
   'use strict';
 
-  var BOARD_VERSION = '20261224-novel-1';
+  var BOARD_VERSION = '20261225-tags-1';
   var MODULES = [
     'settings.js',
     'styles.js',
+    'novel-tags.js',
     'core.js',
     'auth.js',
     'detail.js',

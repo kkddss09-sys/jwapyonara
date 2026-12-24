@@ -101,6 +101,7 @@
     var pageSize = settings.PAGE_SIZE || 20;
     var metaInfo = core.getBoardMeta(boardType) || {};
     var isGallery = Boolean(metaInfo.gallery || boardType === 'cardnews');
+    var novelTags = boardType === 'novel' ? ZW_BOARD.novelTags : null;
 
     container.innerHTML = '';
 
@@ -163,6 +164,30 @@
     moreBtn.textContent = '더 보기 (' + pageSize + '개씩)';
 
     listCard.appendChild(listHead);
+    var genreFilter = null;
+    if (novelTags) {
+      var filterField = document.createElement('div');
+      filterField.className = 'field';
+      var filterLabel = document.createElement('label');
+      filterLabel.setAttribute('for', 'bdNovelFilter');
+      filterLabel.textContent = '장르 골라 보기';
+      genreFilter = document.createElement('select');
+      genreFilter.id = 'bdNovelFilter';
+      genreFilter.className = 'bd-select';
+      var allOption = document.createElement('option');
+      allOption.value = '';
+      allOption.textContent = '전체';
+      genreFilter.appendChild(allOption);
+      novelTags.genres.forEach(function (genre) {
+        var option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreFilter.appendChild(option);
+      });
+      filterField.appendChild(filterLabel);
+      filterField.appendChild(genreFilter);
+      listCard.appendChild(filterField);
+    }
     listCard.appendChild(listBox);
     listCard.appendChild(listStatus);
     listCard.appendChild(moreBtn);
@@ -182,6 +207,8 @@
     writeBtn.addEventListener('click', function () { setWriteOpen(writeSlot.style.display === 'none', true); });
 
     var offset = 0;
+    var requestSerial = 0;
+    var listLoading = false;
     var activePostId = null;
 
     function openPostDetail(post) {
@@ -211,23 +238,31 @@
     }
 
     function loadPosts(reset) {
+      if (novelTags && listLoading && !reset) return;
+      var serial = novelTags ? ++requestSerial : 0;
+      var selectedGenre = novelTags ? genreFilter.value : '';
       if (reset) {
         offset = 0;
         listBox.innerHTML = '';
       }
+      if (novelTags) listLoading = true;
       listStatus.style.display = 'block';
       listStatus.textContent = '글 목록을 불러오는 중입니다…';
       moreBtn.style.display = 'none';
 
-      state.sb.from('posts')
+      var query = state.sb.from('posts')
         .select(boardType === 'novel'
           ? 'id, board, user_id, author_name, title, image_paths, file_path, file_name, report_count, hidden, created_at'
           : 'id, board, user_id, author_name, title, body, image_paths, file_path, file_name, report_count, hidden, created_at')
         .eq('board', boardType)
-        .eq('hidden', false)
+        .eq('hidden', false);
+      if (novelTags && selectedGenre) query = query.like('title', '[' + selectedGenre + ']%');
+      query
         .order('created_at', { ascending: false })
         .range(offset, offset + pageSize - 1)
         .then(function (res) {
+          if (novelTags && serial !== requestSerial) return;
+          if (novelTags) listLoading = false;
           if (res && res.error) throw res.error;
           var rows = (res && res.data) ? res.data : [];
           rows.forEach(function (r) {
@@ -237,7 +272,7 @@
 
           if (offset === 0) {
             listStatus.style.display = 'block';
-            listStatus.textContent = '아직 올라온 글이 없습니다.';
+            listStatus.textContent = novelTags && selectedGenre ? '이 장르의 글이 아직 없습니다' : '아직 올라온 글이 없습니다.';
           } else {
             listStatus.style.display = 'none';
           }
@@ -248,6 +283,8 @@
           }
         })
         .catch(function (err) {
+          if (novelTags && serial !== requestSerial) return;
+          if (novelTags) listLoading = false;
           listStatus.style.display = 'block';
           listStatus.textContent = core.friendlyError(err, boardType);
         });
@@ -255,12 +292,14 @@
 
     refreshBtn.addEventListener('click', function () { loadPosts(true); });
     moreBtn.addEventListener('click', function () { loadPosts(false); });
+    if (genreFilter) genreFilter.addEventListener('change', function () { loadPosts(true); });
 
     function redrawAll() {
       auth.renderAuthBar(authSlot, function () {
         auth.refreshUserPermissions().then(redrawAll);
       });
       write.renderWriteSection(writeSlot, boardType, opts, function () {
+        if (genreFilter) genreFilter.value = '';
         loadPosts(true);
         // 글이 올라가면 안내 문구를 잠깐 보여 준 뒤 글쓰기 영역을 닫고 목록 맨 위로 돌아간다
         setTimeout(function () { setWriteOpen(false, false); try { listCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 1500);
