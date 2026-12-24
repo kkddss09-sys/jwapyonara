@@ -29,6 +29,15 @@
     },
     puzzleSlowScale: 1.0, // 1.0 = 긋는 중에도 원래 속도 (사용자 요청 2026-12-25)
 
+    // 칼 보석 설정
+    swordGem: {
+      rate: 0.18,
+      targets: { 3: 1, 4: 2, 5: 3, extraPerTile: 1 },
+      pct: { 3: 0.65, 4: 1.00, 5: 1.40, extraPerTile: 0.40 },
+      bossCapPct: 0.22,
+      enemyBaseHp: 46 // 칼이 켜진 판의 1웨이브 적 체력
+    },
+
     // 핵 경보 설정
     nukeWaves: [3, 6, 9],
     nukeWarningSec: 6,

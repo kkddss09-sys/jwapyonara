@@ -59,8 +59,13 @@
     function playEventSound(name, payload) {
       if (bus && !bus.isEnabled('audio')) return;
       if (name === 'puzzle:cleared') {
-        playTone(523.25, 0.09, 'triangle', 0.08, 0);
-        playTone(659.25, 0.12, 'triangle', 0.08, 0.06);
+        if (payload && (payload.isSword || payload.type === 4)) {
+          playTone(880, 0.06, 'sawtooth', 0.07, 0);
+          playTone(330, 0.1, 'triangle', 0.08, 0.04);
+        } else {
+          playTone(523.25, 0.09, 'triangle', 0.08, 0);
+          playTone(659.25, 0.12, 'triangle', 0.08, 0.06);
+        }
       } else if (name === 'defense:summoned') {
         var tier = payload && payload.unit ? payload.unit.tier : 1;
         playTone(440, 0.08, 'sine', 0.07, 0);

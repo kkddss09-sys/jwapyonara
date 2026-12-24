@@ -81,6 +81,13 @@
     var spawnedInWave = 0;
     var totalInWave = 0;
     var waveHp = waveBaseHp;
+
+    // 칼 보석이 켜져 있을 때만 적 기본 체력을 올린다 (끄거나 파일을 빼면 원래 값)
+    function baseHp() {
+      var sg = tuning.swordGem;
+      var on = sg && sg.enemyBaseHp && root.CoordSwordGem && (!bus || bus.isEnabled('swordGem'));
+      return on ? sg.enemyBaseHp : waveBaseHp;
+    }
     var spawnTimer = 0;
     var spawnInterval = 1;
     var waveGapTimer = 0;
@@ -124,8 +131,8 @@
       var activeGrowth = difficulty ? difficulty.get().waveHpGrowth : waveHpGrowth;
       var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
       var hpMult = pfMods ? pfMods.enemyHpMult : 1;
-      var normalHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
-      waveHp = Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1) * hpMult);
+      var normalHp = Math.round(baseHp() * Math.pow(waveHpGrowth, wave - 1));
+      waveHp = Math.round(baseHp() * Math.pow(activeGrowth, wave - 1) * hpMult);
       spawnInterval = (waveDurationSec * 0.72) / Math.max(1, totalInWave);
       spawnTimer = 0.2;
       bossSpec = bossPart ? bossPart.forWave(wave) : null;
@@ -199,10 +206,10 @@
         var activeGrowth = difficulty ? difficulty.get().waveHpGrowth : waveHpGrowth;
         var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
         var hpMult = pfMods ? pfMods.enemyHpMult : 1;
-        var normalHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
+        var normalHp = Math.round(baseHp() * Math.pow(waveHpGrowth, wave - 1));
         totalInWave = typeof s.totalInWave === 'number' ? s.totalInWave : (waveBaseCount + (wave - 1) * waveCountGrowth);
         spawnedInWave = Math.max(0, Number(s.spawnedInWave) || 0);
-        waveHp = typeof s.waveHp === 'number' ? s.waveHp : Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1) * hpMult);
+        waveHp = typeof s.waveHp === 'number' ? s.waveHp : Math.round(baseHp() * Math.pow(activeGrowth, wave - 1) * hpMult);
         spawnInterval = typeof s.spawnInterval === 'number' ? s.spawnInterval : (waveDurationSec * 0.72) / Math.max(1, totalInWave);
         spawnTimer = typeof s.spawnTimer === 'number' ? s.spawnTimer : 0.2;
         waveGapTimer = Math.max(0, Number(s.waveGapTimer) || 0);

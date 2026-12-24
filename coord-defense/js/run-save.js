@@ -77,7 +77,7 @@
         saveNow();
       }, 'runSave');
 
-      ['wave:cleared', 'defense:coinsChanged', 'defense:stateChanged', 'defense:enemyDamaged',
+      ['wave:cleared', 'puzzle:cleared', 'defense:coinsChanged', 'defense:stateChanged', 'defense:enemyDamaged',
         'enemy:killed', 'enemy:leaked', 'wave:heal', 'boss:appeared', 'boss:defeated', 'skill:picked']
         .forEach(function (evt) {
           bus.on(evt, saveNow, 'runSave');

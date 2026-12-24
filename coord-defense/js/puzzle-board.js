@@ -37,12 +37,19 @@
     var bus = opts.bus;
     var tuning = opts.tuning || root.TUNING_DATA || {};
     var rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
+    var swordGem = opts.swordGem || null;
 
     var mods = opts.mods || { get: function () { return 0; } };
 
     // 화면 예상값·실제 지급·봇이 모두 이 함수 하나를 쓴다
-    function coinsFor(length) {
+    function coinsFor(length, type) {
+      if (swordGem && swordGem.isEnabled() && type === swordGem.SWORD_TYPE) return 0;
       return Math.round(calculateCoins(length, tuning) * (1 + mods.get('puzzleCoin')));
+    }
+
+    function getTileInfo(type) {
+      if (swordGem && type === swordGem.SWORD_TYPE) return swordGem.TILE_INFO;
+      return TILE_TYPES[type] || TILE_TYPES[0];
     }
 
     var size = tuning.puzzleGridSize || 5;
@@ -91,6 +98,9 @@
     }
 
     function randomType() {
+      if (swordGem && swordGem.isEnabled()) {
+        return swordGem.pickTile(rng, numTypes);
+      }
       return Math.floor(rng() * numTypes);
     }
 
@@ -263,22 +273,55 @@
           }
         }
         if (valid) {
-          var coins = coinsFor(currentChain.length);
+          var isSword = Boolean(swordGem && swordGem.isEnabled() && baseType === swordGem.SWORD_TYPE);
+          var coins = isSword ? 0 : coinsFor(currentChain.length, baseType);
           applyGravityAndRefill(currentChain);
           if (bus) {
             bus.emit('puzzle:cleared', {
               length: currentChain.length,
               coinsEarned: coins,
-              type: baseType
+              type: baseType,
+              isSword: isSword
             });
           }
           render();
-          return { cleared: true, length: currentChain.length, coinsEarned: coins };
+          return { cleared: true, length: currentChain.length, coinsEarned: coins, isSword: isSword };
         }
       }
 
       render();
       return { cleared: false, length: currentChain.length, coinsEarned: 0 };
+    }
+
+    function restoreGrid(savedGrid) {
+      if (!Array.isArray(savedGrid) || savedGrid.length !== size) {
+        initGrid();
+        return false;
+      }
+      var swordOn = Boolean(swordGem && swordGem.isEnabled());
+      var next = [];
+      for (var r = 0; r < size; r++) {
+        if (!Array.isArray(savedGrid[r]) || savedGrid[r].length !== size) {
+          initGrid();
+          return false;
+        }
+        var row = [];
+        for (var c = 0; c < size; c++) {
+          var v = savedGrid[r][c];
+          if (swordGem && v === swordGem.SWORD_TYPE) {
+            row.push(swordOn ? v : Math.floor(rng() * numTypes));
+          } else if (typeof v === 'number' && v >= 0 && v < numTypes && Math.floor(v) === v) {
+            row.push(v);
+          } else {
+            initGrid();
+            return false;
+          }
+        }
+        next.push(row);
+      }
+      grid = next;
+      ensureValidMove();
+      return true;
     }
 
     function setGridForTest(newGrid) {
@@ -321,7 +364,7 @@
           var cellEl = cells[idx];
           if (!cellEl) continue;
           var type = grid[r][c];
-          var info = TILE_TYPES[type] || TILE_TYPES[0];
+          var info = getTileInfo(type);
           var selectedIdx = inChain(r, c);
 
           cellEl.textContent = info.symbol;
@@ -351,7 +394,7 @@
           var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
           poly.setAttribute('points', points.join(' '));
           poly.setAttribute('fill', 'none');
-          var lineColor = TILE_TYPES[grid[chain[0].r][chain[0].c]].color;
+          var lineColor = getTileInfo(grid[chain[0].r][chain[0].c]).color;
           poly.setAttribute('stroke', lineColor);
           poly.setAttribute('stroke-width', '3.5');
           poly.setAttribute('stroke-linecap', 'round');
@@ -364,8 +407,13 @@
         if (!enabled) {
           previewEl.textContent = '퍼즐 꺼짐: 자동 코인 +' + (tuning.autoCoinPerSec || 1) + '/초';
         } else if (chain.length >= minChain) {
-          var est = coinsFor(chain.length);
-          previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
+          var chainType = grid[chain[0].r][chain[0].c];
+          if (swordGem && swordGem.isEnabled() && chainType === swordGem.SWORD_TYPE) {
+            previewEl.textContent = '⚔ ' + chain.length + '칸 연결! 맨 앞 ' + swordGem.calcTargets(chain.length) + '명 베기';
+          } else {
+            var est = coinsFor(chain.length, chainType);
+            previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
+          }
         } else if (chain.length > 0) {
           previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
         } else {
@@ -518,6 +566,19 @@
       }, 'puzzle');
       bus.on('module:toggled', function (env) {
         if (env.payload.module === 'puzzle') render();
+        if (env.payload.module === 'swordGem') {
+          if (!env.payload.enabled && swordGem) {
+            for (var r = 0; r < size; r++) {
+              for (var c = 0; c < size; c++) {
+                if (grid[r][c] === swordGem.SWORD_TYPE) {
+                  grid[r][c] = Math.floor(rng() * numTypes);
+                }
+              }
+            }
+            ensureValidMove();
+          }
+          render();
+        }
       });
     }
 
@@ -529,6 +590,7 @@
       extendDrag: extendDrag,
       endDrag: endDrag,
       getGrid: getGrid,
+      restoreGrid: restoreGrid,
       setGridForTest: setGridForTest,
       hasValidMove: hasValidMove,
       initGrid: initGrid,

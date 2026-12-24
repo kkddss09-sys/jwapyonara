@@ -10,7 +10,7 @@
 
   root.CoordArt.add('skillfx', function (A) {
     var list = [], buffs = {}, frost = -1e9;
-    var MS = { boom: 300, chain: 230, meteor: 620, fire: 380, shell: 260 };
+    var MS = { boom: 300, chain: 230, meteor: 620, fire: 380, shell: 260, slash: 360 };
 
     function drawOne(ctx, e) {
       var t = (A.now - e.t) / (MS[e.kind] || 300);
@@ -52,6 +52,32 @@
       } else if (e.kind === 'shell') {
         if (t < 0.45) { ctx.globalAlpha = 1; var fy = y - 110 * (1 - t / 0.45); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,220,120,.7)'; ctx.beginPath(); ctx.moveTo(x + 4, fy - 26); ctx.lineTo(x, fy); ctx.stroke(); A.ell(ctx, x, fy, 5, 7, '#3b3558', 2); }
         else { q = (t - 0.45) / 0.55; ctx.globalAlpha = 1 - q; A.star(ctx, x, y - 4, 10 + 14 * q, 0.5, 8, e.t); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#ff6a2b'; ctx.stroke(); }
+      } else if (e.kind === 'slash') {
+        var len = e.length || 3;
+        var rad = 24 + Math.min(4, len - 3) * 6;
+        if (!e.hit) {
+          e.hit = true;
+          if (A.burst) A.burst(x, y, ['#fff', '#ff476e', '#ffd23e'], len >= 5 ? 14 : 9, 130, 'star');
+          if (len >= 5) A.shake(3, 180);
+        }
+        ctx.save();
+        ctx.translate(x, y - 4);
+        ctx.globalAlpha = 1 - t * t;
+        ctx.lineCap = 'round';
+        var drawArc = function (ang) {
+          ctx.save();
+          ctx.rotate(ang);
+          var sweep = A.easeOut(Math.min(1, t * 2.2));
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, -1.1, -1.1 + 2.2 * sweep);
+          ctx.lineWidth = 11 * (1 - t * 0.4); ctx.strokeStyle = A.INK; ctx.stroke();
+          ctx.lineWidth = 7 * (1 - t * 0.4); ctx.strokeStyle = '#ff476e'; ctx.stroke();
+          ctx.lineWidth = 3 * (1 - t * 0.4); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          ctx.restore();
+        };
+        drawArc(-0.55);
+        if (len >= 4) drawArc(0.95);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
       return true;

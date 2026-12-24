@@ -14,7 +14,8 @@
       { c: ['#d6fbff', '#45b8ff', '#1553c9'], glow: '#7fe0ff' },
       { c: ['#fff0b0', '#ffa030', '#d6480f'], glow: '#ffd36b' },
       { c: ['#dcffb0', '#45d96a', '#0b8a56'], glow: '#a6ff9a' },
-      { c: ['#ffd9ff', '#c169ff', '#6a24c4'], glow: '#eab0ff' }
+      { c: ['#ffd9ff', '#c169ff', '#6a24c4'], glow: '#eab0ff' },
+      { c: ['#ffe4ec', '#ff476e', '#9f1239'], glow: '#ff6b8b' }
     ];
     var cv = null, g = null, els = null, view = null, raf = 0, sig = '', on = false;
     var cellPx = BOARD / 5;
@@ -22,15 +23,16 @@
     var fall = null;   // { t, from:[[이전 줄]] }
     var bits = [], pops = [], glint = null, glintTimer = 0, lastT = 0;
 
-    // ---------- 보석 4종 (색 + 모양이 모두 다름) ----------
+    // ---------- 보석 4종 + 칼 보석 1종 (색 + 모양이 모두 다름) ----------
     function gemPath(type) {
       if (type === 0) return 'M50 8 C74 8 92 26 92 50 C92 74 74 92 50 92 C26 92 8 74 8 50 C8 26 26 8 50 8 Z';
       if (type === 1) return 'M28 10 L72 10 L90 28 L90 72 L72 90 L28 90 L10 72 L10 28 Z';
       if (type === 2) return 'M50 6 Q56 6 60 13 L93 76 Q97 88 84 90 L16 90 Q3 88 7 76 L40 13 Q44 6 50 6 Z';
+      if (type === 4) return 'M88 12 L68 15 L36 47 L26 37 L19 44 L29 54 L13 70 L10 82 L18 90 L30 87 L46 71 L56 81 L63 74 L53 64 L85 32 Z';
       return 'M50 3 L88 38 L50 97 L12 38 Z';
     }
     function drawGem(c, type) {
-      var G = GEM[type];
+      var G = GEM[type] || GEM[0];
       A.shape(c, gemPath(type), A.lin(c, 20, 5, 75, 95, G.c), 7, '#2a1a45');
       c.save();
       c.clip(new Path2D(gemPath(type)));
@@ -48,6 +50,11 @@
         A.shape(c, 'M50 6 L50 40 L74 74 L96 90 Z', 'rgba(0,70,50,.16)');
         A.shape(c, 'M4 92 L26 74 L74 74 L96 92 Z', 'rgba(0,70,50,.34)');
         A.shape(c, 'M50 40 L26 74 L74 74 Z', A.lin(c, 36, 40, 64, 76, ['rgba(255,255,255,.62)', 'rgba(255,255,255,.05)']));
+      } else if (type === 4) {
+        A.shape(c, 'M88 12 L68 15 L36 47 L44 56 Z', 'rgba(255,255,255,.58)');
+        A.shape(c, 'M88 12 L85 32 L53 64 L44 56 Z', 'rgba(110,0,35,.32)');
+        A.shape(c, 'M26 37 L19 44 L56 81 L63 74 Z', A.lin(c, 22, 40, 60, 78, ['#fff0a0', '#ffd23e', '#d97706']));
+        A.ell(c, 18, 82, 9, 9, '#be123c');
       } else {
         A.shape(c, 'M50 3 L88 38 L68 38 L50 22 L32 38 L12 38 Z', 'rgba(255,255,255,.5)');
         A.shape(c, 'M12 38 L32 38 L50 97 Z', 'rgba(255,255,255,.18)');
@@ -57,6 +64,7 @@
       c.restore();
       if (type === 3) A.ell(c, 36, 30, 6, 3.6, '#fff');
       else if (type === 2) A.ell(c, 42, 27, 4, 7, '#fff');
+      else if (type === 4) A.ell(c, 68, 25, 6, 3.5, '#fff');
       else A.ell(c, 31, 26, 9, 5.5, 'rgba(255,255,255,.95)');
     }
     A.drawGem = drawGem; // 캐릭터 색 표시·도감이 같은 보석 그림을 쓴다
@@ -250,7 +258,7 @@
         if (u >= 1) { pops.splice(i, 1); continue; }
         busy = true;
         g.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
-        A.text(g, o.s, o.x, o.y - 24 * A.easeOut(u), 20 * A.easeBack(u * 4), '#ffe45c', A.INK, 6);
+        A.text(g, o.s, o.x, o.y - 24 * A.easeOut(u), 20 * A.easeBack(u * 4), o.color || '#ffe45c', A.INK, 6);
         g.globalAlpha = 1;
       }
       if (busy) wake();
@@ -303,7 +311,8 @@
             }
           });
           var e = lastChain[lastChain.length - 1];
-          pops.push({ s: '+' + p.coinsEarned, x: A.clamp(mid(e.c), 30, FULL - 30), y: Math.max(40, mid(e.r)), t: now });
+          var popText = p.coinsEarned > 0 ? ('+' + p.coinsEarned) : '⚔ 베기!';
+          pops.push({ s: popText, x: A.clamp(mid(e.c), 30, FULL - 30), y: Math.max(40, mid(e.r)), t: now, color: p.coinsEarned > 0 ? '#ffe45c' : '#ff6b8b' });
           fall = { t: now, from: planFall(lastChain, view.size) };
           wake();
         }

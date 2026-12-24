@@ -55,7 +55,8 @@
       };
     }
     g.commander = cd ? cd.createCommander(deps) : null;
-    g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(deps);
+    g.swordGem = root.CoordSwordGem ? root.CoordSwordGem.createSwordGem(deps) : null;
+    g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(Object.assign({ swordGem: g.swordGem }, deps));
     g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes, colorPower: g.colorPower });
     g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
     g.waveLoop = root.CoordWaveLoop.createWaveLoop({
@@ -95,6 +96,7 @@
         perkId: pfSel.perkId,
         flawId: pfSel.flawId,
         endless: Boolean(ws.endless),
+        puzzleGrid: g.puzzle && g.puzzle.getGrid ? g.puzzle.getGrid() : null,
         tainted: g.records ? g.records.isTainted() : false
       };
     };
@@ -178,7 +180,11 @@
       g.defense.reset();
       g.defense.setCoins(typeof snap.coins === 'number' ? snap.coins : (tuning.startCoins || 80));
       g.defense.restoreUnits(snap.units);
-      g.puzzle.initGrid();
+      if (Array.isArray(snap.puzzleGrid) && g.puzzle.restoreGrid) {
+        g.puzzle.restoreGrid(snap.puzzleGrid);
+      } else {
+        g.puzzle.initGrid();
+      }
       g.puzzle.render();
       g.waveLoop.restoreState(snap);
       // 핵 경보는 웨이브 복원 뒤에 되살린다 (웨이브 복원이 경보 느려짐을 끄기 때문)

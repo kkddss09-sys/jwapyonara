@@ -30,7 +30,9 @@
     bus.on('wave:enemiesUpdated', function (e) { enemies = e.payload.enemies || []; }, 'commander');
 
     bus.on('puzzle:cleared', function (e) {
-      if (job && job.id === 'gunner') shells = Math.min(24, shells + e.payload.length);
+      var p = e.payload || {};
+      if (p.isSword || p.type === 4) return;
+      if (job && job.id === 'gunner') shells = Math.min(24, shells + p.length);
     }, 'commander');
 
     bus.on('defense:merged', function (e) {
