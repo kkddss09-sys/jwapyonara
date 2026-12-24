@@ -26,7 +26,7 @@
 
     function power() { return 1 + mods.get('jobPower'); }
 
-    bus.on('wave:started', function (e) { waveHp = e.payload.enemyHp || waveHp; }, 'commander');
+    bus.on('wave:started', function (e) { waveHp = e.payload.baseEnemyHp || e.payload.enemyHp || waveHp; }, 'commander');
     bus.on('wave:enemiesUpdated', function (e) { enemies = e.payload.enemies || []; }, 'commander');
 
     bus.on('puzzle:cleared', function (e) {

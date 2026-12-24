@@ -25,6 +25,9 @@
 
     g.mods = root.CoordMods ? root.CoordMods.createMods({ bus: bus }) : null;
     g.save = root.CoordRpgSave ? root.CoordRpgSave.createRpgSave({ bus: bus, storage: o.storage, unlocks: unlocks }) : null;
+    g.difficulty = root.CoordDifficulty ? root.CoordDifficulty.createDifficulty({ bus: bus, tuning: tuning }) : null;
+    g.records = root.CoordRecordSave ? root.CoordRecordSave.createRecordSave({ bus: bus, storage: o.storage, rpgSave: g.save }) : null;
+    g.slowGauge = root.CoordSlowGauge ? root.CoordSlowGauge.createSlowGauge({ bus: bus, tuning: tuning }) : null;
     g.getLevel = function () { return o.level || (g.save ? g.save.getLevel() : 99); };
     var deps = { bus: bus, tuning: tuning, rng: rng, mods: g.mods || undefined, getLevel: g.getLevel };
 
@@ -43,8 +46,12 @@
     g.commander = cd ? cd.createCommander(deps) : null;
     g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(deps);
     g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes });
-    g.nuke = root.CoordNukeAlert.createNukeAlert(deps);
-    g.waveLoop = root.CoordWaveLoop.createWaveLoop({ bus: bus, tuning: tuning, boss: g.boss, status: g.status });
+    g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
+    g.waveLoop = root.CoordWaveLoop.createWaveLoop({
+      bus: bus, tuning: tuning, boss: g.boss, status: g.status,
+      difficulty: g.difficulty, slowGauge: g.slowGauge,
+      getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
+    });
     g.skills = sd ? sd.createSkillPick(Object.assign({ hasJob: function () { return Boolean(g.commander && g.commander.getJob()); } }, deps)) : null;
     g.audio = root.CoordAudioFx ? root.CoordAudioFx.createAudioFx({ bus: bus }) : null;
 
@@ -52,7 +59,13 @@
       if (!cd || !bus.isEnabled('commander')) return [];
       return cd.JOBS.map(function (j) { return Object.assign({ open: j.unlock <= g.getLevel() }, j); });
     };
-    g.start = function (jobId) {
+    g.start = function (jobId, diffId) {
+      if (g.difficulty) {
+        // 잠긴 난이도는 화면 밖에서 불러도 시작하지 않는다
+        if (diffId) g.difficulty.select(diffId);
+        if (g.records && !g.records.isUnlocked(g.difficulty.get().id)) g.difficulty.select('normal');
+        if (g.records) g.records.setLastDiff(g.difficulty.get().id);
+      }
       if (g.mods) g.mods.clear();
       if (g.commander) {
         var list = g.jobs().filter(function (j) { return j.open; });
@@ -63,6 +76,8 @@
       if (g.skills) g.skills.reset();
       if (g.status) g.status.reset();
       if (g.heroes) g.heroes.reset();
+      if (g.slowGauge) g.slowGauge.reset();
+      if (g.records) g.records.resetRun();
       g.nuke.reset();
       g.defense.reset();
       g.puzzle.initGrid();

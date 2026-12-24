@@ -18,6 +18,7 @@
     var zoneSize = tuning.nukeZoneSize || 2;
     var nukeWaves = tuning.nukeWaves || [3, 6, 9];
     var warningSec = tuning.nukeWarningSec || 6;
+    var difficulty = opts.difficulty || null;
 
     var latestUnits = [];
     var activeNuke = null; // { zone: { col, row, size }, remainingSec, totalSec }
@@ -136,7 +137,8 @@
 
       bus.on('wave:started', function (env) {
         var wave = env.payload.wave;
-        if (nukeWaves.indexOf(wave) !== -1) {
+        var waves = (difficulty ? difficulty.get().nukeWaves : null) || nukeWaves;
+        if (waves.indexOf(wave) !== -1) {
           triggerWarning();
         }
       }, 'nuke');

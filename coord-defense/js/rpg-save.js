@@ -21,7 +21,8 @@
   function xpFor(result) {
     if (result.practiceMode) return 0;
     var cleared = result.victory ? result.wave : Math.max(0, result.wave - 1);
-    return 10 + cleared * 10 + (result.bosses || 0) * 25 + (result.victory ? 40 : 0);
+    var base = 10 + cleared * 10 + (result.bosses || 0) * 25 + (result.victory ? 40 : 0);
+    return Math.round(base * (typeof result.xpMult === 'number' ? result.xpMult : 1));
   }
 
   function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e7) : 0; }
@@ -46,7 +47,7 @@
     bus.on('boss:defeated', function () { bosses++; }, 'rpg');
     bus.on('game:over', function (e) {
       var p = e.payload, before = levelOf(data.xp).level;
-      var gained = xpFor({ practiceMode: p.practiceMode, victory: p.victory, wave: p.wave, bosses: bosses });
+      var gained = xpFor({ practiceMode: p.practiceMode, victory: p.victory, wave: p.wave, bosses: bosses, xpMult: p.xpMult });
       bosses = 0;
       if (gained) {
         data.xp += gained; data.games++;

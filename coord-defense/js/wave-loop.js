@@ -55,6 +55,9 @@
 
     var bossPart = opts.boss || null;
     var status = opts.status || null;
+    var difficulty = opts.difficulty || null;
+    var slowGauge = opts.slowGauge || null;
+    var getJobId = typeof opts.getJobId === 'function' ? opts.getJobId : null;
     var bossSpec = null; // 이번 웨이브에 아직 안 나온 보스
 
     var totalWaves = tuning.totalWaves || 10;
@@ -88,7 +91,7 @@
 
     function getTimeScale() {
       var scale = 1.0;
-      if (puzzleDragging) {
+      if (puzzleDragging && (!slowGauge || slowGauge.canSlow())) {
         scale = Math.min(scale, puzzleSlowScale);
       }
       if (nukeActive) {
@@ -115,7 +118,9 @@
       wave = waveNum;
       spawnedInWave = 0;
       totalInWave = waveBaseCount + (wave - 1) * waveCountGrowth;
-      waveHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
+      var activeGrowth = difficulty ? difficulty.get().waveHpGrowth : waveHpGrowth;
+      var normalHp = Math.round(waveBaseHp * Math.pow(waveHpGrowth, wave - 1));
+      waveHp = Math.round(waveBaseHp * Math.pow(activeGrowth, wave - 1));
       spawnInterval = (waveDurationSec * 0.72) / Math.max(1, totalInWave);
       spawnTimer = 0.2;
       bossSpec = bossPart ? bossPart.forWave(wave) : null;
@@ -126,7 +131,8 @@
           wave: wave,
           totalWaves: totalWaves,
           enemyCount: totalInWave,
-          enemyHp: waveHp
+          enemyHp: waveHp,
+          baseEnemyHp: normalHp
         });
       }
       emitState();
@@ -145,6 +151,7 @@
       nukeActive = false;
       autoCoinAcc = 0;
       waveGapTimer = 0;
+      if (slowGauge) slowGauge.reset();
 
       if (bus && !bus.isEnabled('wave')) {
         emitState();
@@ -192,12 +199,16 @@
       gameOver = true;
       victory = isVictory;
       var practice = bus ? !bus.isEnabled('defense') || !bus.isEnabled('wave') : false;
+      var diff = difficulty ? difficulty.get() : null;
       if (bus) {
         bus.emit('game:over', {
           victory: isVictory,
           wave: wave,
           lives: lives,
-          practiceMode: practice
+          practiceMode: practice,
+          diffId: diff ? diff.id : 'normal',
+          xpMult: diff ? diff.xpMult : 1,
+          jobId: getJobId ? getJobId() : ''
         });
       }
       emitState();
@@ -205,6 +216,10 @@
 
     function tick(dt) {
       if (!running || gameOver) return;
+
+      var prevScale = getTimeScale();
+      if (slowGauge) slowGauge.tick(dt);
+      if (getTimeScale() !== prevScale) emitState();
 
       // 퍼즐 조각이 꺼졌을 때 자동 코인 지급
       if (bus && !bus.isEnabled('puzzle')) {
