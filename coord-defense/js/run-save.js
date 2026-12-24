@@ -127,7 +127,7 @@
     btn.type = 'button';
     btn.className = 'primary-btn';
     btn.style.cssText = 'margin-top:6px;background:linear-gradient(#93c5fd,#3b82f6)!important;box-shadow:inset 0 -5px 0 #1d4ed8!important;color:#fff!important;font-size:15px!important;padding:10px 18px 13px!important;display:none';
-    opts.startOverlay.insertBefore(btn, opts.startBtn.nextSibling);
+    opts.startOverlay.insertBefore(btn, opts.startBtn); // 시작 단추 위: 낮은 화면에서도 보이게
 
     function refreshBtn() {
       var saved = (!bus || bus.isEnabled('runSave')) ? runSave.load() : null;
