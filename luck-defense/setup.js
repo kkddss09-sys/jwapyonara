@@ -817,6 +817,21 @@
   }
 
   // ===== LuckGame 포장 =====
+  // 보존된 옛 규칙 조각(rules-<모드>-v<버전>.js)을 이름으로 찾는다. 없으면 null(지금 규칙을 쓴다).
+  function findArchivedRules(mode, version) {
+    if ((mode !== 'branch' && mode !== 'reverse' && mode !== 'inf') || !Number.isInteger(version)) return null;
+    var name = 'LUCK_DEFENSE_RULES_' + mode.toUpperCase() + '_V' + version;
+    var g = typeof globalThis !== 'undefined' ? globalThis : {};
+    if (g[name]) return g[name];
+    if (typeof require === 'function') {
+      try {
+        var mod = require('./rules-' + mode + '-v' + version + '.js');
+        return (mod && mod[name]) || g[name] || null;
+      } catch (_e) {}
+    }
+    return null;
+  }
+
   function resolveBaseRules(baseRules, mode) {
     if (baseRules) {
       return baseRules;
@@ -992,6 +1007,9 @@
           } else if (savedRulesVersion === 4 && typeof getRulesInfV4 === 'function') {
             resolved = getRulesInfV4();
           }
+        }
+        if (!resolved && savedRulesVersion !== null) {
+          resolved = findArchivedRules(restoreMode, savedRulesVersion);
         }
         if (!resolved) {
           resolved = resolveBaseRules(baseRules, restoreMode);

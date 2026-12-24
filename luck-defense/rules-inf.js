@@ -1,7 +1,7 @@
 // rules-inf.json 내용 그대로 (file:// 실행용)
 window.LUCK_DEFENSE_RULES_INF = {
   "_note": "시험 전 예시값 — 이 파일의 모든 수치는 시험 전 예시이며 균형 시험 및 플레이 시험 후 조정될 수 있습니다.",
-  "rulesVersion": 5,
+  "rulesVersion": 6,
   "defaultSeed": 20261217,
   "tickMs": 50,
   "totalWaves": 500,
@@ -685,7 +685,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 10,
-      "hpMult": 5.892,
+      "hpMult": 6.031,
       "speedMult": 1.05,
       "rewardMult": 0.65,
       "groups": [
@@ -701,7 +701,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 11,
-      "hpMult": 5.564,
+      "hpMult": 5.826,
       "speedMult": 1.06,
       "rewardMult": 0.65,
       "groups": [
@@ -717,7 +717,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 12,
-      "hpMult": 6.414,
+      "hpMult": 6.862,
       "speedMult": 1.06,
       "rewardMult": 0.68,
       "groups": [
@@ -733,7 +733,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 13,
-      "hpMult": 7.314,
+      "hpMult": 7.991,
       "speedMult": 1.08,
       "rewardMult": 0.68,
       "groups": [
@@ -749,7 +749,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 14,
-      "hpMult": 8.361,
+      "hpMult": 9.322,
       "speedMult": 1.08,
       "rewardMult": 0.7,
       "groups": [
@@ -765,7 +765,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 15,
-      "hpMult": 9.476,
+      "hpMult": 10.775,
       "speedMult": 1.1,
       "rewardMult": 0.72,
       "groups": [
@@ -785,7 +785,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 16,
-      "hpMult": 10.824,
+      "hpMult": 12.543,
       "speedMult": 1.1,
       "rewardMult": 0.72,
       "groups": [
@@ -801,7 +801,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 17,
-      "hpMult": 12.382,
+      "hpMult": 14.613,
       "speedMult": 1.12,
       "rewardMult": 0.75,
       "groups": [
@@ -817,7 +817,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 18,
-      "hpMult": 14.154,
+      "hpMult": 17.004,
       "speedMult": 1.12,
       "rewardMult": 0.75,
       "groups": [
@@ -833,7 +833,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 19,
-      "hpMult": 16.129,
+      "hpMult": 19.714,
       "speedMult": 1.14,
       "rewardMult": 0.78,
       "groups": [
@@ -849,7 +849,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 20,
-      "hpMult": 18.41,
+      "hpMult": 22.881,
       "speedMult": 1.14,
       "rewardMult": 0.85,
       "groups": [
@@ -865,7 +865,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 21,
-      "hpMult": 19.76,
+      "hpMult": 24.96,
       "speedMult": 1.15,
       "rewardMult": 0.85,
       "groups": [
@@ -881,7 +881,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 22,
-      "hpMult": 22.305,
+      "hpMult": 28.623,
       "speedMult": 1.16,
       "rewardMult": 0.88,
       "groups": [
@@ -897,7 +897,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 23,
-      "hpMult": 25.225,
+      "hpMult": 32.869,
       "speedMult": 1.16,
       "rewardMult": 0.9,
       "groups": [
@@ -913,7 +913,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 24,
-      "hpMult": 28.527,
+      "hpMult": 37.729,
       "speedMult": 1.18,
       "rewardMult": 0.93,
       "groups": [
@@ -929,7 +929,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 25,
-      "hpMult": 32.129,
+      "hpMult": 43.114,
       "speedMult": 1.18,
       "rewardMult": 0.95,
       "groups": [
@@ -949,7 +949,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 26,
-      "hpMult": 35.82,
+      "hpMult": 48.748,
       "speedMult": 1.2,
       "rewardMult": 0.97,
       "groups": [
@@ -965,7 +965,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 27,
-      "hpMult": 39.833,
+      "hpMult": 54.959,
       "speedMult": 1.2,
       "rewardMult": 1,
       "groups": [
@@ -981,7 +981,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 28,
-      "hpMult": 44.145,
+      "hpMult": 61.729,
       "speedMult": 1.22,
       "rewardMult": 1.05,
       "groups": [
@@ -997,7 +997,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 29,
-      "hpMult": 48.954,
+      "hpMult": 69.352,
       "speedMult": 1.22,
       "rewardMult": 1.1,
       "groups": [
@@ -1013,7 +1013,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 30,
-      "hpMult": 63.164,
+      "hpMult": 90.626,
       "speedMult": 1.25,
       "rewardMult": 1.25,
       "groups": [
@@ -1030,7 +1030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 31,
-      "hpMult": 69.165,
+      "hpMult": 99.235,
       "speedMult": 1.25,
       "rewardMult": 1.27,
       "groups": [
@@ -1050,7 +1050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 32,
-      "hpMult": 75.736,
+      "hpMult": 108.662,
       "speedMult": 1.26,
       "rewardMult": 1.29,
       "groups": [
@@ -1070,7 +1070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 33,
-      "hpMult": 82.931,
+      "hpMult": 118.985,
       "speedMult": 1.26,
       "rewardMult": 1.31,
       "groups": [
@@ -1090,7 +1090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 34,
-      "hpMult": 90.809,
+      "hpMult": 130.289,
       "speedMult": 1.27,
       "rewardMult": 1.33,
       "groups": [
@@ -1110,7 +1110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 35,
-      "hpMult": 99.436,
+      "hpMult": 142.666,
       "speedMult": 1.27,
       "rewardMult": 1.35,
       "groups": [
@@ -1134,7 +1134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 36,
-      "hpMult": 108.882,
+      "hpMult": 156.219,
       "speedMult": 1.28,
       "rewardMult": 1.37,
       "groups": [
@@ -1154,7 +1154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 37,
-      "hpMult": 119.226,
+      "hpMult": 171.06,
       "speedMult": 1.28,
       "rewardMult": 1.39,
       "groups": [
@@ -1174,7 +1174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 38,
-      "hpMult": 130.552,
+      "hpMult": 187.311,
       "speedMult": 1.29,
       "rewardMult": 1.41,
       "groups": [
@@ -1194,7 +1194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 39,
-      "hpMult": 142.954,
+      "hpMult": 205.106,
       "speedMult": 1.29,
       "rewardMult": 1.43,
       "groups": [
@@ -1214,7 +1214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 40,
-      "hpMult": 156.535,
+      "hpMult": 224.591,
       "speedMult": 1.3,
       "rewardMult": 1.45,
       "groups": [
@@ -1230,7 +1230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 41,
-      "hpMult": 171.406,
+      "hpMult": 245.927,
       "speedMult": 1.3,
       "rewardMult": 1.47,
       "groups": [
@@ -1250,7 +1250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 42,
-      "hpMult": 187.69,
+      "hpMult": 269.29,
       "speedMult": 1.31,
       "rewardMult": 1.49,
       "groups": [
@@ -1270,7 +1270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 43,
-      "hpMult": 205.521,
+      "hpMult": 294.873,
       "speedMult": 1.31,
       "rewardMult": 1.51,
       "groups": [
@@ -1290,7 +1290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 44,
-      "hpMult": 225.045,
+      "hpMult": 322.886,
       "speedMult": 1.32,
       "rewardMult": 1.53,
       "groups": [
@@ -1310,7 +1310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 45,
-      "hpMult": 246.424,
+      "hpMult": 353.56,
       "speedMult": 1.32,
       "rewardMult": 1.55,
       "groups": [
@@ -1334,7 +1334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 46,
-      "hpMult": 269.834,
+      "hpMult": 387.148,
       "speedMult": 1.33,
       "rewardMult": 1.57,
       "groups": [
@@ -1354,7 +1354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 47,
-      "hpMult": 295.468,
+      "hpMult": 423.927,
       "speedMult": 1.33,
       "rewardMult": 1.59,
       "groups": [
@@ -1374,7 +1374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 48,
-      "hpMult": 323.537,
+      "hpMult": 464.2,
       "speedMult": 1.34,
       "rewardMult": 1.61,
       "groups": [
@@ -1394,7 +1394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 49,
-      "hpMult": 354.273,
+      "hpMult": 508.299,
       "speedMult": 1.34,
       "rewardMult": 1.63,
       "groups": [
@@ -1414,7 +1414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 50,
-      "hpMult": 387.929,
+      "hpMult": 556.587,
       "speedMult": 1.35,
       "rewardMult": 1.65,
       "groups": [
@@ -1430,7 +1430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 51,
-      "hpMult": 424.782,
+      "hpMult": 609.463,
       "speedMult": 1.35,
       "rewardMult": 1.67,
       "groups": [
@@ -1450,7 +1450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 52,
-      "hpMult": 465.136,
+      "hpMult": 667.362,
       "speedMult": 1.36,
       "rewardMult": 1.69,
       "groups": [
@@ -1470,7 +1470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 53,
-      "hpMult": 509.324,
+      "hpMult": 730.761,
       "speedMult": 1.36,
       "rewardMult": 1.71,
       "groups": [
@@ -1490,7 +1490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 54,
-      "hpMult": 557.71,
+      "hpMult": 800.183,
       "speedMult": 1.37,
       "rewardMult": 1.73,
       "groups": [
@@ -1510,7 +1510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 55,
-      "hpMult": 610.692,
+      "hpMult": 876.2,
       "speedMult": 1.37,
       "rewardMult": 1.75,
       "groups": [
@@ -1534,7 +1534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 56,
-      "hpMult": 668.708,
+      "hpMult": 959.439,
       "speedMult": 1.38,
       "rewardMult": 1.77,
       "groups": [
@@ -1554,7 +1554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 57,
-      "hpMult": 732.235,
+      "hpMult": 1050.586,
       "speedMult": 1.38,
       "rewardMult": 1.79,
       "groups": [
@@ -1574,7 +1574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 58,
-      "hpMult": 801.797,
+      "hpMult": 1150.392,
       "speedMult": 1.39,
       "rewardMult": 1.81,
       "groups": [
@@ -1594,7 +1594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 59,
-      "hpMult": 877.968,
+      "hpMult": 1259.679,
       "speedMult": 1.39,
       "rewardMult": 1.83,
       "groups": [
@@ -1614,7 +1614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 60,
-      "hpMult": 961.375,
+      "hpMult": 1379.349,
       "speedMult": 1.4,
       "rewardMult": 1.85,
       "groups": [
@@ -1630,7 +1630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 61,
-      "hpMult": 1052.706,
+      "hpMult": 1510.387,
       "speedMult": 1.4,
       "rewardMult": 1.87,
       "groups": [
@@ -1650,7 +1650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 62,
-      "hpMult": 1152.713,
+      "hpMult": 1653.874,
       "speedMult": 1.41,
       "rewardMult": 1.89,
       "groups": [
@@ -1670,7 +1670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 63,
-      "hpMult": 1262.221,
+      "hpMult": 1810.992,
       "speedMult": 1.41,
       "rewardMult": 1.91,
       "groups": [
@@ -1690,7 +1690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 64,
-      "hpMult": 1382.132,
+      "hpMult": 1983.036,
       "speedMult": 1.42,
       "rewardMult": 1.93,
       "groups": [
@@ -1710,7 +1710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 65,
-      "hpMult": 1513.435,
+      "hpMult": 2171.424,
       "speedMult": 1.42,
       "rewardMult": 1.95,
       "groups": [
@@ -1734,7 +1734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 66,
-      "hpMult": 1657.211,
+      "hpMult": 2377.709,
       "speedMult": 1.43,
       "rewardMult": 1.97,
       "groups": [
@@ -1754,7 +1754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 67,
-      "hpMult": 1814.646,
+      "hpMult": 2603.591,
       "speedMult": 1.43,
       "rewardMult": 1.99,
       "groups": [
@@ -1774,7 +1774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 68,
-      "hpMult": 1987.037,
+      "hpMult": 2850.932,
       "speedMult": 1.44,
       "rewardMult": 2.01,
       "groups": [
@@ -1794,7 +1794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 69,
-      "hpMult": 2175.806,
+      "hpMult": 3121.771,
       "speedMult": 1.44,
       "rewardMult": 2.03,
       "groups": [
@@ -1814,7 +1814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 70,
-      "hpMult": 2382.508,
+      "hpMult": 3418.339,
       "speedMult": 1.45,
       "rewardMult": 2.05,
       "groups": [
@@ -1830,7 +1830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 71,
-      "hpMult": 2465.896,
+      "hpMult": 3537.981,
       "speedMult": 1.45,
       "rewardMult": 2.07,
       "groups": [
@@ -1850,7 +1850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 72,
-      "hpMult": 2552.202,
+      "hpMult": 3661.81,
       "speedMult": 1.46,
       "rewardMult": 2.09,
       "groups": [
@@ -1870,7 +1870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 73,
-      "hpMult": 2641.529,
+      "hpMult": 3789.973,
       "speedMult": 1.46,
       "rewardMult": 2.11,
       "groups": [
@@ -1890,7 +1890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 74,
-      "hpMult": 2733.983,
+      "hpMult": 3922.622,
       "speedMult": 1.47,
       "rewardMult": 2.13,
       "groups": [
@@ -1910,7 +1910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 75,
-      "hpMult": 2829.672,
+      "hpMult": 4059.914,
       "speedMult": 1.47,
       "rewardMult": 2.15,
       "groups": [
@@ -1934,7 +1934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 76,
-      "hpMult": 2928.711,
+      "hpMult": 4202.011,
       "speedMult": 1.48,
       "rewardMult": 2.17,
       "groups": [
@@ -1954,7 +1954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 77,
-      "hpMult": 3031.216,
+      "hpMult": 4349.081,
       "speedMult": 1.48,
       "rewardMult": 2.19,
       "groups": [
@@ -1974,7 +1974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 78,
-      "hpMult": 3137.309,
+      "hpMult": 4501.299,
       "speedMult": 1.49,
       "rewardMult": 2.21,
       "groups": [
@@ -1994,7 +1994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 79,
-      "hpMult": 3247.115,
+      "hpMult": 4658.844,
       "speedMult": 1.49,
       "rewardMult": 2.23,
       "groups": [
@@ -2014,7 +2014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 80,
-      "hpMult": 3360.764,
+      "hpMult": 4821.904,
       "speedMult": 1.5,
       "rewardMult": 2.25,
       "groups": [
@@ -2030,7 +2030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 81,
-      "hpMult": 3478.391,
+      "hpMult": 4990.671,
       "speedMult": 1.5,
       "rewardMult": 2.27,
       "groups": [
@@ -2050,7 +2050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 82,
-      "hpMult": 3600.135,
+      "hpMult": 5165.344,
       "speedMult": 1.51,
       "rewardMult": 2.29,
       "groups": [
@@ -2070,7 +2070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 83,
-      "hpMult": 3726.14,
+      "hpMult": 5346.131,
       "speedMult": 1.51,
       "rewardMult": 2.31,
       "groups": [
@@ -2090,7 +2090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 84,
-      "hpMult": 3856.555,
+      "hpMult": 5533.246,
       "speedMult": 1.52,
       "rewardMult": 2.33,
       "groups": [
@@ -2110,7 +2110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 85,
-      "hpMult": 3991.534,
+      "hpMult": 5726.91,
       "speedMult": 1.52,
       "rewardMult": 2.35,
       "groups": [
@@ -2134,7 +2134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 86,
-      "hpMult": 4131.238,
+      "hpMult": 5927.352,
       "speedMult": 1.53,
       "rewardMult": 2.37,
       "groups": [
@@ -2154,7 +2154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 87,
-      "hpMult": 4275.831,
+      "hpMult": 6134.809,
       "speedMult": 1.53,
       "rewardMult": 2.39,
       "groups": [
@@ -2174,7 +2174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 88,
-      "hpMult": 4425.485,
+      "hpMult": 6349.527,
       "speedMult": 1.54,
       "rewardMult": 2.41,
       "groups": [
@@ -2194,7 +2194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 89,
-      "hpMult": 4580.377,
+      "hpMult": 6571.76,
       "speedMult": 1.54,
       "rewardMult": 2.43,
       "groups": [
@@ -2214,7 +2214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 90,
-      "hpMult": 4740.69,
+      "hpMult": 6801.772,
       "speedMult": 1.55,
       "rewardMult": 2.45,
       "groups": [
@@ -2230,7 +2230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 91,
-      "hpMult": 4906.614,
+      "hpMult": 7039.834,
       "speedMult": 1.55,
       "rewardMult": 2.47,
       "groups": [
@@ -2250,7 +2250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 92,
-      "hpMult": 5078.345,
+      "hpMult": 7286.228,
       "speedMult": 1.56,
       "rewardMult": 2.49,
       "groups": [
@@ -2270,7 +2270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 93,
-      "hpMult": 5256.087,
+      "hpMult": 7541.246,
       "speedMult": 1.56,
       "rewardMult": 2.51,
       "groups": [
@@ -2290,7 +2290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 94,
-      "hpMult": 5440.05,
+      "hpMult": 7805.19,
       "speedMult": 1.57,
       "rewardMult": 2.53,
       "groups": [
@@ -2310,7 +2310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 95,
-      "hpMult": 5630.452,
+      "hpMult": 8078.372,
       "speedMult": 1.57,
       "rewardMult": 2.55,
       "groups": [
@@ -2334,7 +2334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 96,
-      "hpMult": 5827.518,
+      "hpMult": 8361.115,
       "speedMult": 1.58,
       "rewardMult": 2.57,
       "groups": [
@@ -2354,7 +2354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 97,
-      "hpMult": 6031.481,
+      "hpMult": 8653.754,
       "speedMult": 1.58,
       "rewardMult": 2.59,
       "groups": [
@@ -2374,7 +2374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 98,
-      "hpMult": 6242.583,
+      "hpMult": 8956.635,
       "speedMult": 1.59,
       "rewardMult": 2.61,
       "groups": [
@@ -2394,7 +2394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 99,
-      "hpMult": 6461.073,
+      "hpMult": 9270.117,
       "speedMult": 1.59,
       "rewardMult": 2.63,
       "groups": [
@@ -2414,7 +2414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 100,
-      "hpMult": 6687.211,
+      "hpMult": 9594.571,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2430,7 +2430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 101,
-      "hpMult": 6820.955,
+      "hpMult": 9786.462,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2450,7 +2450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 102,
-      "hpMult": 6957.374,
+      "hpMult": 9982.191,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2470,7 +2470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 103,
-      "hpMult": 7096.521,
+      "hpMult": 10181.835,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2490,7 +2490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 104,
-      "hpMult": 7238.451,
+      "hpMult": 10385.472,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2510,7 +2510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 105,
-      "hpMult": 7383.22,
+      "hpMult": 10593.181,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2534,7 +2534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 106,
-      "hpMult": 7530.884,
+      "hpMult": 10805.045,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2554,7 +2554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 107,
-      "hpMult": 7681.502,
+      "hpMult": 11021.146,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2574,7 +2574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 108,
-      "hpMult": 7835.132,
+      "hpMult": 11241.569,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2594,7 +2594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 109,
-      "hpMult": 7991.835,
+      "hpMult": 11466.4,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2614,7 +2614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 110,
-      "hpMult": 8151.672,
+      "hpMult": 11695.728,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2630,7 +2630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 111,
-      "hpMult": 8314.705,
+      "hpMult": 11929.643,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2650,7 +2650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 112,
-      "hpMult": 8480.999,
+      "hpMult": 12168.236,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2670,7 +2670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 113,
-      "hpMult": 8650.619,
+      "hpMult": 12411.601,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2690,7 +2690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 114,
-      "hpMult": 8823.631,
+      "hpMult": 12659.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2710,7 +2710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 115,
-      "hpMult": 9000.104,
+      "hpMult": 12913.03,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2734,7 +2734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 116,
-      "hpMult": 9180.106,
+      "hpMult": 13171.291,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2754,7 +2754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 117,
-      "hpMult": 9363.708,
+      "hpMult": 13434.717,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2774,7 +2774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 118,
-      "hpMult": 9550.982,
+      "hpMult": 13703.411,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2794,7 +2794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 119,
-      "hpMult": 9742.002,
+      "hpMult": 13977.479,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2814,7 +2814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 120,
-      "hpMult": 9936.842,
+      "hpMult": 14257.029,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2830,7 +2830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 121,
-      "hpMult": 10135.579,
+      "hpMult": 14542.17,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2850,7 +2850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 122,
-      "hpMult": 10338.291,
+      "hpMult": 14833.013,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2870,7 +2870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 123,
-      "hpMult": 10545.057,
+      "hpMult": 15129.673,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2890,7 +2890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 124,
-      "hpMult": 10755.958,
+      "hpMult": 15432.266,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2910,7 +2910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 125,
-      "hpMult": 10971.077,
+      "hpMult": 15740.911,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2934,7 +2934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 126,
-      "hpMult": 11190.499,
+      "hpMult": 16055.729,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2954,7 +2954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 127,
-      "hpMult": 11414.309,
+      "hpMult": 16376.844,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2974,7 +2974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 128,
-      "hpMult": 11642.595,
+      "hpMult": 16704.381,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2994,7 +2994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 129,
-      "hpMult": 11875.447,
+      "hpMult": 17038.469,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3014,7 +3014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 130,
-      "hpMult": 12112.956,
+      "hpMult": 17379.238,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3030,7 +3030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 131,
-      "hpMult": 12355.215,
+      "hpMult": 17726.823,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3050,7 +3050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 132,
-      "hpMult": 12602.319,
+      "hpMult": 18081.359,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3070,7 +3070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 133,
-      "hpMult": 12854.365,
+      "hpMult": 18442.986,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3090,7 +3090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 134,
-      "hpMult": 13111.452,
+      "hpMult": 18811.846,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3110,7 +3110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 135,
-      "hpMult": 13373.681,
+      "hpMult": 19188.083,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3134,7 +3134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 136,
-      "hpMult": 13641.155,
+      "hpMult": 19571.845,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3154,7 +3154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 137,
-      "hpMult": 13913.978,
+      "hpMult": 19963.282,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3174,7 +3174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 138,
-      "hpMult": 14192.258,
+      "hpMult": 20362.548,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3194,7 +3194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 139,
-      "hpMult": 14476.103,
+      "hpMult": 20769.799,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3214,7 +3214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 140,
-      "hpMult": 14765.625,
+      "hpMult": 21185.195,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3230,7 +3230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 141,
-      "hpMult": 15060.938,
+      "hpMult": 21608.899,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3250,7 +3250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 142,
-      "hpMult": 15362.157,
+      "hpMult": 22041.077,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3270,7 +3270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 143,
-      "hpMult": 15669.4,
+      "hpMult": 22481.899,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3290,7 +3290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 144,
-      "hpMult": 15982.788,
+      "hpMult": 22931.537,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3310,7 +3310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 145,
-      "hpMult": 16302.444,
+      "hpMult": 23390.168,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3334,7 +3334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 146,
-      "hpMult": 16628.493,
+      "hpMult": 23857.971,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3354,7 +3354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 147,
-      "hpMult": 16961.063,
+      "hpMult": 24335.13,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3374,7 +3374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 148,
-      "hpMult": 17300.284,
+      "hpMult": 24821.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3394,7 +3394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 149,
-      "hpMult": 17646.29,
+      "hpMult": 25318.27,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3414,7 +3414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 150,
-      "hpMult": 17999.216,
+      "hpMult": 25824.635,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3430,7 +3430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 151,
-      "hpMult": 18359.2,
+      "hpMult": 26341.128,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3450,7 +3450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 152,
-      "hpMult": 18726.384,
+      "hpMult": 26867.951,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3470,7 +3470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 153,
-      "hpMult": 19100.912,
+      "hpMult": 27405.31,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3490,7 +3490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 154,
-      "hpMult": 19482.93,
+      "hpMult": 27953.416,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3510,7 +3510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 155,
-      "hpMult": 19872.589,
+      "hpMult": 28512.484,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3534,7 +3534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 156,
-      "hpMult": 20270.041,
+      "hpMult": 29082.734,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3554,7 +3554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 157,
-      "hpMult": 20675.442,
+      "hpMult": 29664.389,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3574,7 +3574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 158,
-      "hpMult": 21088.951,
+      "hpMult": 30257.677,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3594,7 +3594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 159,
-      "hpMult": 21510.73,
+      "hpMult": 30862.831,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3614,7 +3614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 160,
-      "hpMult": 21940.945,
+      "hpMult": 31480.088,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3630,7 +3630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 161,
-      "hpMult": 22379.764,
+      "hpMult": 32109.69,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3650,7 +3650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 162,
-      "hpMult": 22827.359,
+      "hpMult": 32751.884,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3670,7 +3670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 163,
-      "hpMult": 23283.906,
+      "hpMult": 33406.922,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3690,7 +3690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 164,
-      "hpMult": 23749.584,
+      "hpMult": 34075.06,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3710,7 +3710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 165,
-      "hpMult": 24224.576,
+      "hpMult": 34756.561,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3734,7 +3734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 166,
-      "hpMult": 24709.068,
+      "hpMult": 35451.692,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3754,7 +3754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 167,
-      "hpMult": 25203.249,
+      "hpMult": 36160.726,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3774,7 +3774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 168,
-      "hpMult": 25707.314,
+      "hpMult": 36883.941,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3794,7 +3794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 169,
-      "hpMult": 26221.46,
+      "hpMult": 37621.62,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3814,7 +3814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 170,
-      "hpMult": 26745.889,
+      "hpMult": 38374.052,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3830,7 +3830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 171,
-      "hpMult": 27280.807,
+      "hpMult": 39141.533,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3850,7 +3850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 172,
-      "hpMult": 27826.423,
+      "hpMult": 39924.364,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3870,7 +3870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 173,
-      "hpMult": 28382.951,
+      "hpMult": 40722.851,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3890,7 +3890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 174,
-      "hpMult": 28950.61,
+      "hpMult": 41537.308,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3910,7 +3910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 175,
-      "hpMult": 29529.622,
+      "hpMult": 42368.054,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3934,7 +3934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 176,
-      "hpMult": 30120.214,
+      "hpMult": 43215.415,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3954,7 +3954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 177,
-      "hpMult": 30722.618,
+      "hpMult": 44079.723,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3974,7 +3974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 178,
-      "hpMult": 31337.07,
+      "hpMult": 44961.317,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3994,7 +3994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 179,
-      "hpMult": 31963.811,
+      "hpMult": 45860.543,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4014,7 +4014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 180,
-      "hpMult": 32603.087,
+      "hpMult": 46777.754,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4030,7 +4030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 181,
-      "hpMult": 33255.149,
+      "hpMult": 47713.309,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4050,7 +4050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 182,
-      "hpMult": 33920.252,
+      "hpMult": 48667.575,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4070,7 +4070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 183,
-      "hpMult": 34598.657,
+      "hpMult": 49640.927,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4090,7 +4090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 184,
-      "hpMult": 35290.63,
+      "hpMult": 50633.746,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4110,7 +4110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 185,
-      "hpMult": 35996.443,
+      "hpMult": 51646.421,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4134,7 +4134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 186,
-      "hpMult": 36716.372,
+      "hpMult": 52679.349,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4154,7 +4154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 187,
-      "hpMult": 37450.699,
+      "hpMult": 53732.936,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4174,7 +4174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 188,
-      "hpMult": 38199.713,
+      "hpMult": 54807.595,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4194,7 +4194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 189,
-      "hpMult": 38963.707,
+      "hpMult": 55903.747,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4214,7 +4214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 190,
-      "hpMult": 39742.981,
+      "hpMult": 57021.822,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4230,7 +4230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 191,
-      "hpMult": 40537.841,
+      "hpMult": 58162.258,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4250,7 +4250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 192,
-      "hpMult": 41348.598,
+      "hpMult": 59325.503,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4270,7 +4270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 193,
-      "hpMult": 42175.57,
+      "hpMult": 60512.013,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4290,7 +4290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 194,
-      "hpMult": 43019.081,
+      "hpMult": 61722.253,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4310,7 +4310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 195,
-      "hpMult": 43879.463,
+      "hpMult": 62956.698,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4334,7 +4334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 196,
-      "hpMult": 44757.052,
+      "hpMult": 64215.832,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4354,7 +4354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 197,
-      "hpMult": 45652.193,
+      "hpMult": 65500.149,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4374,7 +4374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 198,
-      "hpMult": 46565.237,
+      "hpMult": 66810.152,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4394,7 +4394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 199,
-      "hpMult": 47496.542,
+      "hpMult": 68146.355,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4414,7 +4414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 200,
-      "hpMult": 48446.473,
+      "hpMult": 69509.282,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4430,7 +4430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 201,
-      "hpMult": 49415.402,
+      "hpMult": 70899.468,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4450,7 +4450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 202,
-      "hpMult": 50403.71,
+      "hpMult": 72317.457,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4470,7 +4470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 203,
-      "hpMult": 51411.784,
+      "hpMult": 73763.806,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4490,7 +4490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 204,
-      "hpMult": 52440.02,
+      "hpMult": 75239.082,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4510,7 +4510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 205,
-      "hpMult": 53488.82,
+      "hpMult": 76743.864,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4534,7 +4534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 206,
-      "hpMult": 54558.596,
+      "hpMult": 78278.741,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4554,7 +4554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 207,
-      "hpMult": 55649.768,
+      "hpMult": 79844.316,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4574,7 +4574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 208,
-      "hpMult": 56762.763,
+      "hpMult": 81441.202,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4594,7 +4594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 209,
-      "hpMult": 57898.018,
+      "hpMult": 83070.026,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4614,7 +4614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 210,
-      "hpMult": 59055.978,
+      "hpMult": 84731.427,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4630,7 +4630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 211,
-      "hpMult": 60237.098,
+      "hpMult": 86426.056,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4650,7 +4650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 212,
-      "hpMult": 61441.84,
+      "hpMult": 88154.577,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4670,7 +4670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 213,
-      "hpMult": 62670.677,
+      "hpMult": 89917.669,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4690,7 +4690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 214,
-      "hpMult": 63924.091,
+      "hpMult": 91716.022,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4710,7 +4710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 215,
-      "hpMult": 65202.573,
+      "hpMult": 93550.342,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4734,7 +4734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 216,
-      "hpMult": 66506.624,
+      "hpMult": 95421.349,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4754,7 +4754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 217,
-      "hpMult": 67836.756,
+      "hpMult": 97329.776,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4774,7 +4774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 218,
-      "hpMult": 69193.491,
+      "hpMult": 99276.372,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4794,7 +4794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 219,
-      "hpMult": 70577.361,
+      "hpMult": 101261.899,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4814,7 +4814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 220,
-      "hpMult": 71988.908,
+      "hpMult": 103287.137,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4830,7 +4830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 221,
-      "hpMult": 73428.686,
+      "hpMult": 105352.88,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4850,7 +4850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 222,
-      "hpMult": 74897.26,
+      "hpMult": 107459.938,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4870,7 +4870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 223,
-      "hpMult": 76395.205,
+      "hpMult": 109609.137,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4890,7 +4890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 224,
-      "hpMult": 77923.109,
+      "hpMult": 111801.32,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4910,7 +4910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 225,
-      "hpMult": 79481.571,
+      "hpMult": 114037.346,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4934,7 +4934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 226,
-      "hpMult": 81071.202,
+      "hpMult": 116318.093,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4954,7 +4954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 227,
-      "hpMult": 82692.626,
+      "hpMult": 118644.455,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4974,7 +4974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 228,
-      "hpMult": 84346.479,
+      "hpMult": 121017.344,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4994,7 +4994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 229,
-      "hpMult": 86033.409,
+      "hpMult": 123437.691,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5014,7 +5014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 230,
-      "hpMult": 87754.077,
+      "hpMult": 125906.445,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5030,7 +5030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 231,
-      "hpMult": 89509.159,
+      "hpMult": 128424.574,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5050,7 +5050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 232,
-      "hpMult": 91299.342,
+      "hpMult": 130993.065,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5070,7 +5070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 233,
-      "hpMult": 93125.329,
+      "hpMult": 133612.926,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5090,7 +5090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 234,
-      "hpMult": 94987.836,
+      "hpMult": 136285.185,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5110,7 +5110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 235,
-      "hpMult": 96887.593,
+      "hpMult": 139010.889,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5134,7 +5134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 236,
-      "hpMult": 98825.345,
+      "hpMult": 141791.107,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5154,7 +5154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 237,
-      "hpMult": 100801.852,
+      "hpMult": 144626.929,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5174,7 +5174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 238,
-      "hpMult": 102817.889,
+      "hpMult": 147519.468,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5194,7 +5194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 239,
-      "hpMult": 104874.247,
+      "hpMult": 150469.857,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5214,7 +5214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 240,
-      "hpMult": 106971.732,
+      "hpMult": 153479.254,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5230,7 +5230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 241,
-      "hpMult": 109111.167,
+      "hpMult": 156548.839,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5250,7 +5250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 242,
-      "hpMult": 111293.39,
+      "hpMult": 159679.816,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5270,7 +5270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 243,
-      "hpMult": 113519.258,
+      "hpMult": 162873.412,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5290,7 +5290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 244,
-      "hpMult": 115789.643,
+      "hpMult": 166130.88,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5310,7 +5310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 245,
-      "hpMult": 118105.436,
+      "hpMult": 169453.498,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5334,7 +5334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 246,
-      "hpMult": 120467.545,
+      "hpMult": 172842.568,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5354,7 +5354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 247,
-      "hpMult": 122876.896,
+      "hpMult": 176299.419,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5374,7 +5374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 248,
-      "hpMult": 125334.434,
+      "hpMult": 179825.407,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5394,7 +5394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 249,
-      "hpMult": 127841.123,
+      "hpMult": 183421.915,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5414,7 +5414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 250,
-      "hpMult": 130397.945,
+      "hpMult": 187090.353,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5430,7 +5430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 251,
-      "hpMult": 133005.904,
+      "hpMult": 190832.16,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5450,7 +5450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 252,
-      "hpMult": 135666.022,
+      "hpMult": 194648.803,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5470,7 +5470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 253,
-      "hpMult": 138379.342,
+      "hpMult": 198541.779,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5490,7 +5490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 254,
-      "hpMult": 141146.929,
+      "hpMult": 202512.615,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5510,7 +5510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 255,
-      "hpMult": 143969.868,
+      "hpMult": 206562.867,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5534,7 +5534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 256,
-      "hpMult": 146849.265,
+      "hpMult": 210694.124,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5554,7 +5554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 257,
-      "hpMult": 149786.25,
+      "hpMult": 214908.006,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5574,7 +5574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 258,
-      "hpMult": 152781.975,
+      "hpMult": 219206.166,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5594,7 +5594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 259,
-      "hpMult": 155837.614,
+      "hpMult": 223590.289,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5614,7 +5614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 260,
-      "hpMult": 158954.366,
+      "hpMult": 228062.095,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5630,7 +5630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 261,
-      "hpMult": 162133.453,
+      "hpMult": 232623.337,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5650,7 +5650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 262,
-      "hpMult": 165376.122,
+      "hpMult": 237275.804,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5670,7 +5670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 263,
-      "hpMult": 168683.644,
+      "hpMult": 242021.32,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5690,7 +5690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 264,
-      "hpMult": 172057.317,
+      "hpMult": 246861.746,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5710,7 +5710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 265,
-      "hpMult": 175498.463,
+      "hpMult": 251798.981,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5734,7 +5734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 266,
-      "hpMult": 179008.432,
+      "hpMult": 256834.961,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5754,7 +5754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 267,
-      "hpMult": 182588.601,
+      "hpMult": 261971.66,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5774,7 +5774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 268,
-      "hpMult": 186240.373,
+      "hpMult": 267211.093,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5794,7 +5794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 269,
-      "hpMult": 189965.18,
+      "hpMult": 272555.315,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5814,7 +5814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 270,
-      "hpMult": 193764.484,
+      "hpMult": 278006.421,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5830,7 +5830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 271,
-      "hpMult": 197639.774,
+      "hpMult": 283566.549,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5850,7 +5850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 272,
-      "hpMult": 201592.569,
+      "hpMult": 289237.88,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5870,7 +5870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 273,
-      "hpMult": 205624.42,
+      "hpMult": 295022.638,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5890,7 +5890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 274,
-      "hpMult": 209736.908,
+      "hpMult": 300923.091,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5910,7 +5910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 275,
-      "hpMult": 213931.646,
+      "hpMult": 306941.553,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5934,7 +5934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 276,
-      "hpMult": 218210.279,
+      "hpMult": 313080.384,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5954,7 +5954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 277,
-      "hpMult": 222574.485,
+      "hpMult": 319341.992,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5974,7 +5974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 278,
-      "hpMult": 227025.975,
+      "hpMult": 325728.832,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5994,7 +5994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 279,
-      "hpMult": 231566.495,
+      "hpMult": 332243.409,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6014,7 +6014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 280,
-      "hpMult": 236197.825,
+      "hpMult": 338888.277,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6030,7 +6030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 281,
-      "hpMult": 240921.782,
+      "hpMult": 345666.043,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6050,7 +6050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 282,
-      "hpMult": 245740.218,
+      "hpMult": 352579.364,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6070,7 +6070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 283,
-      "hpMult": 250655.022,
+      "hpMult": 359630.951,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6090,7 +6090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 284,
-      "hpMult": 255668.122,
+      "hpMult": 366823.57,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6110,7 +6110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 285,
-      "hpMult": 260781.484,
+      "hpMult": 374160.041,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6134,7 +6134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 286,
-      "hpMult": 265997.114,
+      "hpMult": 381643.242,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6154,7 +6154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 287,
-      "hpMult": 271317.056,
+      "hpMult": 389276.107,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6174,7 +6174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 288,
-      "hpMult": 276743.397,
+      "hpMult": 397061.629,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6194,7 +6194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 289,
-      "hpMult": 282278.265,
+      "hpMult": 405002.862,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6214,7 +6214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 290,
-      "hpMult": 287923.83,
+      "hpMult": 413102.919,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6230,7 +6230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 291,
-      "hpMult": 293682.307,
+      "hpMult": 421364.977,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6250,7 +6250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 292,
-      "hpMult": 299555.953,
+      "hpMult": 429792.277,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6270,7 +6270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 293,
-      "hpMult": 305547.072,
+      "hpMult": 438388.123,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6290,7 +6290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 294,
-      "hpMult": 311658.013,
+      "hpMult": 447155.885,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6310,7 +6310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 295,
-      "hpMult": 317891.173,
+      "hpMult": 456099.003,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6334,7 +6334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 296,
-      "hpMult": 324248.996,
+      "hpMult": 465220.983,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6354,7 +6354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 297,
-      "hpMult": 330733.976,
+      "hpMult": 474525.403,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6374,7 +6374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 298,
-      "hpMult": 337348.656,
+      "hpMult": 484015.911,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6394,7 +6394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 299,
-      "hpMult": 344095.629,
+      "hpMult": 493696.229,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6414,7 +6414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 300,
-      "hpMult": 350977.542,
+      "hpMult": 503570.154,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6430,7 +6430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 301,
-      "hpMult": 357997.093,
+      "hpMult": 513641.557,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6450,7 +6450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 302,
-      "hpMult": 365157.035,
+      "hpMult": 523914.388,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6470,7 +6470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 303,
-      "hpMult": 372460.176,
+      "hpMult": 534392.676,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6490,7 +6490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 304,
-      "hpMult": 379909.38,
+      "hpMult": 545080.53,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6510,7 +6510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 305,
-      "hpMult": 387507.568,
+      "hpMult": 555982.141,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6534,7 +6534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 306,
-      "hpMult": 395257.719,
+      "hpMult": 567101.784,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6554,7 +6554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 307,
-      "hpMult": 403162.873,
+      "hpMult": 578443.82,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6574,7 +6574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 308,
-      "hpMult": 411226.13,
+      "hpMult": 590012.696,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6594,7 +6594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 309,
-      "hpMult": 419450.653,
+      "hpMult": 601812.95,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6614,7 +6614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 310,
-      "hpMult": 427839.666,
+      "hpMult": 613849.209,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6630,7 +6630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 311,
-      "hpMult": 436396.459,
+      "hpMult": 626126.193,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6650,7 +6650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 312,
-      "hpMult": 445124.388,
+      "hpMult": 638648.717,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6670,7 +6670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 313,
-      "hpMult": 454026.876,
+      "hpMult": 651421.691,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6690,7 +6690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 314,
-      "hpMult": 463107.414,
+      "hpMult": 664450.125,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6710,7 +6710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 315,
-      "hpMult": 472369.562,
+      "hpMult": 677739.128,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6734,7 +6734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 316,
-      "hpMult": 481816.953,
+      "hpMult": 691293.911,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6754,7 +6754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 317,
-      "hpMult": 491453.292,
+      "hpMult": 705119.789,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6774,7 +6774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 318,
-      "hpMult": 501282.358,
+      "hpMult": 719222.185,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6794,7 +6794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 319,
-      "hpMult": 511308.005,
+      "hpMult": 733606.629,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6814,7 +6814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 320,
-      "hpMult": 521534.165,
+      "hpMult": 748278.762,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6830,7 +6830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 321,
-      "hpMult": 531964.848,
+      "hpMult": 763244.337,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6850,7 +6850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 322,
-      "hpMult": 542604.145,
+      "hpMult": 778509.224,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6870,7 +6870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 323,
-      "hpMult": 553456.228,
+      "hpMult": 794079.408,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6890,7 +6890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 324,
-      "hpMult": 564525.353,
+      "hpMult": 809960.996,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6910,7 +6910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 325,
-      "hpMult": 575815.86,
+      "hpMult": 826160.216,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6934,7 +6934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 326,
-      "hpMult": 587332.177,
+      "hpMult": 842683.42,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6954,7 +6954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 327,
-      "hpMult": 599078.821,
+      "hpMult": 859537.088,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6974,7 +6974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 328,
-      "hpMult": 611060.397,
+      "hpMult": 876727.83,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6994,7 +6994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 329,
-      "hpMult": 623281.605,
+      "hpMult": 894262.387,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7014,7 +7014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 330,
-      "hpMult": 635747.237,
+      "hpMult": 912147.635,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7030,7 +7030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 331,
-      "hpMult": 648462.182,
+      "hpMult": 930390.588,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7050,7 +7050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 332,
-      "hpMult": 661431.426,
+      "hpMult": 948998.4,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7070,7 +7070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 333,
-      "hpMult": 674660.055,
+      "hpMult": 967978.368,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7090,7 +7090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 334,
-      "hpMult": 688153.256,
+      "hpMult": 987337.935,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7110,7 +7110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 335,
-      "hpMult": 701916.321,
+      "hpMult": 1007084.694,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7134,7 +7134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 336,
-      "hpMult": 715954.647,
+      "hpMult": 1027226.388,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7154,7 +7154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 337,
-      "hpMult": 730273.74,
+      "hpMult": 1047770.916,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7174,7 +7174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 338,
-      "hpMult": 744879.215,
+      "hpMult": 1068726.334,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7194,7 +7194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 339,
-      "hpMult": 759776.799,
+      "hpMult": 1090100.861,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7214,7 +7214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 340,
-      "hpMult": 774972.335,
+      "hpMult": 1111902.878,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7230,7 +7230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 341,
-      "hpMult": 790471.782,
+      "hpMult": 1134140.936,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7250,7 +7250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 342,
-      "hpMult": 806281.218,
+      "hpMult": 1156823.755,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7270,7 +7270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 343,
-      "hpMult": 822406.842,
+      "hpMult": 1179960.23,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7290,7 +7290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 344,
-      "hpMult": 838854.979,
+      "hpMult": 1203559.435,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7310,7 +7310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 345,
-      "hpMult": 855632.079,
+      "hpMult": 1227630.624,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7334,7 +7334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 346,
-      "hpMult": 872744.721,
+      "hpMult": 1252183.236,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7354,7 +7354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 347,
-      "hpMult": 890199.615,
+      "hpMult": 1277226.901,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7374,7 +7374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 348,
-      "hpMult": 908003.607,
+      "hpMult": 1302771.439,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7394,7 +7394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 349,
-      "hpMult": 926163.679,
+      "hpMult": 1328826.868,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7414,7 +7414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 350,
-      "hpMult": 944686.953,
+      "hpMult": 1355403.405,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7430,7 +7430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 351,
-      "hpMult": 963580.692,
+      "hpMult": 1382511.473,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7450,7 +7450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 352,
-      "hpMult": 982852.306,
+      "hpMult": 1410161.702,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7470,7 +7470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 353,
-      "hpMult": 1002509.352,
+      "hpMult": 1438364.936,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7490,7 +7490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 354,
-      "hpMult": 1022559.539,
+      "hpMult": 1467132.235,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7510,7 +7510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 355,
-      "hpMult": 1043010.73,
+      "hpMult": 1496474.88,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7534,7 +7534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 356,
-      "hpMult": 1063870.945,
+      "hpMult": 1526404.378,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7554,7 +7554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 357,
-      "hpMult": 1085148.364,
+      "hpMult": 1556932.466,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7574,7 +7574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 358,
-      "hpMult": 1106851.331,
+      "hpMult": 1588071.115,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7594,7 +7594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 359,
-      "hpMult": 1128988.358,
+      "hpMult": 1619832.537,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7614,7 +7614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 360,
-      "hpMult": 1151568.125,
+      "hpMult": 1652229.188,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7630,7 +7630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 361,
-      "hpMult": 1174599.488,
+      "hpMult": 1685273.772,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7650,7 +7650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 362,
-      "hpMult": 1198091.478,
+      "hpMult": 1718979.247,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7670,7 +7670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 363,
-      "hpMult": 1222053.308,
+      "hpMult": 1753358.832,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7690,7 +7690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 364,
-      "hpMult": 1246494.374,
+      "hpMult": 1788426.009,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7710,7 +7710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 365,
-      "hpMult": 1271424.261,
+      "hpMult": 1824194.529,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7734,7 +7734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 366,
-      "hpMult": 1296852.746,
+      "hpMult": 1860678.42,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7754,7 +7754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 367,
-      "hpMult": 1322789.801,
+      "hpMult": 1897891.988,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7774,7 +7774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 368,
-      "hpMult": 1349245.597,
+      "hpMult": 1935849.828,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7794,7 +7794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 369,
-      "hpMult": 1376230.509,
+      "hpMult": 1974566.825,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7814,7 +7814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 370,
-      "hpMult": 1403755.119,
+      "hpMult": 2014058.161,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7830,7 +7830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 371,
-      "hpMult": 1431830.221,
+      "hpMult": 2054339.324,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7850,7 +7850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 372,
-      "hpMult": 1460466.825,
+      "hpMult": 2095426.11,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7870,7 +7870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 373,
-      "hpMult": 1489676.161,
+      "hpMult": 2137334.632,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7890,7 +7890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 374,
-      "hpMult": 1519469.684,
+      "hpMult": 2180081.325,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7910,7 +7910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 375,
-      "hpMult": 1549859.078,
+      "hpMult": 2223682.952,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7934,7 +7934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 376,
-      "hpMult": 1580856.26,
+      "hpMult": 2268156.611,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7954,7 +7954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 377,
-      "hpMult": 1612473.385,
+      "hpMult": 2313519.743,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7974,7 +7974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 378,
-      "hpMult": 1644722.853,
+      "hpMult": 2359790.138,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7994,7 +7994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 379,
-      "hpMult": 1677617.31,
+      "hpMult": 2406985.941,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8014,7 +8014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 380,
-      "hpMult": 1711169.656,
+      "hpMult": 2455125.66,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8030,7 +8030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 381,
-      "hpMult": 1745393.049,
+      "hpMult": 2504228.173,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8050,7 +8050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 382,
-      "hpMult": 1780300.91,
+      "hpMult": 2554312.736,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8070,7 +8070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 383,
-      "hpMult": 1815906.928,
+      "hpMult": 2605398.991,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8090,7 +8090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 384,
-      "hpMult": 1852225.067,
+      "hpMult": 2657506.971,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8110,7 +8110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 385,
-      "hpMult": 1889269.568,
+      "hpMult": 2710657.11,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8134,7 +8134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 386,
-      "hpMult": 1927054.959,
+      "hpMult": 2764870.252,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8154,7 +8154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 387,
-      "hpMult": 1965596.058,
+      "hpMult": 2820167.657,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8174,7 +8174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 388,
-      "hpMult": 2004907.979,
+      "hpMult": 2876571.01,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8194,7 +8194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 389,
-      "hpMult": 2045006.139,
+      "hpMult": 2934102.43,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8214,7 +8214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 390,
-      "hpMult": 2085906.262,
+      "hpMult": 2992784.479,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8230,7 +8230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 391,
-      "hpMult": 2127624.387,
+      "hpMult": 3052640.169,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8250,7 +8250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 392,
-      "hpMult": 2170176.875,
+      "hpMult": 3113692.972,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8270,7 +8270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 393,
-      "hpMult": 2213580.413,
+      "hpMult": 3175966.831,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8290,7 +8290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 394,
-      "hpMult": 2257852.021,
+      "hpMult": 3239486.168,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8310,7 +8310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 395,
-      "hpMult": 2303009.061,
+      "hpMult": 3304275.891,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8334,7 +8334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 396,
-      "hpMult": 2349069.242,
+      "hpMult": 3370361.409,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8354,7 +8354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 397,
-      "hpMult": 2396050.627,
+      "hpMult": 3437768.637,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8374,7 +8374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 398,
-      "hpMult": 2443971.64,
+      "hpMult": 3506524.01,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8394,7 +8394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 399,
-      "hpMult": 2492851.073,
+      "hpMult": 3576654.49,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8414,7 +8414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 400,
-      "hpMult": 2542708.094,
+      "hpMult": 3648187.58,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8430,7 +8430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 401,
-      "hpMult": 2593562.256,
+      "hpMult": 3721151.332,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8450,7 +8450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 402,
-      "hpMult": 2645433.501,
+      "hpMult": 3795574.359,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8470,7 +8470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 403,
-      "hpMult": 2698342.171,
+      "hpMult": 3871485.846,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8490,7 +8490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 404,
-      "hpMult": 2752309.014,
+      "hpMult": 3948915.563,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8510,7 +8510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 405,
-      "hpMult": 2807355.194,
+      "hpMult": 4027893.874,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8534,7 +8534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 406,
-      "hpMult": 2863502.298,
+      "hpMult": 4108451.751,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8554,7 +8554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 407,
-      "hpMult": 2920772.344,
+      "hpMult": 4190620.786,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8574,7 +8574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 408,
-      "hpMult": 2979187.791,
+      "hpMult": 4274433.202,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8594,7 +8594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 409,
-      "hpMult": 3038771.547,
+      "hpMult": 4359921.866,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8614,7 +8614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 410,
-      "hpMult": 3099546.978,
+      "hpMult": 4447120.303,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8630,7 +8630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 411,
-      "hpMult": 3161537.918,
+      "hpMult": 4536062.709,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8650,7 +8650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 412,
-      "hpMult": 3224768.676,
+      "hpMult": 4626783.963,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8670,7 +8670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 413,
-      "hpMult": 3289264.05,
+      "hpMult": 4719319.642,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8690,7 +8690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 414,
-      "hpMult": 3355049.331,
+      "hpMult": 4813706.035,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8710,7 +8710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 415,
-      "hpMult": 3422150.318,
+      "hpMult": 4909980.156,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8734,7 +8734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 416,
-      "hpMult": 3490593.324,
+      "hpMult": 5008179.759,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8754,7 +8754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 417,
-      "hpMult": 3560405.19,
+      "hpMult": 5108343.354,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8774,7 +8774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 418,
-      "hpMult": 3631613.294,
+      "hpMult": 5210510.221,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8794,7 +8794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 419,
-      "hpMult": 3704245.56,
+      "hpMult": 5314720.425,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8814,7 +8814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 420,
-      "hpMult": 3778330.471,
+      "hpMult": 5421014.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8830,7 +8830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 421,
-      "hpMult": 3853897.08,
+      "hpMult": 5529435.13,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8850,7 +8850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 422,
-      "hpMult": 3930975.022,
+      "hpMult": 5640023.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8870,7 +8870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 423,
-      "hpMult": 4009594.522,
+      "hpMult": 5752824.31,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8890,7 +8890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 424,
-      "hpMult": 4089786.412,
+      "hpMult": 5867880.796,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8910,7 +8910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 425,
-      "hpMult": 4171582.14,
+      "hpMult": 5985238.412,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8934,7 +8934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 426,
-      "hpMult": 4255013.783,
+      "hpMult": 6104943.18,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8954,7 +8954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 427,
-      "hpMult": 4340114.059,
+      "hpMult": 6227042.044,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8974,7 +8974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 428,
-      "hpMult": 4426916.34,
+      "hpMult": 6351582.885,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8994,7 +8994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 429,
-      "hpMult": 4515454.667,
+      "hpMult": 6478614.543,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9014,7 +9014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 430,
-      "hpMult": 4605763.76,
+      "hpMult": 6608186.834,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9030,7 +9030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 431,
-      "hpMult": 4697879.035,
+      "hpMult": 6740350.571,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9050,7 +9050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 432,
-      "hpMult": 4791836.616,
+      "hpMult": 6875157.582,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9070,7 +9070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 433,
-      "hpMult": 4887673.348,
+      "hpMult": 7012660.734,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9090,7 +9090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 434,
-      "hpMult": 4985426.815,
+      "hpMult": 7152913.949,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9110,7 +9110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 435,
-      "hpMult": 5085135.351,
+      "hpMult": 7295972.228,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9134,7 +9134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 436,
-      "hpMult": 5186838.058,
+      "hpMult": 7441891.673,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9154,7 +9154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 437,
-      "hpMult": 5290574.819,
+      "hpMult": 7590729.506,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9174,7 +9174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 438,
-      "hpMult": 5396386.315,
+      "hpMult": 7742544.096,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9194,7 +9194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 439,
-      "hpMult": 5504314.041,
+      "hpMult": 7897394.978,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9214,7 +9214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 440,
-      "hpMult": 5614400.322,
+      "hpMult": 8055342.878,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9230,7 +9230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 441,
-      "hpMult": 5726688.328,
+      "hpMult": 8216449.736,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9250,7 +9250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 442,
-      "hpMult": 5841222.095,
+      "hpMult": 8380778.731,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9270,7 +9270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 443,
-      "hpMult": 5958046.537,
+      "hpMult": 8548394.306,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9290,7 +9290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 444,
-      "hpMult": 6077207.468,
+      "hpMult": 8719362.192,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9310,7 +9310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 445,
-      "hpMult": 6198751.617,
+      "hpMult": 8893749.436,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9334,7 +9334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 446,
-      "hpMult": 6322726.649,
+      "hpMult": 9071624.425,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9354,7 +9354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 447,
-      "hpMult": 6449181.182,
+      "hpMult": 9253056.914,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9374,7 +9374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 448,
-      "hpMult": 6578164.806,
+      "hpMult": 9438118.052,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9394,7 +9394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 449,
-      "hpMult": 6709728.102,
+      "hpMult": 9626880.413,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9414,7 +9414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 450,
-      "hpMult": 6843922.664,
+      "hpMult": 9819418.021,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9430,7 +9430,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 451,
-      "hpMult": 6980801.117,
+      "hpMult": 10015806.381,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9450,7 +9450,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 452,
-      "hpMult": 7120417.139,
+      "hpMult": 10216122.509,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9470,7 +9470,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 453,
-      "hpMult": 7262825.482,
+      "hpMult": 10420444.959,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9490,7 +9490,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 454,
-      "hpMult": 7408081.992,
+      "hpMult": 10628853.858,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9510,7 +9510,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 455,
-      "hpMult": 7556243.632,
+      "hpMult": 10841430.935,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9534,7 +9534,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 456,
-      "hpMult": 7707368.505,
+      "hpMult": 11058259.554,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9554,7 +9554,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 457,
-      "hpMult": 7861515.875,
+      "hpMult": 11279424.745,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9574,7 +9574,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 458,
-      "hpMult": 8018746.192,
+      "hpMult": 11505013.24,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9594,7 +9594,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 459,
-      "hpMult": 8179121.116,
+      "hpMult": 11735113.505,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9614,7 +9614,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 460,
-      "hpMult": 8342703.538,
+      "hpMult": 11969815.775,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9630,7 +9630,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 461,
-      "hpMult": 8509557.609,
+      "hpMult": 12209212.091,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9650,7 +9650,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 462,
-      "hpMult": 8679748.761,
+      "hpMult": 12453396.333,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9670,7 +9670,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 463,
-      "hpMult": 8853343.736,
+      "hpMult": 12702464.26,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9690,7 +9690,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 464,
-      "hpMult": 9030410.611,
+      "hpMult": 12956513.545,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9710,7 +9710,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 465,
-      "hpMult": 9211018.823,
+      "hpMult": 13215643.816,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9734,7 +9734,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 466,
-      "hpMult": 9395239.199,
+      "hpMult": 13479956.692,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9754,7 +9754,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 467,
-      "hpMult": 9583143.983,
+      "hpMult": 13749555.826,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9774,7 +9774,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 468,
-      "hpMult": 9774806.863,
+      "hpMult": 14024546.943,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9794,7 +9794,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 469,
-      "hpMult": 9970303,
+      "hpMult": 14305037.882,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9814,7 +9814,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 470,
-      "hpMult": 10169709.06,
+      "hpMult": 14591138.64,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9830,7 +9830,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 471,
-      "hpMult": 10373103.241,
+      "hpMult": 14882961.413,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9850,7 +9850,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 472,
-      "hpMult": 10580565.306,
+      "hpMult": 15180620.641,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9870,7 +9870,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 473,
-      "hpMult": 10792176.612,
+      "hpMult": 15484233.054,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9890,7 +9890,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 474,
-      "hpMult": 11008020.144,
+      "hpMult": 15793917.715,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9910,7 +9910,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 475,
-      "hpMult": 11228180.547,
+      "hpMult": 16109796.069,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9934,7 +9934,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 476,
-      "hpMult": 11452744.158,
+      "hpMult": 16431991.99,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9954,7 +9954,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 477,
-      "hpMult": 11681799.041,
+      "hpMult": 16760631.83,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9974,7 +9974,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 478,
-      "hpMult": 11915435.022,
+      "hpMult": 17095844.467,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9994,7 +9994,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 479,
-      "hpMult": 12153743.722,
+      "hpMult": 17437761.356,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10014,7 +10014,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 480,
-      "hpMult": 12396818.596,
+      "hpMult": 17786516.583,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10030,7 +10030,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 481,
-      "hpMult": 12644754.968,
+      "hpMult": 18142246.915,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10050,7 +10050,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 482,
-      "hpMult": 12897650.067,
+      "hpMult": 18505091.853,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10070,7 +10070,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 483,
-      "hpMult": 13155603.068,
+      "hpMult": 18875193.69,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10090,7 +10090,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 484,
-      "hpMult": 13418715.129,
+      "hpMult": 19252697.564,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10110,7 +10110,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 485,
-      "hpMult": 13687089.432,
+      "hpMult": 19637751.515,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10134,7 +10134,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 486,
-      "hpMult": 13960831.221,
+      "hpMult": 20030506.545,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10154,7 +10154,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 487,
-      "hpMult": 14240047.845,
+      "hpMult": 20431116.676,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10174,7 +10174,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 488,
-      "hpMult": 14524848.802,
+      "hpMult": 20839739.01,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10194,7 +10194,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 489,
-      "hpMult": 14815345.778,
+      "hpMult": 21256533.79,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10214,7 +10214,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 490,
-      "hpMult": 15111652.694,
+      "hpMult": 21681664.466,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10230,7 +10230,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 491,
-      "hpMult": 15413885.748,
+      "hpMult": 22115297.755,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10250,7 +10250,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 492,
-      "hpMult": 15722163.463,
+      "hpMult": 22557603.71,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10270,7 +10270,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 493,
-      "hpMult": 16036606.732,
+      "hpMult": 23008755.784,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10290,7 +10290,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 494,
-      "hpMult": 16357338.867,
+      "hpMult": 23468930.9,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10310,7 +10310,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 495,
-      "hpMult": 16684485.644,
+      "hpMult": 23938309.518,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10334,7 +10334,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 496,
-      "hpMult": 17018175.357,
+      "hpMult": 24417075.708,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10354,7 +10354,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 497,
-      "hpMult": 17358538.864,
+      "hpMult": 24905417.222,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10374,7 +10374,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 498,
-      "hpMult": 17705709.641,
+      "hpMult": 25403525.566,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10394,7 +10394,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 499,
-      "hpMult": 18059823.834,
+      "hpMult": 25911596.077,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10414,7 +10414,7 @@ window.LUCK_DEFENSE_RULES_INF = {
     },
     {
       "wave": 500,
-      "hpMult": 18421020.311,
+      "hpMult": 26429827.999,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [

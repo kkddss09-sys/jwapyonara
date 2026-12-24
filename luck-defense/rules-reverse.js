@@ -3,7 +3,7 @@
   'use strict';
   root.LUCK_DEFENSE_RULES_REVERSE = {
   "_note": "시험 전 예시값 — 이 파일의 모든 수치는 시험 전 예시이며 균형 시험 및 플레이 시험 후 조정될 수 있습니다.",
-  "rulesVersion": 6,
+  "rulesVersion": 7,
   "defaultSeed": 20261217,
   "tickMs": 50,
   "totalWaves": 500,
@@ -723,7 +723,7 @@
     },
     {
       "wave": 10,
-      "hpMult": 5.961,
+      "hpMult": 6.087,
       "speedMult": 1.05,
       "rewardMult": 0.65,
       "groups": [
@@ -739,7 +739,7 @@
     },
     {
       "wave": 11,
-      "hpMult": 5.695,
+      "hpMult": 5.93,
       "speedMult": 1.06,
       "rewardMult": 0.65,
       "groups": [
@@ -755,7 +755,7 @@
     },
     {
       "wave": 12,
-      "hpMult": 6.638,
+      "hpMult": 7.041,
       "speedMult": 1.06,
       "rewardMult": 0.68,
       "groups": [
@@ -771,7 +771,7 @@
     },
     {
       "wave": 13,
-      "hpMult": 7.653,
+      "hpMult": 8.262,
       "speedMult": 1.08,
       "rewardMult": 0.68,
       "groups": [
@@ -787,7 +787,7 @@
     },
     {
       "wave": 14,
-      "hpMult": 8.842,
+      "hpMult": 9.707,
       "speedMult": 1.08,
       "rewardMult": 0.7,
       "groups": [
@@ -803,7 +803,7 @@
     },
     {
       "wave": 15,
-      "hpMult": 10.126,
+      "hpMult": 11.294,
       "speedMult": 1.1,
       "rewardMult": 0.72,
       "groups": [
@@ -823,7 +823,7 @@
     },
     {
       "wave": 16,
-      "hpMult": 11.684,
+      "hpMult": 13.23,
       "speedMult": 1.1,
       "rewardMult": 0.72,
       "groups": [
@@ -839,7 +839,7 @@
     },
     {
       "wave": 17,
-      "hpMult": 13.498,
+      "hpMult": 15.506,
       "speedMult": 1.12,
       "rewardMult": 0.75,
       "groups": [
@@ -855,7 +855,7 @@
     },
     {
       "wave": 18,
-      "hpMult": 15.579,
+      "hpMult": 18.144,
       "speedMult": 1.12,
       "rewardMult": 0.75,
       "groups": [
@@ -871,7 +871,7 @@
     },
     {
       "wave": 19,
-      "hpMult": 17.921,
+      "hpMult": 21.147,
       "speedMult": 1.14,
       "rewardMult": 0.78,
       "groups": [
@@ -887,7 +887,7 @@
     },
     {
       "wave": 20,
-      "hpMult": 20.645,
+      "hpMult": 24.669,
       "speedMult": 1.14,
       "rewardMult": 0.85,
       "groups": [
@@ -903,7 +903,7 @@
     },
     {
       "wave": 21,
-      "hpMult": 22.36,
+      "hpMult": 27.04,
       "speedMult": 1.15,
       "rewardMult": 0.85,
       "groups": [
@@ -919,7 +919,7 @@
     },
     {
       "wave": 22,
-      "hpMult": 25.464,
+      "hpMult": 31.15,
       "speedMult": 1.16,
       "rewardMult": 0.88,
       "groups": [
@@ -935,7 +935,7 @@
     },
     {
       "wave": 23,
-      "hpMult": 29.047,
+      "hpMult": 35.927,
       "speedMult": 1.16,
       "rewardMult": 0.9,
       "groups": [
@@ -951,7 +951,7 @@
     },
     {
       "wave": 24,
-      "hpMult": 33.128,
+      "hpMult": 41.41,
       "speedMult": 1.18,
       "rewardMult": 0.93,
       "groups": [
@@ -967,7 +967,7 @@
     },
     {
       "wave": 25,
-      "hpMult": 37.622,
+      "hpMult": 47.507,
       "speedMult": 1.18,
       "rewardMult": 0.95,
       "groups": [
@@ -987,7 +987,7 @@
     },
     {
       "wave": 26,
-      "hpMult": 42.284,
+      "hpMult": 53.919,
       "speedMult": 1.2,
       "rewardMult": 0.97,
       "groups": [
@@ -1003,7 +1003,7 @@
     },
     {
       "wave": 27,
-      "hpMult": 47.396,
+      "hpMult": 61.01,
       "speedMult": 1.2,
       "rewardMult": 1,
       "groups": [
@@ -1019,7 +1019,7 @@
     },
     {
       "wave": 28,
-      "hpMult": 52.937,
+      "hpMult": 68.763,
       "speedMult": 1.22,
       "rewardMult": 1.05,
       "groups": [
@@ -1035,7 +1035,7 @@
     },
     {
       "wave": 29,
-      "hpMult": 59.153,
+      "hpMult": 77.511,
       "speedMult": 1.22,
       "rewardMult": 1.1,
       "groups": [
@@ -1051,7 +1051,7 @@
     },
     {
       "wave": 30,
-      "hpMult": 76.895,
+      "hpMult": 101.611,
       "speedMult": 1.25,
       "rewardMult": 1.25,
       "groups": [
@@ -1068,7 +1068,7 @@
     },
     {
       "wave": 31,
-      "hpMult": 81.816,
+      "hpMult": 108.114,
       "speedMult": 1.25,
       "rewardMult": 1.27,
       "groups": [
@@ -1088,7 +1088,7 @@
     },
     {
       "wave": 32,
-      "hpMult": 87.052,
+      "hpMult": 115.033,
       "speedMult": 1.26,
       "rewardMult": 1.29,
       "groups": [
@@ -1108,7 +1108,7 @@
     },
     {
       "wave": 33,
-      "hpMult": 92.623,
+      "hpMult": 122.395,
       "speedMult": 1.26,
       "rewardMult": 1.31,
       "groups": [
@@ -1128,7 +1128,7 @@
     },
     {
       "wave": 34,
-      "hpMult": 98.551,
+      "hpMult": 130.228,
       "speedMult": 1.27,
       "rewardMult": 1.33,
       "groups": [
@@ -1148,7 +1148,7 @@
     },
     {
       "wave": 35,
-      "hpMult": 104.858,
+      "hpMult": 138.563,
       "speedMult": 1.27,
       "rewardMult": 1.35,
       "groups": [
@@ -1172,7 +1172,7 @@
     },
     {
       "wave": 36,
-      "hpMult": 111.569,
+      "hpMult": 147.431,
       "speedMult": 1.28,
       "rewardMult": 1.37,
       "groups": [
@@ -1192,7 +1192,7 @@
     },
     {
       "wave": 37,
-      "hpMult": 118.709,
+      "hpMult": 156.867,
       "speedMult": 1.28,
       "rewardMult": 1.39,
       "groups": [
@@ -1212,7 +1212,7 @@
     },
     {
       "wave": 38,
-      "hpMult": 126.306,
+      "hpMult": 166.906,
       "speedMult": 1.29,
       "rewardMult": 1.41,
       "groups": [
@@ -1232,7 +1232,7 @@
     },
     {
       "wave": 39,
-      "hpMult": 134.39,
+      "hpMult": 177.588,
       "speedMult": 1.29,
       "rewardMult": 1.43,
       "groups": [
@@ -1252,7 +1252,7 @@
     },
     {
       "wave": 40,
-      "hpMult": 142.991,
+      "hpMult": 188.954,
       "speedMult": 1.3,
       "rewardMult": 1.45,
       "groups": [
@@ -1268,7 +1268,7 @@
     },
     {
       "wave": 41,
-      "hpMult": 152.142,
+      "hpMult": 201.047,
       "speedMult": 1.3,
       "rewardMult": 1.47,
       "groups": [
@@ -1288,7 +1288,7 @@
     },
     {
       "wave": 42,
-      "hpMult": 161.879,
+      "hpMult": 213.914,
       "speedMult": 1.31,
       "rewardMult": 1.49,
       "groups": [
@@ -1308,7 +1308,7 @@
     },
     {
       "wave": 43,
-      "hpMult": 172.239,
+      "hpMult": 227.604,
       "speedMult": 1.31,
       "rewardMult": 1.51,
       "groups": [
@@ -1328,7 +1328,7 @@
     },
     {
       "wave": 44,
-      "hpMult": 183.262,
+      "hpMult": 242.171,
       "speedMult": 1.32,
       "rewardMult": 1.53,
       "groups": [
@@ -1348,7 +1348,7 @@
     },
     {
       "wave": 45,
-      "hpMult": 194.991,
+      "hpMult": 257.67,
       "speedMult": 1.32,
       "rewardMult": 1.55,
       "groups": [
@@ -1372,7 +1372,7 @@
     },
     {
       "wave": 46,
-      "hpMult": 207.47,
+      "hpMult": 274.161,
       "speedMult": 1.33,
       "rewardMult": 1.57,
       "groups": [
@@ -1392,7 +1392,7 @@
     },
     {
       "wave": 47,
-      "hpMult": 220.748,
+      "hpMult": 291.707,
       "speedMult": 1.33,
       "rewardMult": 1.59,
       "groups": [
@@ -1412,7 +1412,7 @@
     },
     {
       "wave": 48,
-      "hpMult": 234.876,
+      "hpMult": 310.376,
       "speedMult": 1.34,
       "rewardMult": 1.61,
       "groups": [
@@ -1432,7 +1432,7 @@
     },
     {
       "wave": 49,
-      "hpMult": 249.908,
+      "hpMult": 330.24,
       "speedMult": 1.34,
       "rewardMult": 1.63,
       "groups": [
@@ -1452,7 +1452,7 @@
     },
     {
       "wave": 50,
-      "hpMult": 265.902,
+      "hpMult": 351.375,
       "speedMult": 1.35,
       "rewardMult": 1.65,
       "groups": [
@@ -1468,7 +1468,7 @@
     },
     {
       "wave": 51,
-      "hpMult": 282.92,
+      "hpMult": 373.863,
       "speedMult": 1.35,
       "rewardMult": 1.67,
       "groups": [
@@ -1488,7 +1488,7 @@
     },
     {
       "wave": 52,
-      "hpMult": 301.027,
+      "hpMult": 397.79,
       "speedMult": 1.36,
       "rewardMult": 1.69,
       "groups": [
@@ -1508,7 +1508,7 @@
     },
     {
       "wave": 53,
-      "hpMult": 320.293,
+      "hpMult": 423.249,
       "speedMult": 1.36,
       "rewardMult": 1.71,
       "groups": [
@@ -1528,7 +1528,7 @@
     },
     {
       "wave": 54,
-      "hpMult": 340.792,
+      "hpMult": 450.337,
       "speedMult": 1.37,
       "rewardMult": 1.73,
       "groups": [
@@ -1548,7 +1548,7 @@
     },
     {
       "wave": 55,
-      "hpMult": 362.603,
+      "hpMult": 479.159,
       "speedMult": 1.37,
       "rewardMult": 1.75,
       "groups": [
@@ -1572,7 +1572,7 @@
     },
     {
       "wave": 56,
-      "hpMult": 385.81,
+      "hpMult": 509.825,
       "speedMult": 1.38,
       "rewardMult": 1.77,
       "groups": [
@@ -1592,7 +1592,7 @@
     },
     {
       "wave": 57,
-      "hpMult": 410.502,
+      "hpMult": 542.454,
       "speedMult": 1.38,
       "rewardMult": 1.79,
       "groups": [
@@ -1612,7 +1612,7 @@
     },
     {
       "wave": 58,
-      "hpMult": 436.774,
+      "hpMult": 577.171,
       "speedMult": 1.39,
       "rewardMult": 1.81,
       "groups": [
@@ -1632,7 +1632,7 @@
     },
     {
       "wave": 59,
-      "hpMult": 464.728,
+      "hpMult": 614.11,
       "speedMult": 1.39,
       "rewardMult": 1.83,
       "groups": [
@@ -1652,7 +1652,7 @@
     },
     {
       "wave": 60,
-      "hpMult": 494.471,
+      "hpMult": 653.413,
       "speedMult": 1.4,
       "rewardMult": 1.85,
       "groups": [
@@ -1668,7 +1668,7 @@
     },
     {
       "wave": 61,
-      "hpMult": 526.117,
+      "hpMult": 695.231,
       "speedMult": 1.4,
       "rewardMult": 1.87,
       "groups": [
@@ -1688,7 +1688,7 @@
     },
     {
       "wave": 62,
-      "hpMult": 559.788,
+      "hpMult": 739.726,
       "speedMult": 1.41,
       "rewardMult": 1.89,
       "groups": [
@@ -1708,7 +1708,7 @@
     },
     {
       "wave": 63,
-      "hpMult": 595.614,
+      "hpMult": 787.068,
       "speedMult": 1.41,
       "rewardMult": 1.91,
       "groups": [
@@ -1728,7 +1728,7 @@
     },
     {
       "wave": 64,
-      "hpMult": 633.733,
+      "hpMult": 837.44,
       "speedMult": 1.42,
       "rewardMult": 1.93,
       "groups": [
@@ -1748,7 +1748,7 @@
     },
     {
       "wave": 65,
-      "hpMult": 674.292,
+      "hpMult": 891.036,
       "speedMult": 1.42,
       "rewardMult": 1.95,
       "groups": [
@@ -1772,7 +1772,7 @@
     },
     {
       "wave": 66,
-      "hpMult": 717.447,
+      "hpMult": 948.062,
       "speedMult": 1.43,
       "rewardMult": 1.97,
       "groups": [
@@ -1792,7 +1792,7 @@
     },
     {
       "wave": 67,
-      "hpMult": 763.364,
+      "hpMult": 1008.738,
       "speedMult": 1.43,
       "rewardMult": 1.99,
       "groups": [
@@ -1812,7 +1812,7 @@
     },
     {
       "wave": 68,
-      "hpMult": 812.219,
+      "hpMult": 1073.297,
       "speedMult": 1.44,
       "rewardMult": 2.01,
       "groups": [
@@ -1832,7 +1832,7 @@
     },
     {
       "wave": 69,
-      "hpMult": 864.201,
+      "hpMult": 1141.988,
       "speedMult": 1.44,
       "rewardMult": 2.03,
       "groups": [
@@ -1852,7 +1852,7 @@
     },
     {
       "wave": 70,
-      "hpMult": 919.51,
+      "hpMult": 1215.075,
       "speedMult": 1.45,
       "rewardMult": 2.05,
       "groups": [
@@ -1868,7 +1868,7 @@
     },
     {
       "wave": 71,
-      "hpMult": 947.095,
+      "hpMult": 1251.527,
       "speedMult": 1.45,
       "rewardMult": 2.07,
       "groups": [
@@ -1888,7 +1888,7 @@
     },
     {
       "wave": 72,
-      "hpMult": 975.508,
+      "hpMult": 1289.073,
       "speedMult": 1.46,
       "rewardMult": 2.09,
       "groups": [
@@ -1908,7 +1908,7 @@
     },
     {
       "wave": 73,
-      "hpMult": 1004.773,
+      "hpMult": 1327.745,
       "speedMult": 1.46,
       "rewardMult": 2.11,
       "groups": [
@@ -1928,7 +1928,7 @@
     },
     {
       "wave": 74,
-      "hpMult": 1034.916,
+      "hpMult": 1367.577,
       "speedMult": 1.47,
       "rewardMult": 2.13,
       "groups": [
@@ -1948,7 +1948,7 @@
     },
     {
       "wave": 75,
-      "hpMult": 1065.963,
+      "hpMult": 1408.604,
       "speedMult": 1.47,
       "rewardMult": 2.15,
       "groups": [
@@ -1972,7 +1972,7 @@
     },
     {
       "wave": 76,
-      "hpMult": 1097.942,
+      "hpMult": 1450.862,
       "speedMult": 1.48,
       "rewardMult": 2.17,
       "groups": [
@@ -1992,7 +1992,7 @@
     },
     {
       "wave": 77,
-      "hpMult": 1130.88,
+      "hpMult": 1494.388,
       "speedMult": 1.48,
       "rewardMult": 2.19,
       "groups": [
@@ -2012,7 +2012,7 @@
     },
     {
       "wave": 78,
-      "hpMult": 1164.806,
+      "hpMult": 1539.22,
       "speedMult": 1.49,
       "rewardMult": 2.21,
       "groups": [
@@ -2032,7 +2032,7 @@
     },
     {
       "wave": 79,
-      "hpMult": 1199.75,
+      "hpMult": 1585.397,
       "speedMult": 1.49,
       "rewardMult": 2.23,
       "groups": [
@@ -2052,7 +2052,7 @@
     },
     {
       "wave": 80,
-      "hpMult": 1235.743,
+      "hpMult": 1632.959,
       "speedMult": 1.5,
       "rewardMult": 2.25,
       "groups": [
@@ -2068,7 +2068,7 @@
     },
     {
       "wave": 81,
-      "hpMult": 1272.815,
+      "hpMult": 1681.948,
       "speedMult": 1.5,
       "rewardMult": 2.27,
       "groups": [
@@ -2088,7 +2088,7 @@
     },
     {
       "wave": 82,
-      "hpMult": 1310.999,
+      "hpMult": 1732.406,
       "speedMult": 1.51,
       "rewardMult": 2.29,
       "groups": [
@@ -2108,7 +2108,7 @@
     },
     {
       "wave": 83,
-      "hpMult": 1350.329,
+      "hpMult": 1784.378,
       "speedMult": 1.51,
       "rewardMult": 2.31,
       "groups": [
@@ -2128,7 +2128,7 @@
     },
     {
       "wave": 84,
-      "hpMult": 1390.839,
+      "hpMult": 1837.909,
       "speedMult": 1.52,
       "rewardMult": 2.33,
       "groups": [
@@ -2148,7 +2148,7 @@
     },
     {
       "wave": 85,
-      "hpMult": 1432.564,
+      "hpMult": 1893.046,
       "speedMult": 1.52,
       "rewardMult": 2.35,
       "groups": [
@@ -2172,7 +2172,7 @@
     },
     {
       "wave": 86,
-      "hpMult": 1475.541,
+      "hpMult": 1949.837,
       "speedMult": 1.53,
       "rewardMult": 2.37,
       "groups": [
@@ -2192,7 +2192,7 @@
     },
     {
       "wave": 87,
-      "hpMult": 1519.807,
+      "hpMult": 2008.332,
       "speedMult": 1.53,
       "rewardMult": 2.39,
       "groups": [
@@ -2212,7 +2212,7 @@
     },
     {
       "wave": 88,
-      "hpMult": 1565.401,
+      "hpMult": 2068.582,
       "speedMult": 1.54,
       "rewardMult": 2.41,
       "groups": [
@@ -2232,7 +2232,7 @@
     },
     {
       "wave": 89,
-      "hpMult": 1612.363,
+      "hpMult": 2130.639,
       "speedMult": 1.54,
       "rewardMult": 2.43,
       "groups": [
@@ -2252,7 +2252,7 @@
     },
     {
       "wave": 90,
-      "hpMult": 1660.734,
+      "hpMult": 2194.558,
       "speedMult": 1.55,
       "rewardMult": 2.45,
       "groups": [
@@ -2268,7 +2268,7 @@
     },
     {
       "wave": 91,
-      "hpMult": 1710.556,
+      "hpMult": 2260.395,
       "speedMult": 1.55,
       "rewardMult": 2.47,
       "groups": [
@@ -2288,7 +2288,7 @@
     },
     {
       "wave": 92,
-      "hpMult": 1761.873,
+      "hpMult": 2328.207,
       "speedMult": 1.56,
       "rewardMult": 2.49,
       "groups": [
@@ -2308,7 +2308,7 @@
     },
     {
       "wave": 93,
-      "hpMult": 1814.729,
+      "hpMult": 2398.053,
       "speedMult": 1.56,
       "rewardMult": 2.51,
       "groups": [
@@ -2328,7 +2328,7 @@
     },
     {
       "wave": 94,
-      "hpMult": 1869.171,
+      "hpMult": 2469.995,
       "speedMult": 1.57,
       "rewardMult": 2.53,
       "groups": [
@@ -2348,7 +2348,7 @@
     },
     {
       "wave": 95,
-      "hpMult": 1925.246,
+      "hpMult": 2544.095,
       "speedMult": 1.57,
       "rewardMult": 2.55,
       "groups": [
@@ -2372,7 +2372,7 @@
     },
     {
       "wave": 96,
-      "hpMult": 1983.003,
+      "hpMult": 2620.418,
       "speedMult": 1.58,
       "rewardMult": 2.57,
       "groups": [
@@ -2392,7 +2392,7 @@
     },
     {
       "wave": 97,
-      "hpMult": 2042.493,
+      "hpMult": 2699.031,
       "speedMult": 1.58,
       "rewardMult": 2.59,
       "groups": [
@@ -2412,7 +2412,7 @@
     },
     {
       "wave": 98,
-      "hpMult": 2103.768,
+      "hpMult": 2780.002,
       "speedMult": 1.59,
       "rewardMult": 2.61,
       "groups": [
@@ -2432,7 +2432,7 @@
     },
     {
       "wave": 99,
-      "hpMult": 2166.881,
+      "hpMult": 2863.402,
       "speedMult": 1.59,
       "rewardMult": 2.63,
       "groups": [
@@ -2452,7 +2452,7 @@
     },
     {
       "wave": 100,
-      "hpMult": 2231.887,
+      "hpMult": 2949.304,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2468,7 +2468,7 @@
     },
     {
       "wave": 101,
-      "hpMult": 2276.525,
+      "hpMult": 3008.29,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2488,7 +2488,7 @@
     },
     {
       "wave": 102,
-      "hpMult": 2322.055,
+      "hpMult": 3068.456,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2508,7 +2508,7 @@
     },
     {
       "wave": 103,
-      "hpMult": 2368.496,
+      "hpMult": 3129.825,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2528,7 +2528,7 @@
     },
     {
       "wave": 104,
-      "hpMult": 2415.866,
+      "hpMult": 3192.421,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2548,7 +2548,7 @@
     },
     {
       "wave": 105,
-      "hpMult": 2464.183,
+      "hpMult": 3256.269,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2572,7 +2572,7 @@
     },
     {
       "wave": 106,
-      "hpMult": 2513.467,
+      "hpMult": 3321.394,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2592,7 +2592,7 @@
     },
     {
       "wave": 107,
-      "hpMult": 2563.736,
+      "hpMult": 3387.822,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2612,7 +2612,7 @@
     },
     {
       "wave": 108,
-      "hpMult": 2615.011,
+      "hpMult": 3455.578,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2632,7 +2632,7 @@
     },
     {
       "wave": 109,
-      "hpMult": 2667.311,
+      "hpMult": 3524.69,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2652,7 +2652,7 @@
     },
     {
       "wave": 110,
-      "hpMult": 2720.657,
+      "hpMult": 3595.184,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2668,7 +2668,7 @@
     },
     {
       "wave": 111,
-      "hpMult": 2775.07,
+      "hpMult": 3667.088,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2688,7 +2688,7 @@
     },
     {
       "wave": 112,
-      "hpMult": 2830.571,
+      "hpMult": 3740.43,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2708,7 +2708,7 @@
     },
     {
       "wave": 113,
-      "hpMult": 2887.182,
+      "hpMult": 3815.239,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2728,7 +2728,7 @@
     },
     {
       "wave": 114,
-      "hpMult": 2944.926,
+      "hpMult": 3891.544,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2748,7 +2748,7 @@
     },
     {
       "wave": 115,
-      "hpMult": 3003.825,
+      "hpMult": 3969.375,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2772,7 +2772,7 @@
     },
     {
       "wave": 116,
-      "hpMult": 3063.901,
+      "hpMult": 4048.763,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2792,7 +2792,7 @@
     },
     {
       "wave": 117,
-      "hpMult": 3125.179,
+      "hpMult": 4129.738,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2812,7 +2812,7 @@
     },
     {
       "wave": 118,
-      "hpMult": 3187.683,
+      "hpMult": 4212.333,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2832,7 +2832,7 @@
     },
     {
       "wave": 119,
-      "hpMult": 3251.437,
+      "hpMult": 4296.58,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2852,7 +2852,7 @@
     },
     {
       "wave": 120,
-      "hpMult": 3316.466,
+      "hpMult": 4382.512,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2868,7 +2868,7 @@
     },
     {
       "wave": 121,
-      "hpMult": 3382.795,
+      "hpMult": 4470.162,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2888,7 +2888,7 @@
     },
     {
       "wave": 122,
-      "hpMult": 3450.451,
+      "hpMult": 4559.565,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2908,7 +2908,7 @@
     },
     {
       "wave": 123,
-      "hpMult": 3519.46,
+      "hpMult": 4650.756,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2928,7 +2928,7 @@
     },
     {
       "wave": 124,
-      "hpMult": 3589.849,
+      "hpMult": 4743.771,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2948,7 +2948,7 @@
     },
     {
       "wave": 125,
-      "hpMult": 3661.646,
+      "hpMult": 4838.646,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2972,7 +2972,7 @@
     },
     {
       "wave": 126,
-      "hpMult": 3734.879,
+      "hpMult": 4935.419,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -2992,7 +2992,7 @@
     },
     {
       "wave": 127,
-      "hpMult": 3809.577,
+      "hpMult": 5034.127,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3012,7 +3012,7 @@
     },
     {
       "wave": 128,
-      "hpMult": 3885.769,
+      "hpMult": 5134.81,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3032,7 +3032,7 @@
     },
     {
       "wave": 129,
-      "hpMult": 3963.484,
+      "hpMult": 5237.506,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3052,7 +3052,7 @@
     },
     {
       "wave": 130,
-      "hpMult": 4042.754,
+      "hpMult": 5342.256,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3068,7 +3068,7 @@
     },
     {
       "wave": 131,
-      "hpMult": 4123.609,
+      "hpMult": 5449.101,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3088,7 +3088,7 @@
     },
     {
       "wave": 132,
-      "hpMult": 4206.081,
+      "hpMult": 5558.083,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3108,7 +3108,7 @@
     },
     {
       "wave": 133,
-      "hpMult": 4290.203,
+      "hpMult": 5669.245,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3128,7 +3128,7 @@
     },
     {
       "wave": 134,
-      "hpMult": 4376.007,
+      "hpMult": 5782.63,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3148,7 +3148,7 @@
     },
     {
       "wave": 135,
-      "hpMult": 4463.527,
+      "hpMult": 5898.283,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3172,7 +3172,7 @@
     },
     {
       "wave": 136,
-      "hpMult": 4552.798,
+      "hpMult": 6016.249,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3192,7 +3192,7 @@
     },
     {
       "wave": 137,
-      "hpMult": 4643.854,
+      "hpMult": 6136.574,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3212,7 +3212,7 @@
     },
     {
       "wave": 138,
-      "hpMult": 4736.731,
+      "hpMult": 6259.305,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3232,7 +3232,7 @@
     },
     {
       "wave": 139,
-      "hpMult": 4831.466,
+      "hpMult": 6384.491,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3252,7 +3252,7 @@
     },
     {
       "wave": 140,
-      "hpMult": 4928.095,
+      "hpMult": 6512.181,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3268,7 +3268,7 @@
     },
     {
       "wave": 141,
-      "hpMult": 5026.657,
+      "hpMult": 6642.425,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3288,7 +3288,7 @@
     },
     {
       "wave": 142,
-      "hpMult": 5127.19,
+      "hpMult": 6775.274,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3308,7 +3308,7 @@
     },
     {
       "wave": 143,
-      "hpMult": 5229.734,
+      "hpMult": 6910.779,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3328,7 +3328,7 @@
     },
     {
       "wave": 144,
-      "hpMult": 5334.329,
+      "hpMult": 7048.995,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3348,7 +3348,7 @@
     },
     {
       "wave": 145,
-      "hpMult": 5441.016,
+      "hpMult": 7189.975,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3372,7 +3372,7 @@
     },
     {
       "wave": 146,
-      "hpMult": 5549.836,
+      "hpMult": 7333.775,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3392,7 +3392,7 @@
     },
     {
       "wave": 147,
-      "hpMult": 5660.833,
+      "hpMult": 7480.45,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3412,7 +3412,7 @@
     },
     {
       "wave": 148,
-      "hpMult": 5774.05,
+      "hpMult": 7630.059,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3432,7 +3432,7 @@
     },
     {
       "wave": 149,
-      "hpMult": 5889.531,
+      "hpMult": 7782.66,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3452,7 +3452,7 @@
     },
     {
       "wave": 150,
-      "hpMult": 6007.322,
+      "hpMult": 7938.313,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3468,7 +3468,7 @@
     },
     {
       "wave": 151,
-      "hpMult": 6127.468,
+      "hpMult": 8097.079,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3488,7 +3488,7 @@
     },
     {
       "wave": 152,
-      "hpMult": 6250.017,
+      "hpMult": 8259.021,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3508,7 +3508,7 @@
     },
     {
       "wave": 153,
-      "hpMult": 6375.017,
+      "hpMult": 8424.201,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3528,7 +3528,7 @@
     },
     {
       "wave": 154,
-      "hpMult": 6502.517,
+      "hpMult": 8592.685,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3548,7 +3548,7 @@
     },
     {
       "wave": 155,
-      "hpMult": 6632.567,
+      "hpMult": 8764.539,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3572,7 +3572,7 @@
     },
     {
       "wave": 156,
-      "hpMult": 6765.218,
+      "hpMult": 8939.83,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3592,7 +3592,7 @@
     },
     {
       "wave": 157,
-      "hpMult": 6900.522,
+      "hpMult": 9118.627,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3612,7 +3612,7 @@
     },
     {
       "wave": 158,
-      "hpMult": 7038.532,
+      "hpMult": 9301,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3632,7 +3632,7 @@
     },
     {
       "wave": 159,
-      "hpMult": 7179.303,
+      "hpMult": 9487.02,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3652,7 +3652,7 @@
     },
     {
       "wave": 160,
-      "hpMult": 7322.889,
+      "hpMult": 9676.76,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3668,7 +3668,7 @@
     },
     {
       "wave": 161,
-      "hpMult": 7469.347,
+      "hpMult": 9870.295,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3688,7 +3688,7 @@
     },
     {
       "wave": 162,
-      "hpMult": 7618.734,
+      "hpMult": 10067.701,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3708,7 +3708,7 @@
     },
     {
       "wave": 163,
-      "hpMult": 7771.109,
+      "hpMult": 10269.055,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3728,7 +3728,7 @@
     },
     {
       "wave": 164,
-      "hpMult": 7926.531,
+      "hpMult": 10474.436,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3748,7 +3748,7 @@
     },
     {
       "wave": 165,
-      "hpMult": 8085.062,
+      "hpMult": 10683.925,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3772,7 +3772,7 @@
     },
     {
       "wave": 166,
-      "hpMult": 8246.763,
+      "hpMult": 10897.603,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3792,7 +3792,7 @@
     },
     {
       "wave": 167,
-      "hpMult": 8411.698,
+      "hpMult": 11115.555,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3812,7 +3812,7 @@
     },
     {
       "wave": 168,
-      "hpMult": 8579.932,
+      "hpMult": 11337.866,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3832,7 +3832,7 @@
     },
     {
       "wave": 169,
-      "hpMult": 8751.531,
+      "hpMult": 11564.623,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3852,7 +3852,7 @@
     },
     {
       "wave": 170,
-      "hpMult": 8926.562,
+      "hpMult": 11795.915,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3868,7 +3868,7 @@
     },
     {
       "wave": 171,
-      "hpMult": 9105.093,
+      "hpMult": 12031.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3888,7 +3888,7 @@
     },
     {
       "wave": 172,
-      "hpMult": 9287.195,
+      "hpMult": 12272.47,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3908,7 +3908,7 @@
     },
     {
       "wave": 173,
-      "hpMult": 9472.939,
+      "hpMult": 12517.919,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3928,7 +3928,7 @@
     },
     {
       "wave": 174,
-      "hpMult": 9662.398,
+      "hpMult": 12768.277,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3948,7 +3948,7 @@
     },
     {
       "wave": 175,
-      "hpMult": 9855.646,
+      "hpMult": 13023.643,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3972,7 +3972,7 @@
     },
     {
       "wave": 176,
-      "hpMult": 10052.759,
+      "hpMult": 13284.116,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -3992,7 +3992,7 @@
     },
     {
       "wave": 177,
-      "hpMult": 10253.814,
+      "hpMult": 13549.798,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4012,7 +4012,7 @@
     },
     {
       "wave": 178,
-      "hpMult": 10458.89,
+      "hpMult": 13820.794,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4032,7 +4032,7 @@
     },
     {
       "wave": 179,
-      "hpMult": 10668.068,
+      "hpMult": 14097.21,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4052,7 +4052,7 @@
     },
     {
       "wave": 180,
-      "hpMult": 10881.429,
+      "hpMult": 14379.154,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4068,7 +4068,7 @@
     },
     {
       "wave": 181,
-      "hpMult": 11099.058,
+      "hpMult": 14666.737,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4088,7 +4088,7 @@
     },
     {
       "wave": 182,
-      "hpMult": 11321.039,
+      "hpMult": 14960.072,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4108,7 +4108,7 @@
     },
     {
       "wave": 183,
-      "hpMult": 11547.46,
+      "hpMult": 15259.273,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4128,7 +4128,7 @@
     },
     {
       "wave": 184,
-      "hpMult": 11778.409,
+      "hpMult": 15564.458,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4148,7 +4148,7 @@
     },
     {
       "wave": 185,
-      "hpMult": 12013.977,
+      "hpMult": 15875.747,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4172,7 +4172,7 @@
     },
     {
       "wave": 186,
-      "hpMult": 12254.257,
+      "hpMult": 16193.262,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4192,7 +4192,7 @@
     },
     {
       "wave": 187,
-      "hpMult": 12499.342,
+      "hpMult": 16517.127,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4212,7 +4212,7 @@
     },
     {
       "wave": 188,
-      "hpMult": 12749.329,
+      "hpMult": 16847.47,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4232,7 +4232,7 @@
     },
     {
       "wave": 189,
-      "hpMult": 13004.316,
+      "hpMult": 17184.419,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4252,7 +4252,7 @@
     },
     {
       "wave": 190,
-      "hpMult": 13264.402,
+      "hpMult": 17528.107,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4268,7 +4268,7 @@
     },
     {
       "wave": 191,
-      "hpMult": 13529.69,
+      "hpMult": 17878.669,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4288,7 +4288,7 @@
     },
     {
       "wave": 192,
-      "hpMult": 13800.284,
+      "hpMult": 18236.242,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4308,7 +4308,7 @@
     },
     {
       "wave": 193,
-      "hpMult": 14076.29,
+      "hpMult": 18600.967,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4328,7 +4328,7 @@
     },
     {
       "wave": 194,
-      "hpMult": 14357.816,
+      "hpMult": 18972.986,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4348,7 +4348,7 @@
     },
     {
       "wave": 195,
-      "hpMult": 14644.972,
+      "hpMult": 19352.446,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4372,7 +4372,7 @@
     },
     {
       "wave": 196,
-      "hpMult": 14937.871,
+      "hpMult": 19739.495,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4392,7 +4392,7 @@
     },
     {
       "wave": 197,
-      "hpMult": 15236.628,
+      "hpMult": 20134.285,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4412,7 +4412,7 @@
     },
     {
       "wave": 198,
-      "hpMult": 15541.361,
+      "hpMult": 20536.971,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4432,7 +4432,7 @@
     },
     {
       "wave": 199,
-      "hpMult": 15852.188,
+      "hpMult": 20947.71,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4452,7 +4452,7 @@
     },
     {
       "wave": 200,
-      "hpMult": 16169.232,
+      "hpMult": 21366.664,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4468,7 +4468,7 @@
     },
     {
       "wave": 201,
-      "hpMult": 16492.617,
+      "hpMult": 21793.997,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4488,7 +4488,7 @@
     },
     {
       "wave": 202,
-      "hpMult": 16822.469,
+      "hpMult": 22229.877,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4508,7 +4508,7 @@
     },
     {
       "wave": 203,
-      "hpMult": 17158.918,
+      "hpMult": 22674.475,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4528,7 +4528,7 @@
     },
     {
       "wave": 204,
-      "hpMult": 17502.096,
+      "hpMult": 23127.964,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4548,7 +4548,7 @@
     },
     {
       "wave": 205,
-      "hpMult": 17852.138,
+      "hpMult": 23590.523,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4572,7 +4572,7 @@
     },
     {
       "wave": 206,
-      "hpMult": 18209.181,
+      "hpMult": 24062.333,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4592,7 +4592,7 @@
     },
     {
       "wave": 207,
-      "hpMult": 18573.365,
+      "hpMult": 24543.58,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4612,7 +4612,7 @@
     },
     {
       "wave": 208,
-      "hpMult": 18944.832,
+      "hpMult": 25034.452,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4632,7 +4632,7 @@
     },
     {
       "wave": 209,
-      "hpMult": 19323.729,
+      "hpMult": 25535.141,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4652,7 +4652,7 @@
     },
     {
       "wave": 210,
-      "hpMult": 19710.204,
+      "hpMult": 26045.844,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4668,7 +4668,7 @@
     },
     {
       "wave": 211,
-      "hpMult": 20104.408,
+      "hpMult": 26566.761,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4688,7 +4688,7 @@
     },
     {
       "wave": 212,
-      "hpMult": 20506.496,
+      "hpMult": 27098.096,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4708,7 +4708,7 @@
     },
     {
       "wave": 213,
-      "hpMult": 20916.626,
+      "hpMult": 27640.058,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4728,7 +4728,7 @@
     },
     {
       "wave": 214,
-      "hpMult": 21334.959,
+      "hpMult": 28192.859,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4748,7 +4748,7 @@
     },
     {
       "wave": 215,
-      "hpMult": 21761.658,
+      "hpMult": 28756.716,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4772,7 +4772,7 @@
     },
     {
       "wave": 216,
-      "hpMult": 22196.891,
+      "hpMult": 29331.85,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4792,7 +4792,7 @@
     },
     {
       "wave": 217,
-      "hpMult": 22640.829,
+      "hpMult": 29918.487,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4812,7 +4812,7 @@
     },
     {
       "wave": 218,
-      "hpMult": 23093.646,
+      "hpMult": 30516.857,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4832,7 +4832,7 @@
     },
     {
       "wave": 219,
-      "hpMult": 23555.519,
+      "hpMult": 31127.194,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4852,7 +4852,7 @@
     },
     {
       "wave": 220,
-      "hpMult": 24026.629,
+      "hpMult": 31749.738,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4868,7 +4868,7 @@
     },
     {
       "wave": 221,
-      "hpMult": 24507.162,
+      "hpMult": 32384.733,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4888,7 +4888,7 @@
     },
     {
       "wave": 222,
-      "hpMult": 24997.305,
+      "hpMult": 33032.428,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4908,7 +4908,7 @@
     },
     {
       "wave": 223,
-      "hpMult": 25497.251,
+      "hpMult": 33693.077,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4928,7 +4928,7 @@
     },
     {
       "wave": 224,
-      "hpMult": 26007.196,
+      "hpMult": 34366.939,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4948,7 +4948,7 @@
     },
     {
       "wave": 225,
-      "hpMult": 26527.34,
+      "hpMult": 35054.278,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4972,7 +4972,7 @@
     },
     {
       "wave": 226,
-      "hpMult": 27057.887,
+      "hpMult": 35755.364,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -4992,7 +4992,7 @@
     },
     {
       "wave": 227,
-      "hpMult": 27599.045,
+      "hpMult": 36470.471,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5012,7 +5012,7 @@
     },
     {
       "wave": 228,
-      "hpMult": 28151.026,
+      "hpMult": 37199.88,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5032,7 +5032,7 @@
     },
     {
       "wave": 229,
-      "hpMult": 28714.047,
+      "hpMult": 37943.878,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5052,7 +5052,7 @@
     },
     {
       "wave": 230,
-      "hpMult": 29288.328,
+      "hpMult": 38702.756,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5068,7 +5068,7 @@
     },
     {
       "wave": 231,
-      "hpMult": 29874.095,
+      "hpMult": 39476.811,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5088,7 +5088,7 @@
     },
     {
       "wave": 232,
-      "hpMult": 30471.577,
+      "hpMult": 40266.347,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5108,7 +5108,7 @@
     },
     {
       "wave": 233,
-      "hpMult": 31081.009,
+      "hpMult": 41071.674,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5128,7 +5128,7 @@
     },
     {
       "wave": 234,
-      "hpMult": 31702.629,
+      "hpMult": 41893.107,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5148,7 +5148,7 @@
     },
     {
       "wave": 235,
-      "hpMult": 32336.682,
+      "hpMult": 42730.969,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5172,7 +5172,7 @@
     },
     {
       "wave": 236,
-      "hpMult": 32983.416,
+      "hpMult": 43585.588,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5192,7 +5192,7 @@
     },
     {
       "wave": 237,
-      "hpMult": 33643.084,
+      "hpMult": 44457.3,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5212,7 +5212,7 @@
     },
     {
       "wave": 238,
-      "hpMult": 34315.946,
+      "hpMult": 45346.446,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5232,7 +5232,7 @@
     },
     {
       "wave": 239,
-      "hpMult": 35002.265,
+      "hpMult": 46253.375,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5252,7 +5252,7 @@
     },
     {
       "wave": 240,
-      "hpMult": 35702.31,
+      "hpMult": 47178.442,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5268,7 +5268,7 @@
     },
     {
       "wave": 241,
-      "hpMult": 36416.356,
+      "hpMult": 48122.011,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5288,7 +5288,7 @@
     },
     {
       "wave": 242,
-      "hpMult": 37144.683,
+      "hpMult": 49084.451,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5308,7 +5308,7 @@
     },
     {
       "wave": 243,
-      "hpMult": 37887.577,
+      "hpMult": 50066.14,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5328,7 +5328,7 @@
     },
     {
       "wave": 244,
-      "hpMult": 38645.329,
+      "hpMult": 51067.463,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5348,7 +5348,7 @@
     },
     {
       "wave": 245,
-      "hpMult": 39418.236,
+      "hpMult": 52088.812,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5372,7 +5372,7 @@
     },
     {
       "wave": 246,
-      "hpMult": 40206.601,
+      "hpMult": 53130.588,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5392,7 +5392,7 @@
     },
     {
       "wave": 247,
-      "hpMult": 41010.733,
+      "hpMult": 54193.2,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5412,7 +5412,7 @@
     },
     {
       "wave": 248,
-      "hpMult": 41830.948,
+      "hpMult": 55277.064,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5432,7 +5432,7 @@
     },
     {
       "wave": 249,
-      "hpMult": 42667.567,
+      "hpMult": 56382.605,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5452,7 +5452,7 @@
     },
     {
       "wave": 250,
-      "hpMult": 43520.918,
+      "hpMult": 57510.257,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5468,7 +5468,7 @@
     },
     {
       "wave": 251,
-      "hpMult": 44391.336,
+      "hpMult": 58660.462,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5488,7 +5488,7 @@
     },
     {
       "wave": 252,
-      "hpMult": 45279.163,
+      "hpMult": 59833.671,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5508,7 +5508,7 @@
     },
     {
       "wave": 253,
-      "hpMult": 46184.746,
+      "hpMult": 61030.344,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5528,7 +5528,7 @@
     },
     {
       "wave": 254,
-      "hpMult": 47108.441,
+      "hpMult": 62250.951,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5548,7 +5548,7 @@
     },
     {
       "wave": 255,
-      "hpMult": 48050.61,
+      "hpMult": 63495.97,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5572,7 +5572,7 @@
     },
     {
       "wave": 256,
-      "hpMult": 49011.622,
+      "hpMult": 64765.889,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5592,7 +5592,7 @@
     },
     {
       "wave": 257,
-      "hpMult": 49991.854,
+      "hpMult": 66061.207,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5612,7 +5612,7 @@
     },
     {
       "wave": 258,
-      "hpMult": 50991.691,
+      "hpMult": 67382.431,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5632,7 +5632,7 @@
     },
     {
       "wave": 259,
-      "hpMult": 52011.525,
+      "hpMult": 68730.08,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5652,7 +5652,7 @@
     },
     {
       "wave": 260,
-      "hpMult": 53051.755,
+      "hpMult": 70104.682,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5668,7 +5668,7 @@
     },
     {
       "wave": 261,
-      "hpMult": 54112.79,
+      "hpMult": 71506.776,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5688,7 +5688,7 @@
     },
     {
       "wave": 262,
-      "hpMult": 55195.046,
+      "hpMult": 72936.912,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5708,7 +5708,7 @@
     },
     {
       "wave": 263,
-      "hpMult": 56298.947,
+      "hpMult": 74395.65,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5728,7 +5728,7 @@
     },
     {
       "wave": 264,
-      "hpMult": 57424.926,
+      "hpMult": 75883.563,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5748,7 +5748,7 @@
     },
     {
       "wave": 265,
-      "hpMult": 58573.425,
+      "hpMult": 77401.234,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5772,7 +5772,7 @@
     },
     {
       "wave": 266,
-      "hpMult": 59744.894,
+      "hpMult": 78949.259,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5792,7 +5792,7 @@
     },
     {
       "wave": 267,
-      "hpMult": 60939.792,
+      "hpMult": 80528.244,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5812,7 +5812,7 @@
     },
     {
       "wave": 268,
-      "hpMult": 62158.588,
+      "hpMult": 82138.809,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5832,7 +5832,7 @@
     },
     {
       "wave": 269,
-      "hpMult": 63401.76,
+      "hpMult": 83781.585,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5852,7 +5852,7 @@
     },
     {
       "wave": 270,
-      "hpMult": 64669.795,
+      "hpMult": 85457.217,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5868,7 +5868,7 @@
     },
     {
       "wave": 271,
-      "hpMult": 65963.191,
+      "hpMult": 87166.361,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5888,7 +5888,7 @@
     },
     {
       "wave": 272,
-      "hpMult": 67282.455,
+      "hpMult": 88909.688,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5908,7 +5908,7 @@
     },
     {
       "wave": 273,
-      "hpMult": 68628.104,
+      "hpMult": 90687.882,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5928,7 +5928,7 @@
     },
     {
       "wave": 274,
-      "hpMult": 70000.666,
+      "hpMult": 92501.64,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5948,7 +5948,7 @@
     },
     {
       "wave": 275,
-      "hpMult": 71400.679,
+      "hpMult": 94351.673,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5972,7 +5972,7 @@
     },
     {
       "wave": 276,
-      "hpMult": 72828.693,
+      "hpMult": 96238.706,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -5992,7 +5992,7 @@
     },
     {
       "wave": 277,
-      "hpMult": 74285.267,
+      "hpMult": 98163.48,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6012,7 +6012,7 @@
     },
     {
       "wave": 278,
-      "hpMult": 75770.972,
+      "hpMult": 100126.75,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6032,7 +6032,7 @@
     },
     {
       "wave": 279,
-      "hpMult": 77286.391,
+      "hpMult": 102129.285,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6052,7 +6052,7 @@
     },
     {
       "wave": 280,
-      "hpMult": 78832.119,
+      "hpMult": 104171.871,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6068,7 +6068,7 @@
     },
     {
       "wave": 281,
-      "hpMult": 80408.761,
+      "hpMult": 106255.308,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6088,7 +6088,7 @@
     },
     {
       "wave": 282,
-      "hpMult": 82016.936,
+      "hpMult": 108380.414,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6108,7 +6108,7 @@
     },
     {
       "wave": 283,
-      "hpMult": 83657.275,
+      "hpMult": 110548.022,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6128,7 +6128,7 @@
     },
     {
       "wave": 284,
-      "hpMult": 85330.42,
+      "hpMult": 112758.982,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6148,7 +6148,7 @@
     },
     {
       "wave": 285,
-      "hpMult": 87037.028,
+      "hpMult": 115014.162,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6172,7 +6172,7 @@
     },
     {
       "wave": 286,
-      "hpMult": 88777.769,
+      "hpMult": 117314.445,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6192,7 +6192,7 @@
     },
     {
       "wave": 287,
-      "hpMult": 90553.324,
+      "hpMult": 119660.734,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6212,7 +6212,7 @@
     },
     {
       "wave": 288,
-      "hpMult": 92364.39,
+      "hpMult": 122053.949,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6232,7 +6232,7 @@
     },
     {
       "wave": 289,
-      "hpMult": 94211.678,
+      "hpMult": 124495.028,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6252,7 +6252,7 @@
     },
     {
       "wave": 290,
-      "hpMult": 96095.912,
+      "hpMult": 126984.929,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6268,7 +6268,7 @@
     },
     {
       "wave": 291,
-      "hpMult": 98017.83,
+      "hpMult": 129524.628,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6288,7 +6288,7 @@
     },
     {
       "wave": 292,
-      "hpMult": 99978.187,
+      "hpMult": 132115.121,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6308,7 +6308,7 @@
     },
     {
       "wave": 293,
-      "hpMult": 101977.751,
+      "hpMult": 134757.423,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6328,7 +6328,7 @@
     },
     {
       "wave": 294,
-      "hpMult": 104017.306,
+      "hpMult": 137452.571,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6348,7 +6348,7 @@
     },
     {
       "wave": 295,
-      "hpMult": 106097.652,
+      "hpMult": 140201.622,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6372,7 +6372,7 @@
     },
     {
       "wave": 296,
-      "hpMult": 108219.605,
+      "hpMult": 143005.654,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6392,7 +6392,7 @@
     },
     {
       "wave": 297,
-      "hpMult": 110383.997,
+      "hpMult": 145865.767,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6412,7 +6412,7 @@
     },
     {
       "wave": 298,
-      "hpMult": 112591.677,
+      "hpMult": 148783.082,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6432,7 +6432,7 @@
     },
     {
       "wave": 299,
-      "hpMult": 114843.511,
+      "hpMult": 151758.744,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6452,7 +6452,7 @@
     },
     {
       "wave": 300,
-      "hpMult": 117140.381,
+      "hpMult": 154793.919,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6468,7 +6468,7 @@
     },
     {
       "wave": 301,
-      "hpMult": 119483.189,
+      "hpMult": 157889.797,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6488,7 +6488,7 @@
     },
     {
       "wave": 302,
-      "hpMult": 121872.853,
+      "hpMult": 161047.593,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6508,7 +6508,7 @@
     },
     {
       "wave": 303,
-      "hpMult": 124310.31,
+      "hpMult": 164268.545,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6528,7 +6528,7 @@
     },
     {
       "wave": 304,
-      "hpMult": 126796.516,
+      "hpMult": 167553.916,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6548,7 +6548,7 @@
     },
     {
       "wave": 305,
-      "hpMult": 129332.446,
+      "hpMult": 170904.994,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6572,7 +6572,7 @@
     },
     {
       "wave": 306,
-      "hpMult": 131919.095,
+      "hpMult": 174323.094,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6592,7 +6592,7 @@
     },
     {
       "wave": 307,
-      "hpMult": 134557.477,
+      "hpMult": 177809.556,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6612,7 +6612,7 @@
     },
     {
       "wave": 308,
-      "hpMult": 137248.627,
+      "hpMult": 181365.747,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6632,7 +6632,7 @@
     },
     {
       "wave": 309,
-      "hpMult": 139993.6,
+      "hpMult": 184993.062,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6652,7 +6652,7 @@
     },
     {
       "wave": 310,
-      "hpMult": 142793.472,
+      "hpMult": 188692.923,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6668,7 +6668,7 @@
     },
     {
       "wave": 311,
-      "hpMult": 145649.341,
+      "hpMult": 192466.781,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6688,7 +6688,7 @@
     },
     {
       "wave": 312,
-      "hpMult": 148562.328,
+      "hpMult": 196316.117,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6708,7 +6708,7 @@
     },
     {
       "wave": 313,
-      "hpMult": 151533.575,
+      "hpMult": 200242.439,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6728,7 +6728,7 @@
     },
     {
       "wave": 314,
-      "hpMult": 154564.247,
+      "hpMult": 204247.288,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6748,7 +6748,7 @@
     },
     {
       "wave": 315,
-      "hpMult": 157655.532,
+      "hpMult": 208332.234,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6772,7 +6772,7 @@
     },
     {
       "wave": 316,
-      "hpMult": 160808.643,
+      "hpMult": 212498.879,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6792,7 +6792,7 @@
     },
     {
       "wave": 317,
-      "hpMult": 164024.816,
+      "hpMult": 216748.857,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6812,7 +6812,7 @@
     },
     {
       "wave": 318,
-      "hpMult": 167305.312,
+      "hpMult": 221083.834,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6832,7 +6832,7 @@
     },
     {
       "wave": 319,
-      "hpMult": 170651.418,
+      "hpMult": 225505.511,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6852,7 +6852,7 @@
     },
     {
       "wave": 320,
-      "hpMult": 174064.446,
+      "hpMult": 230015.621,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6868,7 +6868,7 @@
     },
     {
       "wave": 321,
-      "hpMult": 177545.735,
+      "hpMult": 234615.933,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6888,7 +6888,7 @@
     },
     {
       "wave": 322,
-      "hpMult": 181096.65,
+      "hpMult": 239308.252,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6908,7 +6908,7 @@
     },
     {
       "wave": 323,
-      "hpMult": 184718.583,
+      "hpMult": 244094.417,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6928,7 +6928,7 @@
     },
     {
       "wave": 324,
-      "hpMult": 188412.955,
+      "hpMult": 248976.305,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6948,7 +6948,7 @@
     },
     {
       "wave": 325,
-      "hpMult": 192181.214,
+      "hpMult": 253955.831,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6972,7 +6972,7 @@
     },
     {
       "wave": 326,
-      "hpMult": 196024.838,
+      "hpMult": 259034.948,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -6992,7 +6992,7 @@
     },
     {
       "wave": 327,
-      "hpMult": 199945.335,
+      "hpMult": 264215.647,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7012,7 +7012,7 @@
     },
     {
       "wave": 328,
-      "hpMult": 203944.242,
+      "hpMult": 269499.96,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7032,7 +7032,7 @@
     },
     {
       "wave": 329,
-      "hpMult": 208023.127,
+      "hpMult": 274889.959,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7052,7 +7052,7 @@
     },
     {
       "wave": 330,
-      "hpMult": 212183.59,
+      "hpMult": 280387.758,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7068,7 +7068,7 @@
     },
     {
       "wave": 331,
-      "hpMult": 216427.262,
+      "hpMult": 285995.513,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7088,7 +7088,7 @@
     },
     {
       "wave": 332,
-      "hpMult": 220755.807,
+      "hpMult": 291715.423,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7108,7 +7108,7 @@
     },
     {
       "wave": 333,
-      "hpMult": 225170.923,
+      "hpMult": 297549.731,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7128,7 +7128,7 @@
     },
     {
       "wave": 334,
-      "hpMult": 229674.341,
+      "hpMult": 303500.726,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7148,7 +7148,7 @@
     },
     {
       "wave": 335,
-      "hpMult": 234267.828,
+      "hpMult": 309570.741,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7172,7 +7172,7 @@
     },
     {
       "wave": 336,
-      "hpMult": 238953.185,
+      "hpMult": 315762.156,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7192,7 +7192,7 @@
     },
     {
       "wave": 337,
-      "hpMult": 243732.249,
+      "hpMult": 322077.399,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7212,7 +7212,7 @@
     },
     {
       "wave": 338,
-      "hpMult": 248606.894,
+      "hpMult": 328518.947,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7232,7 +7232,7 @@
     },
     {
       "wave": 339,
-      "hpMult": 253579.032,
+      "hpMult": 335089.326,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7252,7 +7252,7 @@
     },
     {
       "wave": 340,
-      "hpMult": 258650.613,
+      "hpMult": 341791.113,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7268,7 +7268,7 @@
     },
     {
       "wave": 341,
-      "hpMult": 263823.625,
+      "hpMult": 348626.935,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7288,7 +7288,7 @@
     },
     {
       "wave": 342,
-      "hpMult": 269100.098,
+      "hpMult": 355599.474,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7308,7 +7308,7 @@
     },
     {
       "wave": 343,
-      "hpMult": 274482.1,
+      "hpMult": 362711.463,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7328,7 +7328,7 @@
     },
     {
       "wave": 344,
-      "hpMult": 279971.742,
+      "hpMult": 369965.692,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7348,7 +7348,7 @@
     },
     {
       "wave": 345,
-      "hpMult": 285571.177,
+      "hpMult": 377365.006,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7372,7 +7372,7 @@
     },
     {
       "wave": 346,
-      "hpMult": 291282.601,
+      "hpMult": 384912.306,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7392,7 +7392,7 @@
     },
     {
       "wave": 347,
-      "hpMult": 297108.253,
+      "hpMult": 392610.552,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7412,7 +7412,7 @@
     },
     {
       "wave": 348,
-      "hpMult": 303050.418,
+      "hpMult": 400462.763,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7432,7 +7432,7 @@
     },
     {
       "wave": 349,
-      "hpMult": 309111.426,
+      "hpMult": 408472.018,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7452,7 +7452,7 @@
     },
     {
       "wave": 350,
-      "hpMult": 315293.655,
+      "hpMult": 416641.458,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7468,7 +7468,7 @@
     },
     {
       "wave": 351,
-      "hpMult": 321599.528,
+      "hpMult": 424974.287,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7488,7 +7488,7 @@
     },
     {
       "wave": 352,
-      "hpMult": 328031.519,
+      "hpMult": 433473.773,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7508,7 +7508,7 @@
     },
     {
       "wave": 353,
-      "hpMult": 334592.149,
+      "hpMult": 442143.248,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7528,7 +7528,7 @@
     },
     {
       "wave": 354,
-      "hpMult": 341283.992,
+      "hpMult": 450986.113,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7548,7 +7548,7 @@
     },
     {
       "wave": 355,
-      "hpMult": 348109.672,
+      "hpMult": 460005.835,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7572,7 +7572,7 @@
     },
     {
       "wave": 356,
-      "hpMult": 355071.865,
+      "hpMult": 469205.952,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7592,7 +7592,7 @@
     },
     {
       "wave": 357,
-      "hpMult": 362173.302,
+      "hpMult": 478590.071,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7612,7 +7612,7 @@
     },
     {
       "wave": 358,
-      "hpMult": 369416.768,
+      "hpMult": 488161.872,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7632,7 +7632,7 @@
     },
     {
       "wave": 359,
-      "hpMult": 376805.103,
+      "hpMult": 497925.109,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7652,7 +7652,7 @@
     },
     {
       "wave": 360,
-      "hpMult": 384341.205,
+      "hpMult": 507883.611,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7668,7 +7668,7 @@
     },
     {
       "wave": 361,
-      "hpMult": 392028.029,
+      "hpMult": 518041.283,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7688,7 +7688,7 @@
     },
     {
       "wave": 362,
-      "hpMult": 399868.59,
+      "hpMult": 528402.109,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7708,7 +7708,7 @@
     },
     {
       "wave": 363,
-      "hpMult": 407865.962,
+      "hpMult": 538970.151,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7728,7 +7728,7 @@
     },
     {
       "wave": 364,
-      "hpMult": 416023.281,
+      "hpMult": 549749.554,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7748,7 +7748,7 @@
     },
     {
       "wave": 365,
-      "hpMult": 424343.747,
+      "hpMult": 560744.545,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7772,7 +7772,7 @@
     },
     {
       "wave": 366,
-      "hpMult": 432830.622,
+      "hpMult": 571959.436,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7792,7 +7792,7 @@
     },
     {
       "wave": 367,
-      "hpMult": 441487.234,
+      "hpMult": 583398.625,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7812,7 +7812,7 @@
     },
     {
       "wave": 368,
-      "hpMult": 450316.979,
+      "hpMult": 595066.598,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7832,7 +7832,7 @@
     },
     {
       "wave": 369,
-      "hpMult": 459323.319,
+      "hpMult": 606967.93,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7852,7 +7852,7 @@
     },
     {
       "wave": 370,
-      "hpMult": 468509.785,
+      "hpMult": 619107.289,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7868,7 +7868,7 @@
     },
     {
       "wave": 371,
-      "hpMult": 477879.981,
+      "hpMult": 631489.435,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7888,7 +7888,7 @@
     },
     {
       "wave": 372,
-      "hpMult": 487437.581,
+      "hpMult": 644119.224,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7908,7 +7908,7 @@
     },
     {
       "wave": 373,
-      "hpMult": 497186.333,
+      "hpMult": 657001.608,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7928,7 +7928,7 @@
     },
     {
       "wave": 374,
-      "hpMult": 507130.06,
+      "hpMult": 670141.64,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7948,7 +7948,7 @@
     },
     {
       "wave": 375,
-      "hpMult": 517272.661,
+      "hpMult": 683544.473,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7972,7 +7972,7 @@
     },
     {
       "wave": 376,
-      "hpMult": 527618.114,
+      "hpMult": 697215.362,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -7992,7 +7992,7 @@
     },
     {
       "wave": 377,
-      "hpMult": 538170.476,
+      "hpMult": 711159.669,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8012,7 +8012,7 @@
     },
     {
       "wave": 378,
-      "hpMult": 548933.886,
+      "hpMult": 725382.862,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8032,7 +8032,7 @@
     },
     {
       "wave": 379,
-      "hpMult": 559912.564,
+      "hpMult": 739890.519,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8052,7 +8052,7 @@
     },
     {
       "wave": 380,
-      "hpMult": 571110.815,
+      "hpMult": 754688.329,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8068,7 +8068,7 @@
     },
     {
       "wave": 381,
-      "hpMult": 582533.031,
+      "hpMult": 769782.096,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8088,7 +8088,7 @@
     },
     {
       "wave": 382,
-      "hpMult": 594183.692,
+      "hpMult": 785177.738,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8108,7 +8108,7 @@
     },
     {
       "wave": 383,
-      "hpMult": 606067.366,
+      "hpMult": 800881.293,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8128,7 +8128,7 @@
     },
     {
       "wave": 384,
-      "hpMult": 618188.713,
+      "hpMult": 816898.919,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8148,7 +8148,7 @@
     },
     {
       "wave": 385,
-      "hpMult": 630552.487,
+      "hpMult": 833236.897,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8172,7 +8172,7 @@
     },
     {
       "wave": 386,
-      "hpMult": 643163.537,
+      "hpMult": 849901.635,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8192,7 +8192,7 @@
     },
     {
       "wave": 387,
-      "hpMult": 656026.808,
+      "hpMult": 866899.668,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8212,7 +8212,7 @@
     },
     {
       "wave": 388,
-      "hpMult": 669147.344,
+      "hpMult": 884237.661,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8232,7 +8232,7 @@
     },
     {
       "wave": 389,
-      "hpMult": 682530.291,
+      "hpMult": 901922.414,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8252,7 +8252,7 @@
     },
     {
       "wave": 390,
-      "hpMult": 696180.897,
+      "hpMult": 919960.862,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8268,7 +8268,7 @@
     },
     {
       "wave": 391,
-      "hpMult": 710104.515,
+      "hpMult": 938360.079,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8288,7 +8288,7 @@
     },
     {
       "wave": 392,
-      "hpMult": 724306.605,
+      "hpMult": 957127.281,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8308,7 +8308,7 @@
     },
     {
       "wave": 393,
-      "hpMult": 738792.737,
+      "hpMult": 976269.827,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8328,7 +8328,7 @@
     },
     {
       "wave": 394,
-      "hpMult": 753568.592,
+      "hpMult": 995795.224,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8348,7 +8348,7 @@
     },
     {
       "wave": 395,
-      "hpMult": 768639.964,
+      "hpMult": 1015711.128,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8372,7 +8372,7 @@
     },
     {
       "wave": 396,
-      "hpMult": 784012.763,
+      "hpMult": 1036025.351,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8392,7 +8392,7 @@
     },
     {
       "wave": 397,
-      "hpMult": 799693.018,
+      "hpMult": 1056745.858,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8412,7 +8412,7 @@
     },
     {
       "wave": 398,
-      "hpMult": 815686.878,
+      "hpMult": 1077880.775,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8432,7 +8432,7 @@
     },
     {
       "wave": 399,
-      "hpMult": 832000.616,
+      "hpMult": 1099438.39,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8452,7 +8452,7 @@
     },
     {
       "wave": 400,
-      "hpMult": 848640.628,
+      "hpMult": 1121427.158,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8468,7 +8468,7 @@
     },
     {
       "wave": 401,
-      "hpMult": 865613.441,
+      "hpMult": 1143855.701,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8488,7 +8488,7 @@
     },
     {
       "wave": 402,
-      "hpMult": 882925.71,
+      "hpMult": 1166732.815,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8508,7 +8508,7 @@
     },
     {
       "wave": 403,
-      "hpMult": 900584.224,
+      "hpMult": 1190067.471,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8528,7 +8528,7 @@
     },
     {
       "wave": 404,
-      "hpMult": 918595.908,
+      "hpMult": 1213868.82,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8548,7 +8548,7 @@
     },
     {
       "wave": 405,
-      "hpMult": 936967.826,
+      "hpMult": 1238146.196,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8572,7 +8572,7 @@
     },
     {
       "wave": 406,
-      "hpMult": 955707.183,
+      "hpMult": 1262909.12,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8592,7 +8592,7 @@
     },
     {
       "wave": 407,
-      "hpMult": 974821.327,
+      "hpMult": 1288167.302,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8612,7 +8612,7 @@
     },
     {
       "wave": 408,
-      "hpMult": 994317.754,
+      "hpMult": 1313930.648,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8632,7 +8632,7 @@
     },
     {
       "wave": 409,
-      "hpMult": 1014204.109,
+      "hpMult": 1340209.261,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8652,7 +8652,7 @@
     },
     {
       "wave": 410,
-      "hpMult": 1034488.191,
+      "hpMult": 1367013.446,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8668,7 +8668,7 @@
     },
     {
       "wave": 411,
-      "hpMult": 1055177.955,
+      "hpMult": 1394353.715,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8688,7 +8688,7 @@
     },
     {
       "wave": 412,
-      "hpMult": 1076281.514,
+      "hpMult": 1422240.789,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8708,7 +8708,7 @@
     },
     {
       "wave": 413,
-      "hpMult": 1097807.144,
+      "hpMult": 1450685.605,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8728,7 +8728,7 @@
     },
     {
       "wave": 414,
-      "hpMult": 1119763.287,
+      "hpMult": 1479699.317,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8748,7 +8748,7 @@
     },
     {
       "wave": 415,
-      "hpMult": 1142158.553,
+      "hpMult": 1509293.303,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8772,7 +8772,7 @@
     },
     {
       "wave": 416,
-      "hpMult": 1165001.724,
+      "hpMult": 1539479.169,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8792,7 +8792,7 @@
     },
     {
       "wave": 417,
-      "hpMult": 1188301.758,
+      "hpMult": 1570268.752,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8812,7 +8812,7 @@
     },
     {
       "wave": 418,
-      "hpMult": 1212067.793,
+      "hpMult": 1601674.127,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8832,7 +8832,7 @@
     },
     {
       "wave": 419,
-      "hpMult": 1236309.149,
+      "hpMult": 1633707.61,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8852,7 +8852,7 @@
     },
     {
       "wave": 420,
-      "hpMult": 1261035.332,
+      "hpMult": 1666381.762,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8868,7 +8868,7 @@
     },
     {
       "wave": 421,
-      "hpMult": 1286256.039,
+      "hpMult": 1699709.397,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8888,7 +8888,7 @@
     },
     {
       "wave": 422,
-      "hpMult": 1311981.16,
+      "hpMult": 1733703.585,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8908,7 +8908,7 @@
     },
     {
       "wave": 423,
-      "hpMult": 1338220.783,
+      "hpMult": 1768377.657,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8928,7 +8928,7 @@
     },
     {
       "wave": 424,
-      "hpMult": 1364985.199,
+      "hpMult": 1803745.21,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8948,7 +8948,7 @@
     },
     {
       "wave": 425,
-      "hpMult": 1392284.903,
+      "hpMult": 1839820.114,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8972,7 +8972,7 @@
     },
     {
       "wave": 426,
-      "hpMult": 1420130.601,
+      "hpMult": 1876616.516,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -8992,7 +8992,7 @@
     },
     {
       "wave": 427,
-      "hpMult": 1448533.213,
+      "hpMult": 1914148.846,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9012,7 +9012,7 @@
     },
     {
       "wave": 428,
-      "hpMult": 1477503.877,
+      "hpMult": 1952431.823,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9032,7 +9032,7 @@
     },
     {
       "wave": 429,
-      "hpMult": 1507053.955,
+      "hpMult": 1991480.459,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9052,7 +9052,7 @@
     },
     {
       "wave": 430,
-      "hpMult": 1537195.034,
+      "hpMult": 2031310.068,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9068,7 +9068,7 @@
     },
     {
       "wave": 431,
-      "hpMult": 1567938.935,
+      "hpMult": 2071936.269,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9088,7 +9088,7 @@
     },
     {
       "wave": 432,
-      "hpMult": 1599297.714,
+      "hpMult": 2113374.994,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9108,7 +9108,7 @@
     },
     {
       "wave": 433,
-      "hpMult": 1631283.668,
+      "hpMult": 2155642.494,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9128,7 +9128,7 @@
     },
     {
       "wave": 434,
-      "hpMult": 1663909.341,
+      "hpMult": 2198755.344,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9148,7 +9148,7 @@
     },
     {
       "wave": 435,
-      "hpMult": 1697187.528,
+      "hpMult": 2242730.451,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9172,7 +9172,7 @@
     },
     {
       "wave": 436,
-      "hpMult": 1731131.279,
+      "hpMult": 2287585.06,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9192,7 +9192,7 @@
     },
     {
       "wave": 437,
-      "hpMult": 1765753.905,
+      "hpMult": 2333336.761,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9212,7 +9212,7 @@
     },
     {
       "wave": 438,
-      "hpMult": 1801068.983,
+      "hpMult": 2380003.496,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9232,7 +9232,7 @@
     },
     {
       "wave": 439,
-      "hpMult": 1837090.363,
+      "hpMult": 2427603.566,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9252,7 +9252,7 @@
     },
     {
       "wave": 440,
-      "hpMult": 1873832.17,
+      "hpMult": 2476155.637,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9268,7 +9268,7 @@
     },
     {
       "wave": 441,
-      "hpMult": 1911308.813,
+      "hpMult": 2525678.75,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9288,7 +9288,7 @@
     },
     {
       "wave": 442,
-      "hpMult": 1949534.989,
+      "hpMult": 2576192.325,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9308,7 +9308,7 @@
     },
     {
       "wave": 443,
-      "hpMult": 1988525.689,
+      "hpMult": 2627716.172,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9328,7 +9328,7 @@
     },
     {
       "wave": 444,
-      "hpMult": 2028296.203,
+      "hpMult": 2680270.495,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9348,7 +9348,7 @@
     },
     {
       "wave": 445,
-      "hpMult": 2068862.127,
+      "hpMult": 2733875.905,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9372,7 +9372,7 @@
     },
     {
       "wave": 446,
-      "hpMult": 2110239.37,
+      "hpMult": 2788553.423,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9392,7 +9392,7 @@
     },
     {
       "wave": 447,
-      "hpMult": 2152444.157,
+      "hpMult": 2844324.491,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9412,7 +9412,7 @@
     },
     {
       "wave": 448,
-      "hpMult": 2195493.04,
+      "hpMult": 2901210.981,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9432,7 +9432,7 @@
     },
     {
       "wave": 449,
-      "hpMult": 2239402.901,
+      "hpMult": 2959235.201,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9452,7 +9452,7 @@
     },
     {
       "wave": 450,
-      "hpMult": 2284190.959,
+      "hpMult": 3018419.905,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9468,7 +9468,7 @@
     },
     {
       "wave": 451,
-      "hpMult": 2329874.778,
+      "hpMult": 3078788.303,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9488,7 +9488,7 @@
     },
     {
       "wave": 452,
-      "hpMult": 2376472.274,
+      "hpMult": 3140364.069,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9508,7 +9508,7 @@
     },
     {
       "wave": 453,
-      "hpMult": 2424001.719,
+      "hpMult": 3203171.35,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9528,7 +9528,7 @@
     },
     {
       "wave": 454,
-      "hpMult": 2472481.753,
+      "hpMult": 3267234.777,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9548,7 +9548,7 @@
     },
     {
       "wave": 455,
-      "hpMult": 2521931.388,
+      "hpMult": 3332579.473,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9572,7 +9572,7 @@
     },
     {
       "wave": 456,
-      "hpMult": 2572370.016,
+      "hpMult": 3399231.062,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9592,7 +9592,7 @@
     },
     {
       "wave": 457,
-      "hpMult": 2623817.416,
+      "hpMult": 3467215.683,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9612,7 +9612,7 @@
     },
     {
       "wave": 458,
-      "hpMult": 2676293.764,
+      "hpMult": 3536559.997,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9632,7 +9632,7 @@
     },
     {
       "wave": 459,
-      "hpMult": 2729819.639,
+      "hpMult": 3607291.197,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9652,7 +9652,7 @@
     },
     {
       "wave": 460,
-      "hpMult": 2784416.032,
+      "hpMult": 3679437.021,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9668,7 +9668,7 @@
     },
     {
       "wave": 461,
-      "hpMult": 2840104.353,
+      "hpMult": 3753025.761,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9688,7 +9688,7 @@
     },
     {
       "wave": 462,
-      "hpMult": 2896906.44,
+      "hpMult": 3828086.276,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9708,7 +9708,7 @@
     },
     {
       "wave": 463,
-      "hpMult": 2954844.569,
+      "hpMult": 3904648.002,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9728,7 +9728,7 @@
     },
     {
       "wave": 464,
-      "hpMult": 3013941.46,
+      "hpMult": 3982740.962,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9748,7 +9748,7 @@
     },
     {
       "wave": 465,
-      "hpMult": 3074220.289,
+      "hpMult": 4062395.781,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9772,7 +9772,7 @@
     },
     {
       "wave": 466,
-      "hpMult": 3135704.695,
+      "hpMult": 4143643.697,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9792,7 +9792,7 @@
     },
     {
       "wave": 467,
-      "hpMult": 3198418.789,
+      "hpMult": 4226516.571,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9812,7 +9812,7 @@
     },
     {
       "wave": 468,
-      "hpMult": 3262387.165,
+      "hpMult": 4311046.902,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9832,7 +9832,7 @@
     },
     {
       "wave": 469,
-      "hpMult": 3327634.908,
+      "hpMult": 4397267.84,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9852,7 +9852,7 @@
     },
     {
       "wave": 470,
-      "hpMult": 3394187.606,
+      "hpMult": 4485213.197,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9868,7 +9868,7 @@
     },
     {
       "wave": 471,
-      "hpMult": 3462071.358,
+      "hpMult": 4574917.461,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9888,7 +9888,7 @@
     },
     {
       "wave": 472,
-      "hpMult": 3531312.785,
+      "hpMult": 4666415.81,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9908,7 +9908,7 @@
     },
     {
       "wave": 473,
-      "hpMult": 3601939.041,
+      "hpMult": 4759744.126,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9928,7 +9928,7 @@
     },
     {
       "wave": 474,
-      "hpMult": 3673977.822,
+      "hpMult": 4854939.009,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9948,7 +9948,7 @@
     },
     {
       "wave": 475,
-      "hpMult": 3747457.378,
+      "hpMult": 4952037.789,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9972,7 +9972,7 @@
     },
     {
       "wave": 476,
-      "hpMult": 3822406.526,
+      "hpMult": 5051078.545,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -9992,7 +9992,7 @@
     },
     {
       "wave": 477,
-      "hpMult": 3898854.657,
+      "hpMult": 5152100.116,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10012,7 +10012,7 @@
     },
     {
       "wave": 478,
-      "hpMult": 3976831.75,
+      "hpMult": 5255142.118,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10032,7 +10032,7 @@
     },
     {
       "wave": 479,
-      "hpMult": 4056368.385,
+      "hpMult": 5360244.96,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10052,7 +10052,7 @@
     },
     {
       "wave": 480,
-      "hpMult": 4137495.753,
+      "hpMult": 5467449.859,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10068,7 +10068,7 @@
     },
     {
       "wave": 481,
-      "hpMult": 4220245.668,
+      "hpMult": 5576798.856,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10088,7 +10088,7 @@
     },
     {
       "wave": 482,
-      "hpMult": 4304650.581,
+      "hpMult": 5688334.833,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10108,7 +10108,7 @@
     },
     {
       "wave": 483,
-      "hpMult": 4390743.593,
+      "hpMult": 5802101.53,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10128,7 +10128,7 @@
     },
     {
       "wave": 484,
-      "hpMult": 4478558.465,
+      "hpMult": 5918143.561,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10148,7 +10148,7 @@
     },
     {
       "wave": 485,
-      "hpMult": 4568129.634,
+      "hpMult": 6036506.432,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10172,7 +10172,7 @@
     },
     {
       "wave": 486,
-      "hpMult": 4659492.227,
+      "hpMult": 6157236.561,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10192,7 +10192,7 @@
     },
     {
       "wave": 487,
-      "hpMult": 4752682.072,
+      "hpMult": 6280381.292,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10212,7 +10212,7 @@
     },
     {
       "wave": 488,
-      "hpMult": 4847735.713,
+      "hpMult": 6405988.918,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10232,7 +10232,7 @@
     },
     {
       "wave": 489,
-      "hpMult": 4944690.427,
+      "hpMult": 6534108.696,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10252,7 +10252,7 @@
     },
     {
       "wave": 490,
-      "hpMult": 5043584.236,
+      "hpMult": 6664790.87,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10268,7 +10268,7 @@
     },
     {
       "wave": 491,
-      "hpMult": 5144455.921,
+      "hpMult": 6798086.687,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10288,7 +10288,7 @@
     },
     {
       "wave": 492,
-      "hpMult": 5247345.039,
+      "hpMult": 6934048.421,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10308,7 +10308,7 @@
     },
     {
       "wave": 493,
-      "hpMult": 5352291.94,
+      "hpMult": 7072729.389,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10328,7 +10328,7 @@
     },
     {
       "wave": 494,
-      "hpMult": 5459337.779,
+      "hpMult": 7214183.977,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10348,7 +10348,7 @@
     },
     {
       "wave": 495,
-      "hpMult": 5568524.535,
+      "hpMult": 7358467.657,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10372,7 +10372,7 @@
     },
     {
       "wave": 496,
-      "hpMult": 5679895.026,
+      "hpMult": 7505637.01,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10392,7 +10392,7 @@
     },
     {
       "wave": 497,
-      "hpMult": 5793492.927,
+      "hpMult": 7655749.75,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10412,7 +10412,7 @@
     },
     {
       "wave": 498,
-      "hpMult": 5909362.786,
+      "hpMult": 7808864.745,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10432,7 +10432,7 @@
     },
     {
       "wave": 499,
-      "hpMult": 6027550.042,
+      "hpMult": 7965042.04,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
@@ -10452,7 +10452,7 @@
     },
     {
       "wave": 500,
-      "hpMult": 6148101.043,
+      "hpMult": 8124342.881,
       "speedMult": 1.6,
       "rewardMult": 2.65,
       "groups": [
