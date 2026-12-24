@@ -1,7 +1,15 @@
+// 입력: 작품과 백업 폴더. 출력: 버전 저장, 목록과 불러올 작품.
 (()=>{'use strict';
 const INTERVAL_MS=30*60*1000, ROOT='글쓰기작업대-버전';
 const cleanName=(s,max=55)=>String(s||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').trim().slice(0,max)||'이름없음';
-const meaningful=w=>Boolean(w.title.trim()||w.idea?.trim()||w.plan.trim()||w.chapters.length||w.characters.length||w.notes.length||w.relations.length||w.foreshadow.length||w.states.length||Object.values(w.bible).some(x=>x.trim()));
+const meaningful=w=>Boolean(w.title.trim()||w.idea?.trim()||w.plan.trim()||w.chapters.length||w.characters.length||w.notes.length||w.relations.length||w.foreshadow.length||w.states.length||
+  (typeof w.genre==='string'&&w.genre.trim())||
+  (typeof w.ending==='string'&&w.ending.trim())||
+  (typeof w.backward==='string'&&w.backward.trim())||
+  (Array.isArray(w.arcs)&&w.arcs.some(arc=>arc&&typeof arc==='object'&&!Array.isArray(arc)))||
+  (w.genreAnswers&&typeof w.genreAnswers==='object'&&!Array.isArray(w.genreAnswers)&&Object.values(w.genreAnswers).some(value=>typeof value==='string'&&value.trim()))||
+  (w.checks&&typeof w.checks==='object'&&Object.values(w.checks).some(list=>Array.isArray(list)&&list.includes(true)))||
+  Object.values(w.bible).some(x=>x.trim()));
 const fingerprint=w=>JSON.stringify(w);
 const versionNo=n=>{const m=/^v(\d+)_.*\.json$/i.exec(n);return m?Number(m[1]):0};
 async function entries(dir){const a=[];for await(const [name,handle] of dir.entries())a.push({name,handle});return a}
