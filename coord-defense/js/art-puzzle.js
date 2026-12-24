@@ -1,0 +1,288 @@
+/*
+ * [그림 조각 G] js/art-puzzle.js — 퍼즐 보석·이어지는 빛줄·떨어짐·터짐 효과
+ * 입력: puzzle.setPainter가 넘기는 view(grid·chain·enabled·boardEl·gridEl·svgEl 읽기만), puzzle:cleared 이벤트
+ * 출력: 퍼즐판 위에 겹친 캔버스(터치를 막지 않음). 기본 칸은 숨기기만 하고 지우지 않는다
+ * 켜고 끄기: index.html에서 이 줄을 지우면 기본 도형 칸으로 돌아간다. 움직임이 없으면 그리기를 쉰다
+ */
+(function (root) {
+  'use strict';
+  if (!root.CoordArt) return;
+
+  root.CoordArt.add('puzzle', function (A) {
+    var PAD = 14, BOARD = 204, FULL = BOARD + PAD * 2;
+    var GEM = [
+      { c: ['#d6fbff', '#45b8ff', '#1553c9'], glow: '#7fe0ff' },
+      { c: ['#fff0b0', '#ffa030', '#d6480f'], glow: '#ffd36b' },
+      { c: ['#dcffb0', '#45d96a', '#0b8a56'], glow: '#a6ff9a' },
+      { c: ['#ffd9ff', '#c169ff', '#6a24c4'], glow: '#eab0ff' }
+    ];
+    var cv = null, g = null, els = null, view = null, raf = 0, sig = '', on = false;
+    var cellPx = BOARD / 5;
+    var lastChain = [], chainType = 0;
+    var fall = null;   // { t, from:[[이전 줄]] }
+    var bits = [], pops = [], glint = null, glintTimer = 0, lastT = 0;
+
+    // ---------- 보석 4종 (색 + 모양이 모두 다름) ----------
+    function gemPath(type) {
+      if (type === 0) return 'M50 8 C74 8 92 26 92 50 C92 74 74 92 50 92 C26 92 8 74 8 50 C8 26 26 8 50 8 Z';
+      if (type === 1) return 'M28 10 L72 10 L90 28 L90 72 L72 90 L28 90 L10 72 L10 28 Z';
+      if (type === 2) return 'M50 6 Q56 6 60 13 L93 76 Q97 88 84 90 L16 90 Q3 88 7 76 L40 13 Q44 6 50 6 Z';
+      return 'M50 3 L88 38 L50 97 L12 38 Z';
+    }
+    function drawGem(c, type) {
+      var G = GEM[type];
+      A.shape(c, gemPath(type), A.lin(c, 20, 5, 75, 95, G.c), 7, '#2a1a45');
+      c.save();
+      c.clip(new Path2D(gemPath(type)));
+      if (type === 0) {
+        A.shape(c, 'M50 8 L72 32 L92 50 L70 68 L50 92 L30 68 L8 50 L30 32 Z', 'rgba(255,255,255,.16)');
+        A.ell(c, 50, 50, 23, 23, A.lin(c, 30, 28, 70, 74, ['rgba(255,255,255,.75)', 'rgba(255,255,255,.05)']));
+        A.shape(c, 'M8 50 L30 68 L50 92 L92 92 L92 50 L70 68 Z', 'rgba(10,20,110,.2)');
+      } else if (type === 1) {
+        A.shape(c, 'M10 28 L28 10 L72 10 L90 28 L70 32 L30 32 Z', 'rgba(255,255,255,.5)');
+        A.shape(c, 'M90 28 L90 72 L72 90 L68 68 L70 32 Z', 'rgba(130,30,0,.2)');
+        A.shape(c, 'M72 90 L28 90 L10 72 L31 68 L68 68 Z', 'rgba(130,30,0,.32)');
+        A.box(c, 30, 32, 40, 36, 5, A.lin(c, 30, 30, 70, 70, ['rgba(255,255,255,.6)', 'rgba(255,255,255,.05)']));
+      } else if (type === 2) {
+        A.shape(c, 'M50 6 L50 40 L26 74 L4 90 Z', 'rgba(255,255,255,.4)');
+        A.shape(c, 'M50 6 L50 40 L74 74 L96 90 Z', 'rgba(0,70,50,.16)');
+        A.shape(c, 'M4 92 L26 74 L74 74 L96 92 Z', 'rgba(0,70,50,.34)');
+        A.shape(c, 'M50 40 L26 74 L74 74 Z', A.lin(c, 36, 40, 64, 76, ['rgba(255,255,255,.62)', 'rgba(255,255,255,.05)']));
+      } else {
+        A.shape(c, 'M50 3 L88 38 L68 38 L50 22 L32 38 L12 38 Z', 'rgba(255,255,255,.5)');
+        A.shape(c, 'M12 38 L32 38 L50 97 Z', 'rgba(255,255,255,.18)');
+        A.shape(c, 'M88 38 L68 38 L50 97 Z', 'rgba(50,0,110,.34)');
+        A.shape(c, 'M50 22 L68 38 L50 97 L32 38 Z', A.lin(c, 36, 24, 62, 84, ['rgba(255,255,255,.62)', 'rgba(255,255,255,0)']));
+      }
+      c.restore();
+      if (type === 3) A.ell(c, 36, 30, 6, 3.6, '#fff');
+      else if (type === 2) A.ell(c, 42, 27, 4, 7, '#fff');
+      else A.ell(c, 31, 26, 9, 5.5, 'rgba(255,255,255,.95)');
+    }
+    function gem(type) {
+      return A.sprite('gem' + type, 40, 40, function (c) { c.scale(0.4, 0.4); drawGem(c, type); });
+    }
+    function drawBoard(c, size) {
+      A.box(c, PAD - 6, PAD - 4, BOARD + 12, BOARD + 12, 15, '#140c33');
+      A.box(c, PAD - 6, PAD - 6, BOARD + 12, BOARD + 12, 15, A.lin(c, 0, 0, 0, FULL, ['#ffe59a', '#f2ae3c', '#b56420']), 2.4);
+      A.box(c, PAD - 2.5, PAD - 2.5, BOARD + 5, BOARD + 5, 11, '#241a57', 2, '#7c4218');
+      var p = BOARD / size;
+      for (var r = 0; r < size; r++) {
+        for (var q = 0; q < size; q++) {
+          A.box(c, PAD + q * p + 1.5, PAD + r * p + 1.5, p - 3, p - 3, 8, (r + q) % 2 ? '#352a78' : '#3e3289');
+          A.box(c, PAD + q * p + 1.5, PAD + r * p + 1.5, p - 3, 4, 3, 'rgba(10,5,40,.35)');
+        }
+      }
+    }
+
+    function mid(i) { return PAD + (i + 0.5) * cellPx; }
+
+    function ensure(v) {
+      if (cv && cv.parentNode === v.boardEl) return;
+      cv = document.createElement('canvas');
+      cv.className = 'art-gems';
+      cv.style.cssText = 'position:absolute;left:-' + PAD + 'px;top:-' + PAD + 'px;width:' + FULL + 'px;height:' + FULL + 'px;pointer-events:none;z-index:2;';
+      var d = Math.max(1, Math.min(2, root.devicePixelRatio || 1));
+      cv.width = FULL * d; cv.height = FULL * d;
+      g = cv.getContext('2d');
+      g.setTransform(d, 0, 0, d, 0, 0);
+      v.boardEl.appendChild(cv);
+    }
+
+    function paint(v) {
+      view = v;
+      els = v;
+      if (!v.boardEl) return;
+      on = true;
+      ensure(v);
+      cv.style.display = '';
+      v.gridEl.style.visibility = 'hidden';
+      v.svgEl.style.visibility = 'hidden';
+      cellPx = BOARD / v.size;
+      if (v.chain.length) {
+        lastChain = v.chain.map(function (c) { return { r: c.r, c: c.c }; });
+        chainType = v.grid[lastChain[0].r][lastChain[0].c];
+      }
+      // 핵 경보 동안 매 순간 불리므로, 달라진 게 있을 때만 다시 그린다
+      var next = v.enabled + '|' + v.grid.join(';') + '|' + v.chain.map(function (c) { return c.r + '' + c.c; }).join();
+      if (next === sig) return;
+      sig = next;
+      wake();
+    }
+
+    function wake() { if (on && !raf) { lastT = performance.now(); raf = root.requestAnimationFrame(frame); } }
+
+    function frame(ts) {
+      raf = 0;
+      if (!on || !view) return;
+      var now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000), busy = false, i, r, c;
+      lastT = now;
+      var size = view.size, chain = view.chain, G = GEM[chainType];
+      g.clearRect(0, 0, FULL, FULL);
+      g.drawImage(A.sprite('board' + size, FULL, FULL, function (x) { drawBoard(x, size); }), 0, 0, FULL, FULL);
+      var pos = {};
+      for (i = 0; i < chain.length; i++) pos[chain[i].r * size + chain[i].c] = i + 1;
+      var gs = cellPx * 0.84;
+
+      // 고른 칸 바탕 빛
+      if (chain.length) {
+        busy = true;
+        g.fillStyle = G.glow;
+        for (i = 0; i < chain.length; i++) {
+          g.globalAlpha = 0.5 + 0.2 * Math.sin(now / 130 - i);
+          g.beginPath();
+          g.roundRect(PAD + chain[i].c * cellPx + 1, PAD + chain[i].r * cellPx + 1, cellPx - 2, cellPx - 2, 9);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+        if (chain.length > 1) {
+          g.lineCap = 'round'; g.lineJoin = 'round';
+          [[15, A.INK], [11, G.glow], [4.5, '#fff']].forEach(function (l) {
+            g.beginPath();
+            for (var k = 0; k < chain.length; k++) g.lineTo(mid(chain[k].c), mid(chain[k].r));
+            g.lineWidth = l[0]; g.strokeStyle = l[1]; g.stroke();
+          });
+        }
+      }
+
+      // 보석
+      var ft = fall ? (now - fall.t) : 1e9;
+      g.save();
+      if (fall) { g.beginPath(); g.rect(PAD - 2, PAD - 2, BOARD + 4, BOARD + 4); g.clip(); }
+      var moving = false;
+      for (r = 0; r < size; r++) {
+        for (c = 0; c < size; c++) {
+          var x = mid(c), y = mid(r), n = pos[r * size + c], sc = 1, sy = 1;
+          if (fall) {
+            var from = fall.from[r][c];
+            if (from !== r) {
+              var ms = 150 + (r - from) * 45, q = A.clamp((ft - c * 14) / ms, 0, 1);
+              y = mid(from) + (y - mid(from)) * q * q;
+              if (q < 1) moving = true;
+              else {
+                var b = (ft - c * 14 - ms) / 150;
+                if (b < 1) { moving = true; sy = 1 - Math.sin(b * Math.PI) * 0.16; y += (1 - sy) * gs * 0.5; }
+              }
+            }
+          }
+          if (n) sc = 1.13 + Math.sin(now / 110 - n) * 0.035;
+          g.globalAlpha = view.enabled ? (chain.length && !n && view.grid[r][c] !== chainType ? 0.5 : 1) : 0.35;
+          g.drawImage(gem(view.grid[r][c]), x - gs * sc / 2, y - gs * sc * sy / 2, gs * sc, gs * sc * sy);
+        }
+      }
+      g.restore();
+      g.globalAlpha = 1;
+      if (fall) { if (moving) busy = true; else fall = null; }
+
+      // 이어진 줄 위로 흐르는 빛 + 개수
+      if (chain.length > 1) {
+        var total = chain.length - 1;
+        for (i = 0; i < total; i++) {
+          var f = (now / 330 + i) % total, k0 = Math.floor(f), fr = f - k0;
+          var ax = mid(chain[k0].c), ay = mid(chain[k0].r), bx = mid(chain[k0 + 1].c), by = mid(chain[k0 + 1].r);
+          A.ell(g, ax + (bx - ax) * fr, ay + (by - ay) * fr, 3.4, 3.4, '#fff');
+        }
+        var end = chain[chain.length - 1], ok = chain.length >= view.minChain;
+        var tx = A.clamp(mid(end.c) + 16, 14, FULL - 14), ty = Math.max(13, mid(end.r) - 17);
+        A.ell(g, tx, ty, 11, 11, ok ? '#ffd23e' : '#fff', 2.4);
+        A.text(g, String(chain.length), tx, ty + 0.5, 14, A.INK);
+      }
+
+      // 가끔 반짝
+      if (glint) {
+        var gt = (now - glint.t) / 520;
+        if (gt >= 1) glint = null;
+        else {
+          busy = true;
+          g.globalAlpha = Math.sin(gt * Math.PI);
+          A.star(g, mid(glint.c) - 7, mid(glint.r) - 8, 8, 0.25, 4, gt * 1.2);
+          g.fillStyle = '#fff'; g.fill();
+          g.globalAlpha = 1;
+        }
+      }
+
+      for (i = bits.length - 1; i >= 0; i--) {
+        var p = bits[i], t = (now - p.t) / p.ms;
+        if (t >= 1) { bits[i] = bits[bits.length - 1]; bits.pop(); continue; }
+        busy = true;
+        if (p.ring) {
+          g.globalAlpha = 1 - t;
+          A.ell(g, p.x, p.y, 10 + 20 * A.easeOut(t), 10 + 20 * A.easeOut(t), null, 5 * (1 - t) + 0.5, p.c);
+          continue;
+        }
+        p.vy += 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        g.globalAlpha = 1 - t * t;
+        g.save();
+        g.translate(p.x, p.y);
+        g.rotate(t * p.spin);
+        g.fillStyle = p.c;
+        g.beginPath(); g.moveTo(0, -p.s); g.lineTo(p.s * 0.8, p.s * 0.6); g.lineTo(-p.s * 0.7, p.s * 0.5); g.closePath(); g.fill();
+        g.restore();
+      }
+      g.globalAlpha = 1;
+      for (i = pops.length - 1; i >= 0; i--) {
+        var o = pops[i], u = (now - o.t) / 950;
+        if (u >= 1) { pops.splice(i, 1); continue; }
+        busy = true;
+        g.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
+        A.text(g, o.s, o.x, o.y - 24 * A.easeOut(u), 20 * A.easeBack(u * 4), '#ffe45c', A.INK, 6);
+        g.globalAlpha = 1;
+      }
+      if (busy) wake();
+      else scheduleGlint();
+    }
+
+    function scheduleGlint() {
+      if (glintTimer || A.reduced) return;
+      glintTimer = root.setTimeout(function () {
+        glintTimer = 0;
+        if (!on || !view || !view.enabled || document.hidden) return;
+        glint = { r: Math.floor(Math.random() * view.size), c: Math.floor(Math.random() * view.size), t: performance.now() };
+        wake();
+      }, 1500);
+    }
+
+    // 지운 칸으로부터 각 보석이 어디서 떨어졌는지 계산(그림용)
+    function planFall(cells, size) {
+      var gone = {}, from = [], r, c;
+      cells.forEach(function (x) { gone[x.r * size + x.c] = true; });
+      for (r = 0; r < size; r++) from.push([]);
+      for (c = 0; c < size; c++) {
+        var w = size - 1;
+        for (r = size - 1; r >= 0; r--) if (!gone[r * size + c]) from[w--][c] = r;
+        var missing = w + 1;
+        for (; w >= 0; w--) from[w][c] = w - missing;
+      }
+      return from;
+    }
+
+    return {
+      puzzle: paint,
+      disable: function () {
+        on = false;
+        if (raf) { root.cancelAnimationFrame(raf); raf = 0; }
+        if (cv) cv.style.display = 'none';
+        if (els) { els.gridEl.style.visibility = ''; els.svgEl.style.visibility = ''; }
+        sig = ''; fall = null; bits = []; pops = [];
+      },
+      events: {
+        'puzzle:cleared': function (p) {
+          if (!view || lastChain.length !== p.length) return;
+          var now = performance.now(), G = GEM[p.type] || GEM[0], per = A.reduced ? 2 : 6;
+          lastChain.forEach(function (c, i) {
+            var x = mid(c.c), y = mid(c.r);
+            bits.push({ ring: true, x: x, y: y, t: now, ms: 340, c: G.glow });
+            for (var k = 0; k < per && bits.length < 130; k++) {
+              var a = Math.random() * A.TAU, s = 50 + Math.random() * 110;
+              bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, s: 3 + Math.random() * 3.5, spin: 8 - Math.random() * 16, c: [G.c[0], G.c[1], '#fff'][k % 3], t: now, ms: 420 + Math.random() * 260 });
+            }
+          });
+          var e = lastChain[lastChain.length - 1];
+          pops.push({ s: '+' + p.coinsEarned, x: A.clamp(mid(e.c), 30, FULL - 30), y: Math.max(40, mid(e.r)), t: now });
+          fall = { t: now, from: planFall(lastChain, view.size) };
+          wake();
+        }
+      }
+    };
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,0 +1,78 @@
+/*
+ * [레고 조각 1] tuning-01.js — 게임의 모든 조절 수치 보관
+ * 입력: 없음 (사람 또는 밸런스 툴이 숫자 수정)
+ * 출력: 전역 변수 globalThis.TUNING_DATA (브라우저 window.TUNING_DATA 및 Node module.exports)
+ * 켜고 끄기: 파일 교체 또는 기본값 폴백 (항상 활성)
+ */
+(function (root) {
+  'use strict';
+
+  var TUNING_DATA = {
+    version: '0.1.0',
+
+    // 기본 자원 및 기지
+    startCoins: 80,
+    startLives: 10,
+    summonCost: 30,
+    sellRefund: 15,
+    autoCoinPerSec: 2,
+
+    // 퍼즐 설정
+    puzzleGridSize: 5,
+    puzzleTypes: 4,
+    puzzleMinChain: 3,
+    puzzleCoinTable: {
+      3: 10,
+      4: 18,
+      5: 28,
+      extraPerTile: 10
+    },
+    puzzleSlowScale: 0.25,
+
+    // 핵 경보 설정
+    nukeWaves: [3, 6, 9],
+    nukeWarningSec: 6,
+    nukeSlowScale: 0.30,
+    nukeZoneSize: 2,
+
+    // 웨이브 및 적 설정
+    totalWaves: 10,
+    waveDurationSec: 20,
+    waveBaseCount: 6,
+    waveCountGrowth: 1,
+    waveBaseHp: 40,
+    waveHpGrowth: 1.27,
+    enemyBaseSpeed: 0.12,
+    enemyKillReward: 0,
+
+    // 디펜스 격자 및 유닛 능력치
+    defenseGridCols: 4,
+    defenseGridRows: 4,
+    maxTier: 3,
+    unitStats: {
+      1: { name: '파랑포', tier: 1, dps: 18, range: 2.4, fireRate: 1.5, color: '#38bdf8' },
+      2: { name: '초록쌍포', tier: 2, dps: 48, range: 2.8, fireRate: 2.0, color: '#4ade80' },
+      3: { name: '금빛거포', tier: 3, dps: 125, range: 3.4, fireRate: 2.5, color: '#facc15' }
+    },
+
+    // 허용 범위 (단독 검증용)
+    bounds: {
+      startCoins: [30, 200],
+      startLives: [5, 30],
+      summonCost: [10, 100],
+      sellRefund: [5, 50],
+      autoCoinPerSec: [1, 10],
+      puzzleGridSize: [4, 6],
+      puzzleSlowScale: [0.0, 1.0],
+      nukeSlowScale: [0.0, 1.0],
+      nukeWarningSec: [3, 12],
+      waveBaseHp: [20, 100],
+      waveHpGrowth: [1.1, 1.6]
+    }
+  };
+
+  root.TUNING_DATA = TUNING_DATA;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TUNING_DATA;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

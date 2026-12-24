@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>좌표 방어선 — 선 잇고 지키는 디펜스 게임 (시험판) | 좌표나라</title>
+  <meta name="description" content="아래에서 선을 이어 코인을 벌고 위에서 유닛을 뽑아 합성해 지키는 휴대폰 무료 디펜스 게임 시험판." />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #020617;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    #game-root {
+      width: 100%;
+      max-width: 380px;
+      height: 100dvh;
+      max-height: 640px;
+      margin: 0 auto;
+      padding: max(4px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #0b1220;
+      position: relative;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+    }
+    #game-root.nuke-flash {
+      box-shadow: inset 0 0 0 3px #ef4444;
+    }
+    .hud-bar {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+    .hud-stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .hud-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .icon-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      width: 28px;
+      height: 26px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .alert-banner {
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #93c5fd;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 6px;
+    }
+    .alert-banner.slow {
+      background: #172554;
+      color: #7dd3fc;
+    }
+    .alert-banner.danger {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+    #defense-canvas {
+      width: 100%;
+      height: 216px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+      display: block;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .action-bar {
+      height: 38px;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .action-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    #btn-summon { background: #38bdf8; }
+    #btn-merge { background: #facc15; }
+    #puzzle-area {
+      height: 232px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 6px;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+      text-align: center;
+    }
+    .overlay h1, .overlay h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #38bdf8;
+    }
+    .howto-list {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      width: 100%;
+    }
+    .howto-list p { margin: 6px 0; }
+    .primary-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+    .module-box {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+    }
+    .module-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #334155;
+    }
+    .module-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div id="game-root">
+    <div class="hud-bar">
+      <div class="hud-stats">
+        <span id="hud-wave">W 0/10</span>
+        <span id="hud-lives">♥ 10</span>
+        <span id="hud-coins">🪙 60</span>
+      </div>
+      <div class="hud-btns">
+        <button id="btn-mute" class="icon-btn" title="소리 켜기/끄기">🔊</button>
+        <button id="btn-modules" class="icon-btn" title="조각 스위치">⚙</button>
+        <button id="btn-pause" class="icon-btn" title="일시정지">⏸</button>
+      </div>
+    </div>
+
+    <div id="alert-banner" class="alert-banner">준비 중...</div>
+
+    <canvas id="defense-canvas"></canvas>
+
+    <div class="action-bar">
+      <button id="btn-summon" class="action-btn">🎲 뽑기 (30🪙)</button>
+      <button id="btn-merge" class="action-btn">✨ 3합성</button>
+    </div>
+
+    <div id="puzzle-area"></div>
+
+    <!-- 첫 화면: 3줄 놀이 방법 -->
+    <div id="start-overlay" class="overlay">
+      <h1>🛡 좌표 방어선</h1>
+      <div class="howto-list">
+        <p>1. <b>아래 퍼즐</b>에서 같은 모양 3개 이상을 이어 코인을 모으세요. (긋는 중 적 0.25배!)</p>
+        <p>2. <b>위 지도</b>에서 유닛을 뽑고, '3합성' 버튼이나 끌어다 겹쳐 강하게 만드세요.</p>
+        <p>3. <b>핵 경보</b>가 뜨면 6초 안에 빨간 칸 유닛을 끌어 피하세요. (못 피하면 파괴!)</p>
+      </div>
+      <button id="btn-start" class="primary-btn">10웨이브 시작하기</button>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="end-overlay" class="overlay" style="display: none;">
+      <h2 id="end-title">결과</h2>
+      <p id="end-stats" style="font-size: 13px; color: #cbd5e1; margin-bottom: 18px;"></p>
+      <button id="btn-restart" class="primary-btn">다시 하기</button>
+    </div>
+
+    <!-- 레고 조각 켜고 끄기 메뉴 -->
+    <div id="module-modal" class="overlay" style="display: none;">
+      <h2>🧩 레고 조각 켜고 끄기</h2>
+      <div class="module-box">
+        <label class="module-row"><span>퍼즐판 (끄면 자동 코인)</span><input type="checkbox" data-mod="puzzle" checked /></label>
+        <label class="module-row"><span>디펜스 지도 (끄면 연습 모드)</span><input type="checkbox" data-mod="defense" checked /></label>
+        <label class="module-row"><span>핵 경보 (3·6·9웨이브)</span><input type="checkbox" data-mod="nuke" checked /></label>
+        <label class="module-row"><span>웨이브 진행 (끄면 자유 연습)</span><input type="checkbox" data-mod="wave" checked /></label>
+        <label class="module-row"><span>효과음 (Web Audio)</span><input type="checkbox" data-mod="audio" checked /></label>
+        <label class="module-row"><span>꾸민 그림 (끄면 기본 도형)</span><input type="checkbox" data-mod="art" checked /></label>
+      </div>
+      <button id="btn-module-close" class="primary-btn" style="margin-top: 12px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 캐시 지문(?v=1) 일반 script 태그: file:// 에서도 동작 -->
+  <script src="tuning-01.js?v=1"></script>
+  <script src="js/event-bus.js?v=1"></script>
+  <script src="js/puzzle-board.js?v=2"></script>
+  <script src="js/defense-map.js?v=2"></script>
+  <script src="js/nuke-alert.js?v=1"></script>
+  <script src="js/wave-loop.js?v=1"></script>
+  <script src="js/audio-fx.js?v=1"></script>
+  <!-- 그림 조각: 아래 줄을 하나씩(또는 전부) 지워도 게임은 기본 그림으로 돌아간다 -->
+  <script src="js/art-core.js?v=2"></script>
+  <script src="js/art-map.js?v=2"></script>
+  <script src="js/art-unit.js?v=2"></script>
+  <script src="js/art-enemy.js?v=2"></script>
+  <script src="js/art-fx.js?v=2"></script>
+  <script src="js/art-nuke.js?v=2"></script>
+  <script src="js/art-puzzle.js?v=2"></script>
+  <script src="js/art-ui.js?v=2"></script>
+  <script src="js/ui-shell.js?v=2"></script>
+</body>
+</html>
