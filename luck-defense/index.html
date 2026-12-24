@@ -737,7 +737,7 @@
         </div>
         <p class="coin-notice">
           게임 안 <strong>게임 코인</strong>과 점수만 사용하며 현금·상품과 무관합니다.<br>
-          최고 기록(봄): <strong id="startBestVal">0</strong>점
+          최고 기록: <strong id="startBestVal">0</strong>점
         </p>
         <div class="start-menu">
           <button type="button" class="btn-primary" id="btnStartNew">새 판 시작</button>
@@ -782,6 +782,7 @@
               <button type="button" class="ng-card" id="btnModeW100" data-mode="w100" style="display:none;"><span>100웨이브 장기전</span></button>
               <button type="button" class="ng-card selected" id="btnModeBranch" data-mode="branch"><span>갈래길</span></button>
               <button type="button" class="ng-card" id="btnModeInf" data-mode="inf"><span>외길</span></button>
+              <button type="button" class="ng-card" id="btnModeReverse" data-mode="reverse"><span>반대길</span></button>
             </div>
             <div class="ng-info" id="modeInfo">기본 30웨이브 모드 · 기존 순위표와 클라우드 저장을 써요.</div>
             <div class="ng-info" id="modeCloudNote" style="display:none;">100웨이브 판은 이 폰에만 저장돼요.</div>
@@ -809,8 +810,14 @@
             <div class="ng-chips" id="flawGrid"></div>
           </div>
 
+          <div class="ng-error" id="setupError" role="alert" style="display:none;"></div>
+          <div class="modal-actions">
+            <button type="button" id="btnNewGameBack">뒤로가기</button>
+            <button type="button" class="btn-primary" id="btnNewGameConfirm">시작</button>
+          </div>
+
           <div class="ng-summary-box">
-            <div class="ng-summary-main" id="setupSummary">보통 · 길잡이 · 장점 없음 · 약점 없음</div>
+            <div class="ng-summary-main" id="setupSummary">보통 · 길잡이 · 장점 미선택 · 약점 미선택</div>
             <div class="ng-summary-diff" id="setupDiffSummary">기본 규칙과 동일</div>
           </div>
 
@@ -821,12 +828,6 @@
               <button type="button" id="btnTodaySeed">오늘 시드</button>
             </div>
           </details>
-        </div>
-
-        <div class="ng-error" id="setupError" role="alert" style="display:none;"></div>
-        <div class="modal-actions">
-          <button type="button" id="btnNewGameBack">뒤로가기</button>
-          <button type="button" class="btn-primary" id="btnNewGameConfirm">시작</button>
         </div>
       </div>
     </div>
@@ -974,6 +975,7 @@
         <div class="rank-mode-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankModeBranch">갈래길</button>
           <button type="button" class="rank-tab-btn" id="btnRankModeInf">외길</button>
+          <button type="button" class="rank-tab-btn" id="btnRankModeReverse">반대길</button>
         </div>
         <div class="rank-tabs">
           <button type="button" class="rank-tab-btn active" id="btnRankTabAll">🌐 전체</button>
@@ -1024,7 +1026,10 @@
   <script src="rules.js"></script>
   <script src="rules-100.js"></script>
   <script src="rules-inf.js"></script>
+  <script src="rules-inf-v3.js"></script>
   <script src="rules-branch.js"></script>
+  <script src="rules-branch-v4.js"></script>
+  <script src="rules-reverse.js"></script>
   <script src="engine.js"></script>
   <script src="setup.js"></script>
   <script src="assets/sprites.js"></script>
@@ -1067,6 +1072,7 @@
       var SAVE_KEY_W100 = 'zw_luck_defense_100_save_v2';
       var SAVE_KEY_INF = 'zw_luck_defense_inf_save_v2';
       var SAVE_KEY_BRANCH = 'zw_luck_defense_branch_save_v2';
+      var SAVE_KEY_REVERSE = 'zw_luck_defense_reverse_save_v2';
       var PENDING_KEY = 'zw_luck_defense_pending_rank_v1';
       var MODE_CFG = {
         w30: {
@@ -1097,6 +1103,16 @@
           bestSuffix: '_branch',
           cloudSync: true,
           desc: '두 갈래 길 · 판마다 랜덤 16자리 · 끝없이 도전하는 모드예요.',
+          cloudNote: ''
+        },
+        reverse: {
+          key: 'reverse',
+          label: '반대길',
+          saveKey: SAVE_KEY_REVERSE,
+          pendingKey: PENDING_KEY + '_reverse',
+          bestSuffix: '_reverse',
+          cloudSync: true,
+          desc: '오른쪽 길이 아래에서 위로 올라오는 두 갈래 길 · 랜덤 16자리 · 끝없이 도전해요.',
           cloudNote: ''
         },
         inf: {
@@ -1282,6 +1298,7 @@
         var base = 'zw_luck_defense_best_' + (mapId || DEFAULT_MAP_ID);
         if (mode === 'inf') return base + '_inf';
         if (mode === 'branch') return base + '_branch';
+        if (mode === 'reverse') return base + '_reverse';
         if (mode === 'w100') return base + '_100';
         return base;
       }
@@ -1290,10 +1307,11 @@
         var m = normalizeMode(mode);
         if (LS && typeof LS.resolveBaseRules === 'function') {
           var r = LS.resolveBaseRules(null, m);
-          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100 && r.modeId !== 'branch') || (m === 'branch' && r.modeId === 'branch') || (m === 'inf' && (r.infinite === true || r.totalWaves >= 500)))) return r;
+          if (r && (m === 'w30' || (m === 'w100' && r.totalWaves === 100 && r.modeId !== 'branch' && r.modeId !== 'reverse') || (m === 'branch' && r.modeId === 'branch') || (m === 'reverse' && r.modeId === 'reverse') || (m === 'inf' && (r.infinite === true || r.totalWaves >= 500)))) return r;
         }
         if (m === 'inf' && window.LUCK_DEFENSE_RULES_INF) return window.LUCK_DEFENSE_RULES_INF;
         if (m === 'branch' && window.LUCK_DEFENSE_RULES_BRANCH) return window.LUCK_DEFENSE_RULES_BRANCH;
+        if (m === 'reverse' && window.LUCK_DEFENSE_RULES_REVERSE) return window.LUCK_DEFENSE_RULES_REVERSE;
         if (m === 'w100' && window.LUCK_DEFENSE_RULES_100) return window.LUCK_DEFENSE_RULES_100;
         return window.LUCK_DEFENSE_RULES || window.LUCK_RULES || BASE_RULES;
       }
@@ -1301,7 +1319,7 @@
       function updateBranchCanvasLayout() {
         if (!canvas) return;
         var phoneEl = document.getElementById('phoneRoot');
-        if (currentMode === 'branch') {
+        if (currentMode === 'branch' || currentMode === 'reverse') {
           if (phoneEl) phoneEl.classList.add('mode-branch');
           canvas.width = 320 * CANVAS_DPR;
           canvas.height = 460 * CANVAS_DPR;
@@ -1375,7 +1393,7 @@
         window.LUCK_ACTIVE_RULES = RULES;
         updateBranchCanvasLayout();
         syncWorldMetrics();
-        var isInfUi = currentMode === 'inf' || currentMode === 'branch' || !!(RULES && RULES.infinite === true);
+        var isInfUi = currentMode === 'inf' || currentMode === 'branch' || currentMode === 'reverse' || !!(RULES && RULES.infinite === true);
         var logoSub = document.getElementById('startLogoSub');
         if (logoSub) logoSub.textContent = isInfUi ? '끝없는 도전 · 1인 디펜스' : (RULES.totalWaves + ' 웨이브 · 1인 디펜스');
         if (!state && elStatusMsg) {
@@ -1580,6 +1598,7 @@
       var btnModeW100 = document.getElementById('btnModeW100');
       var btnModeBranch = document.getElementById('btnModeBranch');
       var btnModeInf = document.getElementById('btnModeInf');
+      var btnModeReverse = document.getElementById('btnModeReverse');
       var modeInfo = document.getElementById('modeInfo');
       var modeCloudNote = document.getElementById('modeCloudNote');
       var newGameNick = document.getElementById('newGameNick');
@@ -1638,6 +1657,7 @@
       var rankOverlay = document.getElementById('rankOverlay');
       var btnRankModeBranch = document.getElementById('btnRankModeBranch');
       var btnRankModeInf = document.getElementById('btnRankModeInf');
+      var btnRankModeReverse = document.getElementById('btnRankModeReverse');
       var rankModeNote = document.getElementById('rankModeNote');
       var activeRankMode = 'w30';
       var btnRankTabAll = document.getElementById('btnRankTabAll');
@@ -1727,8 +1747,8 @@
         if (!LG) return null;
         var order = [];
         var pref = normalizeMode(preferredMode || currentMode);
-        if (pref !== 'branch' || isBranchOpen()) order.push(pref);
-        var allModes = isBranchOpen() ? ['branch', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
+        if ((pref !== 'branch' && pref !== 'reverse') || isBranchOpen()) order.push(pref);
+        var allModes = isBranchOpen() ? ['branch', 'reverse', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
         for (var i = 0; i < allModes.length; i++) {
           if (order.indexOf(allModes[i]) < 0) order.push(allModes[i]);
         }
@@ -1750,7 +1770,7 @@
       function findAllSavedGameModes() {
         var list = [];
         if (!LG) return list;
-        var allModes = isBranchOpen() ? ['branch', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
+        var allModes = isBranchOpen() ? ['branch', 'reverse', 'inf', 'w30', 'w100'] : ['w30', 'w100', 'inf'];
         for (var i = 0; i < allModes.length; i++) {
           var m = allModes[i];
           try {
@@ -2088,7 +2108,7 @@
         var best = readBestScore(mapId, mode);
         elTopMeta.textContent = '최고 ' + best + ' · 시드 ' + state.seed;
         renderSetupChips();
-        var isInfHud = mode === 'inf' || mode === 'branch' || !!(RULES && RULES.infinite === true);
+        var isInfHud = mode === 'inf' || mode === 'branch' || mode === 'reverse' || !!(RULES && RULES.infinite === true);
         elHudWave.textContent = isInfHud ? String(state.wave) : (state.wave + '/' + RULES.totalWaves);
         elHudHp.textContent = String(state.hp);
         elHudCoins.textContent = String(state.coins);
@@ -2206,6 +2226,7 @@
       };
       var bgLayer = null;
       var bgLayerKey = '';
+      var seasonBannerUntil = 0;
       var whiteSpriteCache = {};
       var bossSeen = {};
       var bossSeenState = null;
@@ -2249,6 +2270,88 @@
       var shotPt = { x: 0, y: 0, dx: 0, dy: 0 };
       var tickPt = { x: 0, y: 0, dx: 0, dy: 0 };
 
+      var SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+      var SEASON_META = {
+        spring: {
+          name: '봄',
+          icon: '🌸',
+          label: '🌸 봄 · 벚꽃 들판',
+          badgeBg: 'rgba(157, 23, 77, 0.88)',
+          badgeStroke: '#fbcfe8',
+          grad: ['#a3d45c', '#8ec449', '#7ab33a'],
+          patches: ['#b8e470', '#86be44', '#c5ee7f', '#72ab38'],
+          road: { edge: '#5c381a', rim: '#82562c', base: '#e4ca92', center: '#f2ddb0', rut: '#be9558', pebbles: ['#f6e7c4', '#b88e52', '#8a6434'] },
+          pad: { outer: '#b68956', stroke: '#523416', inner: '#d8b47c', hi: '#ebd09e' },
+          pine: { trunk: '#5a3618', trunkEdge: '#2c1a0c', leafEdge: '#1b4728', tiers: ['#327a48', '#3e8e54', '#4aa262'] },
+          oak: { trunk: '#7a4c26', trunkEdge: '#3a2212', leafEdge: '#6b1d45', puffs: ['#f472b6', '#ec5fa8', '#f9a8d4', '#fbcfe8'] },
+          bush: { edge: '#244d18', puffs: ['#4e9632', '#5ea83c', '#6eba48'], hi: '#9ad96e', dot: '#f9a8d4' },
+          rock: { fill: '#8a8a80', edge: '#2c2a24', hi: '#b9b8ac' },
+          grass: '#549630',
+          flowers: ['#fff6e0', '#f9a8d4', '#fde047']
+        },
+        summer: {
+          name: '여름',
+          icon: '☀️',
+          label: '☀️ 여름 · 푸른 바다숲',
+          badgeBg: 'rgba(3, 105, 161, 0.88)',
+          badgeStroke: '#bae6fd',
+          grad: ['#4d9438', '#3e822c', '#2f6e22'],
+          patches: ['#58a342', '#2b661f', '#66b04d', '#235719'],
+          road: { edge: '#3d2510', rim: '#6b4420', base: '#d4b175', center: '#e4c791', rut: '#ad844a', pebbles: ['#ecd6aa', '#997540', '#6d4e24'] },
+          pad: { outer: '#8c6239', stroke: '#3d2610', inner: '#b88a58', hi: '#cfa676' },
+          pine: { trunk: '#4e2e14', trunkEdge: '#261408', leafEdge: '#0b3324', tiers: ['#134e3a', '#19644a', '#207858'] },
+          oak: { trunk: '#6b401e', trunkEdge: '#2a1608', leafEdge: '#0f3616', puffs: ['#1e6326', '#1a5922', '#287a32', '#3c9442'] },
+          bush: { edge: '#113314', puffs: ['#185420', '#1e6126', '#287532'], hi: '#489e4e' },
+          rock: { fill: '#7e837a', edge: '#242622', hi: '#aeb3a8' },
+          grass: '#1c5420',
+          flowers: ['#fde047', '#ffffff', '#7dd3fc']
+        },
+        autumn: {
+          name: '가을',
+          icon: '🍂',
+          label: '🍂 가을 · 단풍 숲',
+          badgeBg: 'rgba(154, 52, 18, 0.88)',
+          badgeStroke: '#fed7aa',
+          grad: ['#b89042', '#a37a32', '#8c6526'],
+          patches: ['#cfa856', '#7d5720', '#d9b562', '#6e4b1a'],
+          road: { edge: '#422410', rim: '#663c1c', base: '#c99c62', center: '#dab37c', rut: '#996b38', pebbles: ['#e2c292', '#8f6234', '#5c3a18'] },
+          pad: { outer: '#7c4d25', stroke: '#3b210c', inner: '#a8713e', hi: '#c48e58' },
+          pine: { trunk: '#523014', trunkEdge: '#281608', leafEdge: '#2b3310', tiers: ['#525e22', '#626e28', '#728030'] },
+          oak: { trunk: '#6e401c', trunkEdge: '#2c1708', leafEdge: '#451404', puffs: ['#d9481e', '#b91c1c', '#ea580c', '#f59e0b'], altPuffs: ['#d97706', '#ca8a04', '#f59e0b', '#fbbf24'] },
+          bush: { edge: '#451404', puffs: ['#9a3412', '#c2410c', '#ea580c'], hi: '#fb923c' },
+          rock: { fill: '#8a8278', edge: '#2e2620', hi: '#b8afa4' },
+          grass: '#856224',
+          flowers: ['#ea580c', '#f59e0b', '#dc2626']
+        },
+        winter: {
+          name: '겨울',
+          icon: '❄️',
+          label: '❄️ 겨울 · 눈 덮인 길',
+          badgeBg: 'rgba(15, 23, 42, 0.90)',
+          badgeStroke: '#bae6fd',
+          grad: ['#bed2e4', '#adc4da', '#9bb4cc'],
+          patches: ['#d6e5f2', '#8ea9c4', '#e2eef8', '#819db8'],
+          road: { edge: '#1e293b', rim: '#3b4d61', base: '#647b91', center: '#7c93a8', rut: '#475c73', pebbles: ['#cbd5e1', '#475569', '#334155'] },
+          pad: { outer: '#475569', stroke: '#1e293b', inner: '#64748b', hi: '#8294a8' },
+          pine: { trunk: '#473222', trunkEdge: '#1e1610', leafEdge: '#1e293b', tiers: ['#265260', '#336878', '#d8e8f4'], snowCap: true },
+          oak: { trunk: '#523b28', trunkEdge: '#1e293b', leafEdge: '#334155', puffs: ['#cbd5e1', '#b8c7d8', '#e2e8f0', '#f8fafc'] },
+          bush: { edge: '#334155', puffs: ['#94a3b8', '#cbd5e1', '#e2e8f0'], hi: '#f8fafc' },
+          rock: { fill: '#526375', edge: '#1e293b', hi: '#e2e8f0' },
+          grass: '#526b82',
+          flowers: ['#ffffff', '#bae6fd', '#e0f2fe']
+        }
+      };
+
+      function getSeasonForSeed(seedVal) {
+        var h = (Number(seedVal) || 20261217) >>> 0;
+        h ^= h >>> 16;
+        h = Math.imul(h, 0x85ebca6b) >>> 0;
+        h ^= h >>> 13;
+        h = Math.imul(h, 0xc2b2ae35) >>> 0;
+        h = (h ^ (h >>> 16)) >>> 0;
+        return SEASONS[h % 4];
+      }
+
       function makeBgRng(seedNum) {
         var a = (Number(seedNum) || 20261217) >>> 0;
         if (a === 0) a = 0x9e3779b9;
@@ -2270,27 +2373,28 @@
         return cx * cx + cy * cy;
       }
 
-      function drawMapTree(g, x, y, isPine, sc) {
+      function drawMapTree(g, x, y, isPine, sc, season, altColor) {
+        var th = SEASON_META[season] || SEASON_META.spring;
         g.save();
         g.translate(x, y);
         g.scale(sc, sc * ASPECT_FIX);
         // 발밑 그림자
         g.beginPath();
         g.ellipse(0, 1, 11, 4, 0, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(26, 18, 8, 0.28)';
+        g.fillStyle = season === 'winter' ? 'rgba(30, 41, 59, 0.28)' : 'rgba(26, 18, 8, 0.28)';
         g.fill();
         if (isPine) {
-          g.fillStyle = '#5a3618';
-          g.strokeStyle = '#2c1a0c';
+          g.fillStyle = th.pine.trunk;
+          g.strokeStyle = th.pine.trunkEdge;
           g.lineWidth = 1.6;
           g.fillRect(-2.5, -7, 5, 8);
           g.strokeRect(-2.5, -7, 5, 8);
           var tiers = [
-            { y0: -25, y1: -6, w: 12, c: '#245a3a' },
-            { y0: -35, y1: -16, w: 10, c: '#2b6842' },
-            { y0: -43, y1: -26, w: 7.5, c: '#33764a' }
+            { y0: -25, y1: -6, w: 12, c: th.pine.tiers[0] },
+            { y0: -35, y1: -16, w: 10, c: th.pine.tiers[1] },
+            { y0: -43, y1: -26, w: 7.5, c: th.pine.tiers[2] }
           ];
-          g.strokeStyle = '#10261a';
+          g.strokeStyle = th.pine.leafEdge;
           g.lineWidth = 1.8;
           g.lineJoin = 'round';
           for (var ti = 0; ti < tiers.length; ti++) {
@@ -2303,22 +2407,32 @@
             g.fillStyle = tr.c;
             g.fill();
             g.stroke();
+            if (th.pine.snowCap && ti < 2) {
+              g.beginPath();
+              g.moveTo(0, tr.y0);
+              g.lineTo(-tr.w * 0.52, tr.y0 + (tr.y1 - tr.y0) * 0.48);
+              g.quadraticCurveTo(0, tr.y0 + (tr.y1 - tr.y0) * 0.58, tr.w * 0.52, tr.y0 + (tr.y1 - tr.y0) * 0.48);
+              g.closePath();
+              g.fillStyle = '#f8fafc';
+              g.fill();
+            }
           }
         } else {
-          g.strokeStyle = '#2c1a0c';
+          g.strokeStyle = th.oak.trunkEdge;
           g.lineWidth = 5.2;
           g.lineCap = 'round';
           g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -14); g.stroke();
-          g.strokeStyle = '#7a4c26';
+          g.strokeStyle = th.oak.trunk;
           g.lineWidth = 2.6;
           g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -14); g.stroke();
+          var pfCols = (altColor && th.oak.altPuffs) ? th.oak.altPuffs : th.oak.puffs;
           var puffs = [
-            { cx: -7, cy: -18, r: 8, c: '#3b7426' },
-            { cx: 7, cy: -18, r: 7.5, c: '#3b7426' },
-            { cx: 0, cy: -25, r: 9.5, c: '#4c8a30' },
-            { cx: -3, cy: -27, r: 5, c: '#6da844', noStroke: true }
+            { cx: -7, cy: -18, r: 8, c: pfCols[0] },
+            { cx: 7, cy: -18, r: 7.5, c: pfCols[1] },
+            { cx: 0, cy: -25, r: 9.5, c: pfCols[2] },
+            { cx: -3, cy: -27, r: 5, c: pfCols[3], noStroke: true }
           ];
-          g.strokeStyle = '#1d3410';
+          g.strokeStyle = th.oak.leafEdge;
           g.lineWidth = 1.8;
           for (var pi = 0; pi < puffs.length; pi++) {
             var pf = puffs[pi];
@@ -2332,43 +2446,45 @@
         g.restore();
       }
 
-      function drawMapRock(g, x, y, sc) {
+      function drawMapRock(g, x, y, sc, season) {
+        var th = SEASON_META[season] || SEASON_META.spring;
         g.save();
         g.translate(x, y);
         g.scale(sc, sc * ASPECT_FIX);
         g.beginPath();
         g.ellipse(0, 1, 9.5, 3.2, 0, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(26, 18, 8, 0.25)';
+        g.fillStyle = season === 'winter' ? 'rgba(30, 41, 59, 0.25)' : 'rgba(26, 18, 8, 0.25)';
         g.fill();
         g.beginPath();
         g.moveTo(-8.5, 0); g.lineTo(-7, -6); g.lineTo(-2, -10);
         g.lineTo(4.5, -9); g.lineTo(8.5, -4); g.lineTo(9, 0);
         g.closePath();
-        g.fillStyle = '#8a8a80';
+        g.fillStyle = th.rock.fill;
         g.fill();
-        g.strokeStyle = '#2c2a24';
+        g.strokeStyle = th.rock.edge;
         g.lineWidth = 1.7;
         g.lineJoin = 'round';
         g.stroke();
         g.beginPath();
         g.moveTo(-6.5, -5.5); g.lineTo(-2, -9); g.lineTo(4, -8.2); g.lineTo(1.5, -4.5); g.lineTo(-3, -4);
         g.closePath();
-        g.fillStyle = '#b9b8ac';
+        g.fillStyle = th.rock.hi;
         g.fill();
         g.restore();
       }
 
-      function drawMapBush(g, x, y, sc) {
+      function drawMapBush(g, x, y, sc, season) {
+        var th = SEASON_META[season] || SEASON_META.spring;
         g.save();
         g.translate(x, y);
         g.scale(sc, sc * ASPECT_FIX);
         g.beginPath();
         g.ellipse(0, 1, 8.5, 3, 0, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(26, 18, 8, 0.22)';
+        g.fillStyle = season === 'winter' ? 'rgba(30, 41, 59, 0.22)' : 'rgba(26, 18, 8, 0.22)';
         g.fill();
-        g.strokeStyle = '#1d3410';
+        g.strokeStyle = th.bush.edge;
         g.lineWidth = 1.6;
-        var bp = [[-4.5, -4, 4.8, '#36702a'], [4.5, -4, 4.4, '#3d7a2c'], [0, -7, 5.2, '#4a8c34']];
+        var bp = [[-4.5, -4, 4.8, th.bush.puffs[0]], [4.5, -4, 4.4, th.bush.puffs[1]], [0, -7, 5.2, th.bush.puffs[2]]];
         for (var i = 0; i < bp.length; i++) {
           g.beginPath();
           g.arc(bp[i][0], bp[i][1], bp[i][2], 0, Math.PI * 2);
@@ -2378,21 +2494,29 @@
         }
         g.beginPath();
         g.arc(-1.5, -9, 2.2, 0, Math.PI * 2);
-        g.fillStyle = '#74b04a';
+        g.fillStyle = th.bush.hi;
         g.fill();
+        if (th.bush.dot) {
+          g.fillStyle = th.bush.dot;
+          g.beginPath(); g.arc(3.5, -5.5, 1.4, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(-4.5, -5.2, 1.2, 0, Math.PI * 2); g.fill();
+        }
         g.restore();
       }
 
       function buildBgLayer() {
         var isMultiPath = Array.isArray(RULES.paths) && RULES.paths.length > 1;
-        var bgImg = isMultiPath ? null : getSprite('bg-map');
+        var seedVal = state ? state.seed : (RULES.defaultSeed || 20261217);
+        var season = getSeasonForSeed(seedVal);
+        var th = SEASON_META[season] || SEASON_META.spring;
+        var bgImg = isMultiPath ? null : (getSprite('bg-map-' + season) || getSprite('bg-map'));
         var startImg = getSprite('marker-start');
         var baseImg = getSprite('marker-base');
         var slots = getActiveSlots();
         var slotSig = slots.map(function (s) { return s[0] + ',' + s[1]; }).join(';');
-        var seedVal = state ? state.seed : (RULES.defaultSeed || 20261217);
         var key = [
           currentMode,
+          season,
           WORLD_W,
           WORLD_H,
           seedVal,
@@ -2413,14 +2537,14 @@
           g.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
         } else {
           var rng = makeBgRng((seedVal >>> 0) ^ (isMultiPath ? 0x51a3 : 0x17b9));
-          // 1. 풀 바탕 + 부드러운 얼룩 무늬(filter/blur 없음)
+          // 1. 계절 바탕 + 부드러운 얼룩 무늬(filter/blur 없음)
           var baseGrad = g.createLinearGradient(0, 0, WORLD_W * 0.35, WORLD_H);
-          baseGrad.addColorStop(0, '#84ad4a');
-          baseGrad.addColorStop(0.5, '#78a242');
-          baseGrad.addColorStop(1, '#6b9438');
+          baseGrad.addColorStop(0, th.grad[0]);
+          baseGrad.addColorStop(0.5, th.grad[1]);
+          baseGrad.addColorStop(1, th.grad[2]);
           g.fillStyle = baseGrad;
           g.fillRect(0, 0, WORLD_W, WORLD_H);
-          var patchCols = ['#8eb754', '#6b9439', '#99c160', '#628a33'];
+          var patchCols = th.patches;
           for (var pti = 0; pti < 26; pti++) {
             g.beginPath();
             g.ellipse(
@@ -2438,7 +2562,7 @@
           }
           g.globalAlpha = 1;
 
-          // 2. 길(진한 테두리 + 흙 길 + 닳은 중심 + 바퀴자국 + 자갈)
+          // 2. 길(진한 테두리 + 계절 길 바닥 + 닳은 중심 + 바퀴자국 + 자갈)
           g.lineCap = 'round';
           g.lineJoin = 'round';
           var roadSegs = [];
@@ -2450,7 +2574,8 @@
               var wy0 = wps[wi0][1] * ts + ts / 2;
               if (wi0 === 0) {
                 var edgeX = wps[wi0][0] === 0 ? 0 : (wps[wi0][0] >= RULES.grid.cols - 1 ? WORLD_W : wx0);
-                if (edgeX !== wx0) pts.push([edgeX, wy0]);
+                var edgeY = wps[wi0][1] >= RULES.grid.rows - 1 ? WORLD_H : wy0;
+                if (edgeX !== wx0 || edgeY !== wy0) pts.push([edgeX, edgeY]);
               }
               pts.push([wx0, wy0]);
             }
@@ -2465,19 +2590,19 @@
               }
             };
             drawPathPoly();
-            g.strokeStyle = '#4d2e14';
+            g.strokeStyle = th.road.edge;
             g.lineWidth = 33;
             g.stroke();
             drawPathPoly();
-            g.strokeStyle = '#734a24';
+            g.strokeStyle = th.road.rim;
             g.lineWidth = 29;
             g.stroke();
             drawPathPoly();
-            g.strokeStyle = '#d8b87e';
+            g.strokeStyle = th.road.base;
             g.lineWidth = 25;
             g.stroke();
             drawPathPoly();
-            g.strokeStyle = '#e3c894';
+            g.strokeStyle = th.road.center;
             g.lineWidth = 14;
             g.stroke();
           }
@@ -2489,7 +2614,7 @@
             var slen = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
             var nx = -sdy / slen, ny = sdx / slen;
             g.save();
-            g.strokeStyle = '#b38c52';
+            g.strokeStyle = th.road.rut;
             g.globalAlpha = 0.36;
             g.lineWidth = 1.4;
             g.setLineDash([7, 5]);
@@ -2509,7 +2634,7 @@
               var pr = 0.9 + rng() * 1.4;
               g.beginPath();
               g.ellipse(px, py, pr, pr * 0.72 * ASPECT_FIX, rng() * Math.PI, 0, Math.PI * 2);
-              g.fillStyle = pbi % 3 === 0 ? '#ebd6a8' : (pbi % 3 === 1 ? '#9e7b47' : '#735329');
+              g.fillStyle = th.road.pebbles[pbi % 3];
               g.globalAlpha = 0.55;
               g.fill();
             }
@@ -2521,26 +2646,26 @@
             var fp = getSlotPos(fs);
             g.beginPath();
             g.ellipse(fp.x + 1, fp.y + 3, 17, 12.5 * ASPECT_FIX, 0, 0, Math.PI * 2);
-            g.fillStyle = 'rgba(28, 18, 8, 0.26)';
+            g.fillStyle = season === 'winter' ? 'rgba(15, 23, 42, 0.34)' : 'rgba(28, 18, 8, 0.26)';
             g.fill();
             g.beginPath();
             g.ellipse(fp.x, fp.y + 1, 16, 12 * ASPECT_FIX, 0, 0, Math.PI * 2);
-            g.fillStyle = '#a5794a';
+            g.fillStyle = th.pad.outer;
             g.fill();
             g.lineWidth = 1.6;
-            g.strokeStyle = '#4d3418';
+            g.strokeStyle = th.pad.stroke;
             g.stroke();
             g.beginPath();
             g.ellipse(fp.x, fp.y, 13.5, 9.6 * ASPECT_FIX, 0, 0, Math.PI * 2);
-            g.fillStyle = '#c9a26a';
+            g.fillStyle = th.pad.inner;
             g.fill();
             g.beginPath();
             g.ellipse(fp.x - 2, fp.y - 1.8, 8.5, 5.4 * ASPECT_FIX, 0, 0, Math.PI * 2);
-            g.fillStyle = '#dcbb84';
+            g.fillStyle = th.pad.hi;
             g.fill();
           }
 
-          // 4. 장식(나무·바위·덤불·풀포기·꽃) — 길·타워·입구·기지와 겹치지 않게
+          // 4. 장식(연못·나무·바위·덤불·풀포기·꽃/낙엽/눈결정) — 길·타워·입구·기지와 겹치지 않게
           var markPts = [];
           for (var mk = 0; mk < pathList.length; mk++) {
             var mpp = pathList[mk];
@@ -2575,6 +2700,44 @@
           };
 
           var largePlaced = [];
+          // 여름(바다 빛 연못)·겨울(얼음 연못) 배치
+          if (season === 'summer' || season === 'winter') {
+            for (var pdi = 0; pdi < 36 && largePlaced.length < 2; pdi++) {
+              var pdx0 = 26 + rng() * (WORLD_W - 52);
+              var pdy0 = 28 + rng() * (WORLD_H - 56);
+              if (!canPlace(pdx0, pdy0, 32, 30, 36, largePlaced, 60, 26)) continue;
+              var prx = 16 + rng() * 6;
+              var pry = (10 + rng() * 4) * ASPECT_FIX;
+              g.save();
+              g.beginPath();
+              g.ellipse(pdx0, pdy0, prx + 2, pry + 1.5, 0, 0, Math.PI * 2);
+              g.fillStyle = season === 'summer' ? '#1e4e16' : '#64748b';
+              g.fill();
+              g.beginPath();
+              g.ellipse(pdx0, pdy0, prx, pry, 0, 0, Math.PI * 2);
+              g.fillStyle = season === 'summer' ? '#0284c7' : '#7dd3fc';
+              g.fill();
+              g.beginPath();
+              g.ellipse(pdx0 - 2, pdy0 - 1.2, prx * 0.72, pry * 0.65, 0, 0, Math.PI * 2);
+              g.fillStyle = season === 'summer' ? '#0ea5e9' : '#bae6fd';
+              g.fill();
+              g.strokeStyle = '#ffffff';
+              g.globalAlpha = 0.7;
+              g.lineWidth = 1.2;
+              g.beginPath();
+              if (season === 'summer') {
+                g.arc(pdx0, pdy0, prx * 0.45, Math.PI * 0.15, Math.PI * 0.75);
+              } else {
+                g.moveTo(pdx0 - prx * 0.4, pdy0 - pry * 0.2);
+                g.lineTo(pdx0 + prx * 0.1, pdy0 + pry * 0.25);
+                g.lineTo(pdx0 + prx * 0.45, pdy0 - pry * 0.1);
+              }
+              g.stroke();
+              g.restore();
+              largePlaced.push([pdx0, pdy0, 'pond', false, 1]);
+            }
+          }
+
           // 나무/덤불/바위 후보 배치
           for (var tri = 0; tri < 90 && largePlaced.length < 18; tri++) {
             var tx = 14 + rng() * (WORLD_W - 28);
@@ -2583,33 +2746,33 @@
             if (kindRoll < 0.45) {
               // 나무는 잎이 뿌리 위로 솟으므로 잎 위치도 자리 번호를 가리지 않는지 본다
               if (canPlace(tx, ty, 27, 25, 32, largePlaced, 24, 34) && canPlace(tx, ty - 18, 0, 26, 0, [], 0, 12)) {
-                largePlaced.push([tx, ty, 'tree', rng() < 0.45, 0.72 + rng() * 0.24]);
+                largePlaced.push([tx, ty, 'tree', rng() < 0.45, 0.72 + rng() * 0.24, rng() < 0.45]);
               }
             } else if (kindRoll < 0.75) {
               if (canPlace(tx, ty, 23, 23, 28, largePlaced, 18, 18)) {
-                largePlaced.push([tx, ty, 'bush', false, 0.75 + rng() * 0.25]);
+                largePlaced.push([tx, ty, 'bush', false, 0.75 + rng() * 0.25, false]);
               }
             } else {
               if (canPlace(tx, ty, 23, 23, 28, largePlaced, 18, 16)) {
-                largePlaced.push([tx, ty, 'rock', false, 0.72 + rng() * 0.24]);
+                largePlaced.push([tx, ty, 'rock', false, 0.72 + rng() * 0.24, false]);
               }
             }
           }
           largePlaced.sort(function (a, b) { return a[1] - b[1]; });
           for (var li = 0; li < largePlaced.length; li++) {
             var item = largePlaced[li];
-            if (item[2] === 'tree') drawMapTree(g, item[0], item[1], item[3], item[4]);
-            else if (item[2] === 'bush') drawMapBush(g, item[0], item[1], item[4]);
-            else drawMapRock(g, item[0], item[1], item[4]);
+            if (item[2] === 'tree') drawMapTree(g, item[0], item[1], item[3], item[4], season, item[5]);
+            else if (item[2] === 'bush') drawMapBush(g, item[0], item[1], item[4], season);
+            else if (item[2] === 'rock') drawMapRock(g, item[0], item[1], item[4], season);
           }
 
-          // 풀포기 & 작은 꽃
-          for (var fi = 0; fi < 55; fi++) {
+          // 풀포기 & 작은 꽃 / 벚꽃잎 / 단풍낙엽 / 눈결정
+          for (var fi = 0; fi < 58; fi++) {
             var fx = 10 + rng() * (WORLD_W - 20);
             var fy = 12 + rng() * (WORLD_H - 20);
             if (!canPlace(fx, fy, 20, 19, 24, largePlaced, 10, 12)) continue;
-            if (rng() < 0.55) {
-              g.strokeStyle = '#3c6a22';
+            if (rng() < 0.5) {
+              g.strokeStyle = th.grass;
               g.lineWidth = 1.2;
               g.lineCap = 'round';
               g.beginPath();
@@ -2617,8 +2780,25 @@
               g.moveTo(fx, fy); g.quadraticCurveTo(fx, fy - 5, fx + 0.5, fy - 7);
               g.moveTo(fx + 2.5, fy); g.quadraticCurveTo(fx + 3.5, fy - 4, fx + 5, fy - 5);
               g.stroke();
+            } else if (season === 'spring' && rng() < 0.55) {
+              g.beginPath();
+              g.ellipse(fx, fy, 2.3, 1.1, rng() * Math.PI, 0, Math.PI * 2);
+              g.fillStyle = rng() < 0.5 ? '#f9a8d4' : '#fbcfe8';
+              g.fill();
+            } else if (season === 'autumn') {
+              g.beginPath();
+              g.ellipse(fx, fy, 2.4, 1.2, rng() * Math.PI, 0, Math.PI * 2);
+              g.fillStyle = th.flowers[Math.floor(rng() * th.flowers.length)];
+              g.fill();
+            } else if (season === 'winter') {
+              g.strokeStyle = rng() < 0.5 ? '#ffffff' : '#e0f2fe';
+              g.lineWidth = 1.1;
+              g.beginPath();
+              g.moveTo(fx - 2.2, fy); g.lineTo(fx + 2.2, fy);
+              g.moveTo(fx, fy - 2.2 * ASPECT_FIX); g.lineTo(fx, fy + 2.2 * ASPECT_FIX);
+              g.stroke();
             } else {
-              var fCol = rng() < 0.5 ? '#fff6e0' : (rng() < 0.5 ? '#f7a8c8' : '#fde047');
+              var fCol = th.flowers[Math.floor(rng() * th.flowers.length)];
               g.beginPath();
               g.arc(fx, fy, 2.0, 0, Math.PI * 2);
               g.fillStyle = fCol;
@@ -2633,25 +2813,54 @@
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.font = 'bold 10px sans-serif';
+        var drawEndBadge = function (bx, by, label, bgCol) {
+          g.save();
+          g.translate(bx, by);
+          g.scale(1, ASPECT_FIX);
+          g.font = 'bold 9px sans-serif';
+          var tw = Math.max(20, g.measureText(label).width + 8);
+          g.fillStyle = bgCol;
+          g.strokeStyle = '#1f2937';
+          g.lineWidth = 1.4;
+          g.beginPath();
+          g.roundRect ? g.roundRect(-tw / 2, -7, tw, 14, 5) : g.rect(-tw / 2, -7, tw, 14);
+          g.fill();
+          g.stroke();
+          g.fillStyle = '#ffffff';
+          g.fillText(label, 0, 0.5);
+          g.restore();
+        };
         for (var mi = 0; mi < pathList.length; mi++) {
           var mp = pathList[mi];
           var s0 = mp[0];
           var sLast = mp[mp.length - 1];
+          var sxCenter = s0[0] * ts + ts / 2;
+          var syCenter = s0[1] * ts + ts / 2;
+          var cxCenter = sLast[0] * ts + ts / 2;
+          var cyCenter = sLast[1] * ts + ts / 2;
           if (startImg) {
             var sw = 40;
             var sh = sw * 1.2 * ASPECT_FIX;
-            g.drawImage(startImg, s0[0] * ts + ts / 2 - sw / 2 - (s0[0] >= RULES.grid.cols - 1 ? -4 : 4), s0[1] * ts + ts / 2 + 15 - sh, sw, sh);
+            var sx = Math.max(2, Math.min(WORLD_W - sw - 2, sxCenter - sw / 2 - (s0[0] >= RULES.grid.cols - 1 ? -4 : (s0[0] <= 0 ? 4 : 0))));
+            var sy = Math.max(2, Math.min(WORLD_H - sh - 2, syCenter + 15 - sh));
+            g.drawImage(startImg, sx, sy, sw, sh);
+            var sBadgeY = sy + sh + 6 <= WORLD_H - 8 ? sy + sh + 5 : Math.max(10, sy - 5);
+            drawEndBadge(Math.max(14, Math.min(WORLD_W - 14, sx + sw / 2)), sBadgeY, '입구', '#c2410c');
           } else {
             g.fillStyle = '#9a3412';
-            g.fillText('입구', s0[0] * ts + ts / 2, s0[1] * ts + ts / 2);
+            g.fillText('입구', sxCenter, syCenter);
           }
           if (baseImg) {
             var cw = 46;
             var ch = cw * 1.2 * ASPECT_FIX;
-            g.drawImage(baseImg, sLast[0] * ts + ts / 2 - cw / 2, sLast[1] * ts + ts / 2 + 20 - ch, cw, ch);
+            var cx = Math.max(2, Math.min(WORLD_W - cw - 2, cxCenter - cw / 2));
+            var cy = Math.max(2, Math.min(WORLD_H - ch - 2, cyCenter + 20 - ch));
+            g.drawImage(baseImg, cx, cy, cw, ch);
+            var cBadgeY = cy + ch + 6 <= WORLD_H - 8 ? cy + ch + 5 : Math.max(10, cy - 5);
+            drawEndBadge(Math.max(14, Math.min(WORLD_W - 14, cx + cw / 2)), cBadgeY, '성', '#1d4ed8');
           } else {
             g.fillStyle = '#b91c1c';
-            g.fillText('기지', sLast[0] * ts + ts / 2, sLast[1] * ts + ts / 2);
+            g.fillText('기지', cxCenter, cyCenter);
           }
         }
         bgLayer = layer;
@@ -2872,21 +3081,22 @@
               ctx.stroke();
             }
             // 작고 옅은 돌 받침 + 작은 번호 (판정 영역 17x17은 유지)
+            var isWinter = state && getSeasonForSeed(state.seed) === 'winter';
             var stoneRx = 9.5;
             var stoneRy = 6.2 * ASPECT_FIX;
             var stoneY = pos.y + 1.5;
             ctx.beginPath();
             ctx.ellipse(pos.x, stoneY + 1.6, stoneRx, stoneRy, 0, 0, Math.PI * 2);
-            ctx.fillStyle = isSelected ? '#b8944a' : '#8c8476';
+            ctx.fillStyle = isSelected ? '#b8944a' : (isWinter ? '#1e293b' : '#8c8476');
             ctx.fill();
             ctx.beginPath();
             ctx.ellipse(pos.x, stoneY, stoneRx, stoneRy, 0, 0, Math.PI * 2);
-            ctx.fillStyle = isSelected ? '#f6e7bd' : '#ded8ca';
+            ctx.fillStyle = isSelected ? '#f6e7bd' : (isWinter ? '#334155' : '#ded8ca');
             ctx.fill();
             ctx.lineWidth = 1.2;
-            ctx.strokeStyle = isSelected ? '#8a5d14' : '#6e6659';
+            ctx.strokeStyle = isSelected ? '#8a5d14' : (isWinter ? '#0f172a' : '#6e6659');
             ctx.stroke();
-            drawLabel(String(si + 1), pos.x, stoneY + 0.2, 'bold 7.5px sans-serif', isSelected ? '#5c3806' : '#574e42', null);
+            drawLabel(String(si + 1), pos.x, stoneY + 0.2, 'bold 7.5px sans-serif', isSelected ? '#5c3806' : (isWinter ? '#f8fafc' : '#574e42'), null);
           } else {
             var hl = inMerge ? '#c9a8ff' : isSelected ? '#f2c14e' : null;
             // 발밑 그림자
@@ -3037,6 +3247,36 @@
 
         // 8. 화면 전체 연출(보스 등장 붉은 맥박·신화 섬광)
         if (FX) FX.drawScreen(now, canvas);
+
+        // 판 시작 때 계절 한 줄 배지 (2.6초)
+        if (state && !state.ended && now < seasonBannerUntil) {
+          var sMeta = SEASON_META[getSeasonForSeed(state.seed)];
+          if (sMeta) {
+            var rem = seasonBannerUntil - now;
+            var bAlpha = rem < 500 ? Math.max(0, rem / 500) : 1;
+            ctx.save();
+            ctx.globalAlpha = bAlpha;
+            ctx.font = 'bold ' + (11 * CANVAS_DPR) + 'px sans-serif';
+            var bText = sMeta.label;
+            var btw = ctx.measureText(bText).width + 20 * CANVAS_DPR;
+            var bth = 22 * CANVAS_DPR;
+            var btx = canvas.width / 2 - btw / 2;
+            var bty = 8 * CANVAS_DPR;
+            ctx.fillStyle = sMeta.badgeBg;
+            ctx.strokeStyle = sMeta.badgeStroke;
+            ctx.lineWidth = 1.5 * CANVAS_DPR;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(btx, bty, btw, bth, 999);
+            else ctx.rect(btx, bty, btw, bth);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(bText, canvas.width / 2, bty + bth / 2 + 0.5 * CANVAS_DPR);
+            ctx.restore();
+          }
+        }
 
         // 일시정지 표시
         if (paused && state && !state.ended) {
@@ -3257,7 +3497,7 @@
             resUnlockEl.style.display = 'none';
           }
         }
-        var isInfResult = mode === 'inf' || mode === 'branch' || !!(RULES && RULES.infinite === true);
+        var isInfResult = mode === 'inf' || mode === 'branch' || mode === 'reverse' || !!(RULES && RULES.infinite === true);
         resultTitle.textContent = state.victory
           ? ('승리! ' + RULES.totalWaves + '웨이브 돌파')
           : (isInfResult ? ('도달 웨이브 ' + state.wave) : '패배 · 기지 체력 0');
@@ -3576,6 +3816,7 @@
         if (btnModeW100) btnModeW100.style.display = 'none';
         if (btnModeBranch) btnModeBranch.style.display = '';
         if (btnModeInf) btnModeInf.style.display = '';
+        if (btnModeReverse) btnModeReverse.style.display = '';
 
         var m = normalizeMode(draftSetup.mode);
         if (m === 'w30' || m === 'w100') {
@@ -3587,6 +3828,7 @@
         if (btnModeW100) btnModeW100.classList.toggle('selected', m === 'w100');
         if (btnModeBranch) btnModeBranch.classList.toggle('selected', m === 'branch');
         if (btnModeInf) btnModeInf.classList.toggle('selected', m === 'inf');
+        if (btnModeReverse) btnModeReverse.classList.toggle('selected', m === 'reverse');
         if (modeInfo) modeInfo.textContent = modeCfg.desc;
         if (modeCloudNote) {
           modeCloudNote.style.display = modeCfg.cloudNote ? 'block' : 'none';
@@ -3656,17 +3898,8 @@
           classInfo.textContent = viewCls.descKo;
         }
 
-        // 장점 (없음 + 9)
+        // 장점 (9종, 필수 선택)
         perkGrid.innerHTML = '';
-        var pNone = document.createElement('button');
-        pNone.type = 'button';
-        pNone.className = 'ng-chip' + (draftSetup.perkId === null ? ' selected' : '');
-        pNone.textContent = '없음';
-        pNone.addEventListener('click', function () {
-          draftSetup.perkId = null;
-          renderNewGameModal();
-        });
-        perkGrid.appendChild(pNone);
         for (var pi = 0; pi < LS.PERKS.length; pi++) {
           (function (p) {
             var btn = document.createElement('button');
@@ -3683,17 +3916,8 @@
           })(LS.PERKS[pi]);
         }
 
-        // 약점 (없음 + 9, 장점과 같은 번호 비활성)
+        // 약점 (9종, 필수 선택, 장점과 같은 번호 비활성)
         flawGrid.innerHTML = '';
-        var fNone = document.createElement('button');
-        fNone.type = 'button';
-        fNone.className = 'ng-chip' + (draftSetup.flawId === null ? ' selected' : '');
-        fNone.textContent = '없음';
-        fNone.addEventListener('click', function () {
-          draftSetup.flawId = null;
-          renderNewGameModal();
-        });
-        flawGrid.appendChild(fNone);
         for (var fi = 0; fi < LS.FLAWS.length; fi++) {
           (function (f) {
             var conflict = draftSetup.perkId === f.id;
@@ -3718,8 +3942,8 @@
           MODE_CFG[normalizeMode(draftSetup.mode)].label,
           curDiff.nameKo,
           curCls.nameKo,
-          '장점 ' + (curPerk ? curPerk.nameKo : '없음'),
-          '약점 ' + (curFlaw ? curFlaw.nameKo : '없음')
+          curPerk ? ('장점 ' + curPerk.nameKo) : '장점 미선택',
+          curFlaw ? ('약점 ' + curFlaw.nameKo) : '약점 미선택'
         ].join(' · ');
         setupDiffSummary.textContent = computeRuleDiffSummary(draftSetup);
       }
@@ -3737,8 +3961,28 @@
         modalNewGame.classList.add('show');
       }
 
+      function hasRequiredPerkAndFlaw(setup) {
+        return Boolean(
+          setup &&
+          setup.perkId !== null && setup.perkId !== undefined &&
+          setup.flawId !== null && setup.flawId !== undefined
+        );
+      }
+
       function startNewGameWithSetup(setup, seedVal) {
         if (!LG || !LS) return;
+        if (!hasRequiredPerkAndFlaw(setup)) {
+          if (modalNewGame && !modalNewGame.classList.contains('show')) {
+            openNewGameModal();
+          }
+          var needPerk = !setup || setup.perkId === null || setup.perkId === undefined;
+          var needFlaw = !setup || setup.flawId === null || setup.flawId === undefined;
+          showSetupError(
+            needPerk && needFlaw ? '장점과 약점을 골라 주세요'
+              : (needPerk ? '장점을 골라 주세요' : '약점을 골라 주세요')
+          );
+          return;
+        }
         var valid = LS.validateSetup(setup);
         if (!valid.ok) {
           showSetupError(valid.error ? valid.error.message : '설정이 올바르지 않습니다.');
@@ -3778,9 +4022,11 @@
         resultOverlay.classList.remove('show');
         abilityOverlay.classList.remove('show');
         ratesOverlay.classList.remove('show');
-        setStatus(nextMode === 'branch'
+        var startSeason = SEASON_META[getSeasonForSeed(state.seed)];
+        seasonBannerUntil = performance.now() + 2600;
+        setStatus((startSeason ? startSeason.icon + ' ' + startSeason.name + ' · ' : '') + ((nextMode === 'branch' || nextMode === 'reverse')
           ? '빈 자리를 누르고 뽑기를 누르면 그 자리에 놓여요'
-          : '시드 ' + state.seed + ' 새 판 시작! 게임 코인으로 뽑아보세요', 'ok');
+          : '시드 ' + state.seed + ' 새 판 시작! 게임 코인으로 뽑아보세요'), 'ok');
         saveGame();
         updateUI();
         drawCanvas();
@@ -3823,7 +4069,9 @@
             resultOverlay.classList.remove('show');
             abilityOverlay.classList.remove('show');
             ratesOverlay.classList.remove('show');
-            setStatus('저장된 판을 이어서 진행합니다', 'ok');
+            var resSeason = SEASON_META[getSeasonForSeed(state.seed)];
+            seasonBannerUntil = performance.now() + 2600;
+            setStatus((resSeason ? resSeason.icon + ' ' + resSeason.name + ' · ' : '') + '저장된 판을 이어서 진행합니다', 'ok');
             updateUI();
             drawCanvas();
             startLoop();
@@ -3836,9 +4084,9 @@
       function openStartMenu() {
         paused = true;
         var savedSetupMode = loadSavedSetup().mode;
-        if (isBranchOpen() && (savedSetupMode === 'w30' || savedSetupMode === 'w100' || savedSetupMode === 'inf')) {
+        if (isBranchOpen() && (savedSetupMode === 'w30' || savedSetupMode === 'w100')) {
           savedSetupMode = 'branch';
-        } else if (!isBranchOpen() && savedSetupMode === 'branch') {
+        } else if (!isBranchOpen() && (savedSetupMode === 'branch' || savedSetupMode === 'reverse')) {
           savedSetupMode = 'w30';
         }
         currentMode = savedSetupMode;
@@ -3852,7 +4100,7 @@
           btnResume.dataset.resumeMode = '';
           if (resumeMultiWrap) {
             resumeMultiWrap.innerHTML = '';
-            var modeNames = { branch: '갈래길', inf: '외길', w30: '기본', w100: '100웨이브' };
+            var modeNames = { branch: '갈래길', reverse: '반대길', inf: '외길', w30: '기본', w100: '100웨이브' };
             for (var ri = 0; ri < resumableList.length; ri++) {
               (function (item) {
                 var b = document.createElement('button');
@@ -4272,6 +4520,17 @@
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-24-seasons', date: '2026-12-24', title: '봄·여름·가을·겨울 계절 맵 4종 추가', items: [
+          '새 판을 시작할 때마다 봄(벚꽃)·여름(짙은 초록·바다 빛)·가을(단풍·낙엽)·겨울(눈·얼음) 중 한 계절 맵이 랜덤으로 나와요.',
+          '갈래길·외길·반대길과 이어하기 판 모두 같은 시드의 계절로 유지돼요. (게임 규칙·난수·순위는 그대로예요)'
+        ]},
+        { id: '2026-12-24-reverse-difficulty', date: '2026-12-24', title: '새 모드 "반대길" 추가 및 중반·후반 난이도 상승', items: [
+          '새 판 모드에 "반대길"이 추가됐어요. 오른쪽 길 몬스터가 아래에서 위로 올라와요.',
+          '갈래길·외길·반대길 새 판의 1~9웨이브는 그대로 두고 10웨이브부터 적 체력을 올렸어요. (이미 하던 판은 그대로 이어져요)'
+        ]},
+        { id: '2026-12-24-perk-flaw-required', date: '2026-12-24', title: '새 판에서 장점·약점을 꼭 골라요', items: [
+          '새 판을 시작할 때 장점과 약점을 모두 골라야 해요. (하던 판은 그대로 이어져요)'
+        ]},
         { id: '2026-12-23-inf-cloud', date: '2026-12-23', title: '외길 클라우드 저장 지원', items: [
           '외길 모드 진행 판과 최고 기록도 로그인하면 서버에 자동 저장·이어하기가 돼요.'
         ]},
@@ -4579,12 +4838,14 @@
 
       function loadRankBoard(period, mode) {
         activeRankPeriod = (period === 'today' || period === 'yesterday') ? period : 'all';
-        if (mode === 'branch' || mode === 'inf') activeRankMode = mode;
+        if (mode === 'branch' || mode === 'inf' || mode === 'reverse') activeRankMode = mode;
         else if (mode) activeRankMode = 'branch';
-        if (activeRankMode !== 'branch' && activeRankMode !== 'inf') activeRankMode = 'branch';
+        if (activeRankMode !== 'branch' && activeRankMode !== 'inf' && activeRankMode !== 'reverse') activeRankMode = 'branch';
         if (btnRankModeBranch) btnRankModeBranch.style.display = '';
         if (btnRankModeBranch) btnRankModeBranch.classList.toggle('active', activeRankMode === 'branch');
         if (btnRankModeInf) btnRankModeInf.classList.toggle('active', activeRankMode === 'inf');
+        if (btnRankModeReverse) btnRankModeReverse.style.display = '';
+        if (btnRankModeReverse) btnRankModeReverse.classList.toggle('active', activeRankMode === 'reverse');
         var rankCfg = MODE_CFG[normalizeMode(activeRankMode)];
         if (rankModeNote) {
           rankModeNote.style.display = rankCfg.cloudNote ? 'block' : 'none';
@@ -4606,7 +4867,7 @@
           } else if (res.ok) {
             renderRankRows(res.top);
           } else if (res.kind === 'bad_request') {
-            renderRankMessage(activeRankMode === 'branch' ? '순위 서버 준비 중' : '아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
+            renderRankMessage((activeRankMode === 'branch' || activeRankMode === 'reverse') ? '순위 서버 준비 중' : '아직 기록이 없어요. 첫 기록을 올려 보세요!', false);
           } else {
             renderRankMessage('순위를 불러오지 못했어요.', true);
           }
@@ -4616,13 +4877,14 @@
       function openRankModal(period) {
         if (!rankOverlay) return;
         var norm = normalizeMode(currentMode);
-        activeRankMode = (norm === 'branch' || norm === 'inf') ? norm : 'branch';
+        activeRankMode = (norm === 'branch' || norm === 'inf' || norm === 'reverse') ? norm : 'branch';
         rankOverlay.classList.add('show');
         loadRankBoard(period || 'all', activeRankMode);
       }
 
       if (btnRankModeBranch) btnRankModeBranch.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'branch'); });
       if (btnRankModeInf) btnRankModeInf.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'inf'); });
+      if (btnRankModeReverse) btnRankModeReverse.addEventListener('click', function () { loadRankBoard(activeRankPeriod, 'reverse'); });
       if (btnRankTabAll) btnRankTabAll.addEventListener('click', function () { loadRankBoard('all'); });
       if (btnRankTabToday) btnRankTabToday.addEventListener('click', function () { loadRankBoard('today'); });
       if (btnRankTabYesterday) btnRankTabYesterday.addEventListener('click', function () { loadRankBoard('yesterday'); });
@@ -4634,8 +4896,9 @@
       if (btnModeW100) btnModeW100.addEventListener('click', function () { draftSetup.mode = 'w100'; renderNewGameModal(); });
       if (btnModeBranch) btnModeBranch.addEventListener('click', function () { draftSetup.mode = 'branch'; renderNewGameModal(); });
       if (btnModeInf) btnModeInf.addEventListener('click', function () { draftSetup.mode = 'inf'; renderNewGameModal(); });
+      if (btnModeReverse) btnModeReverse.addEventListener('click', function () { draftSetup.mode = 'reverse'; renderNewGameModal(); });
       window.addEventListener('resize', function () {
-        if (currentMode === 'branch') updateBranchCanvasLayout();
+        if (currentMode === 'branch' || currentMode === 'reverse') updateBranchCanvasLayout();
       });
 
       if (btnRankRetry) btnRankRetry.addEventListener('click', submitResultRank);
@@ -4730,6 +4993,15 @@
             showSetupError('아직 잠긴 직업이에요. ' + classUnlockText((CLASS_INFO[pickedCls.key] || {}).unlock));
             return;
           }
+          if (!hasRequiredPerkAndFlaw(draftSetup)) {
+            var needPerk = draftSetup.perkId === null || draftSetup.perkId === undefined;
+            var needFlaw = draftSetup.flawId === null || draftSetup.flawId === undefined;
+            showSetupError(
+              needPerk && needFlaw ? '장점과 약점을 골라 주세요'
+                : (needPerk ? '장점을 골라 주세요' : '약점을 골라 주세요')
+            );
+            return;
+          }
           try { localStorage.setItem(NICK_KEY, nick); } catch (_) {}
           try { localStorage.setItem(SETUP_LAST_KEY, JSON.stringify(draftSetup)); } catch (_) {}
           startNewGameWithSetup(draftSetup, seedInput ? seedInput.value : getRandomSeed());
@@ -4738,6 +5010,10 @@
       btnResume.addEventListener('click', function () { resumeSavedGame(); });
       btnRestart.addEventListener('click', function () {
         var s = (game && game.setup) ? game.setup : loadSavedSetup();
+        if (!hasRequiredPerkAndFlaw(s)) {
+          openNewGameModal();
+          return;
+        }
         startNewGameWithSetup(s, getRandomSeed());
       });
       if (btnResultHome) {

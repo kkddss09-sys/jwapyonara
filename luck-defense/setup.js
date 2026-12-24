@@ -15,6 +15,25 @@
       },
       function getRulesBranch() {
         return require('./rules-branch.json');
+      },
+      function getRulesReverse() {
+        return require('./rules-reverse.json');
+      },
+      function getRulesInfV3() {
+        try {
+          require('./rules-inf-v3.js');
+          return (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_INF_V3 || null;
+        } catch (_e) {
+          return null;
+        }
+      },
+      function getRulesBranchV4() {
+        try {
+          require('./rules-branch-v4.js');
+          return (typeof globalThis !== 'undefined' ? globalThis : root).LUCK_DEFENSE_RULES_BRANCH_V4 || null;
+        } catch (_e) {
+          return null;
+        }
       }
     );
   } else {
@@ -33,12 +52,21 @@
       },
       function getRulesBranch() {
         return root.LUCK_DEFENSE_RULES_BRANCH || null;
+      },
+      function getRulesReverse() {
+        return root.LUCK_DEFENSE_RULES_REVERSE || null;
+      },
+      function getRulesInfV3() {
+        return root.LUCK_DEFENSE_RULES_INF_V3 || null;
+      },
+      function getRulesBranchV4() {
+        return root.LUCK_DEFENSE_RULES_BRANCH_V4 || null;
       }
     );
     root.LuckSetup = exportsObj.LuckSetup;
     root.LuckGame = exportsObj.LuckGame;
   }
-}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf, getRulesBranch) {
+}(typeof self !== 'undefined' ? self : this, function (getEngine, getDefaultRules, getRules100, getRulesInf, getRulesBranch, getRulesReverse, getRulesInfV3, getRulesBranchV4) {
   'use strict';
 
   function deepFreeze(obj) {
@@ -401,7 +429,8 @@
     w30: { key: 'w30', canonicalPrefix: '', setupPrefix: '' },
     w100: { key: 'w100', canonicalPrefix: 'w100|', setupPrefix: 'w100-' },
     inf: { key: 'inf', canonicalPrefix: 'inf|', setupPrefix: 'inf-' },
-    branch: { key: 'branch', canonicalPrefix: 'branch|', setupPrefix: 'branch-' }
+    branch: { key: 'branch', canonicalPrefix: 'branch|', setupPrefix: 'branch-' },
+    reverse: { key: 'reverse', canonicalPrefix: 'reverse|', setupPrefix: 'reverse-' }
   });
 
   var ALLOWED_SETUP_KEYS = {
@@ -442,7 +471,7 @@
       return errResult('CONFLICT_PERK_FLAW', '같은 번호의 장점과 약점은 함께 고를 수 없습니다.');
     }
     if (setup.mode !== undefined && !Object.prototype.hasOwnProperty.call(MODES, setup.mode)) {
-      return errResult('INVALID_MODE', 'mode는 w30, w100, inf 또는 branch여야 합니다.');
+      return errResult('INVALID_MODE', 'mode는 w30, w100, inf, branch 또는 reverse여야 합니다.');
     }
     return okResult(true);
   }
@@ -759,6 +788,9 @@
     if (baseRules) {
       return baseRules;
     }
+    if (mode === 'reverse') {
+      return typeof getRulesReverse === 'function' ? getRulesReverse() : null;
+    }
     if (mode === 'branch') {
       return typeof getRulesBranch === 'function' ? getRulesBranch() : null;
     }
@@ -900,7 +932,26 @@
         return errResult('SIG_MISMATCH', '저장 서명이 없거나 일치하지 않습니다.');
       }
 
-      var resolved = resolveBaseRules(baseRules, parsed.setup && parsed.setup.mode);
+      var savedRulesVersion = null;
+      try {
+        var stateObj = JSON.parse(parsed.state);
+        if (stateObj && typeof stateObj.rulesVersion === 'number') {
+          savedRulesVersion = stateObj.rulesVersion;
+        }
+      } catch (_err) {}
+
+      var resolved = baseRules;
+      if (!resolved) {
+        var restoreMode = parsed.setup && parsed.setup.mode;
+        if (restoreMode === 'branch' && savedRulesVersion !== null && savedRulesVersion <= 4 && typeof getRulesBranchV4 === 'function') {
+          resolved = getRulesBranchV4();
+        } else if (restoreMode === 'inf' && savedRulesVersion !== null && savedRulesVersion <= 3 && typeof getRulesInfV3 === 'function') {
+          resolved = getRulesInfV3();
+        }
+        if (!resolved) {
+          resolved = resolveBaseRules(baseRules, restoreMode);
+        }
+      }
       var built = buildRules(resolved, parsed.setup);
       if (!built.ok) {
         return built;

@@ -13,7 +13,7 @@
     var score = Math.max(0, Math.floor(Number(rawScore) || 0));
     var rankNum = Number(r.todayRank);
 
-    var isInf = r.mode === 'inf' || r.mode === 'branch';
+    var isInf = r.mode === 'inf' || r.mode === 'branch' || r.mode === 'reverse';
     var clearWaves = Number(r.totalWaves) || (isInf ? 500 : (r.mode === 'w100' ? 100 : (wave > 30 ? wave : 30)));
     var milestoneEvery = Math.max(50, Math.floor(Number(r.milestoneEvery) || 100));
     var reachedMilestone = Math.floor(wave / milestoneEvery) * milestoneEvery;

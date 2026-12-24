@@ -3,6 +3,7 @@
  *   최고 기록(best_<mapId>) · 이름(nick) · 마지막 설정(setup_last) · 튜토리얼(tut_v1) · 미전송 순위(pending_rank_v1) → game = 'luck_defense'
  *   진행 중인 판(save_v2)                                                                                                  → game = 'luck_defense_run'
  *   갈래길 진행 중인 판(branch_save_v2)                                                                                     → game = 'luck_defense_run_branch'
+ *   반대길 진행 중인 판(reverse_save_v2)                                                                                    → game = 'luck_defense_run_reverse'
  *   외길 진행 중인 판(inf_save_v2)                                                                                          → game = 'luck_defense_run_inf'
  * - 로그인하지 않으면 아무것도 하지 않는다(브라우저에는 지금처럼 자동 저장). 로그인 흔적이 없는 방문자는 Supabase 코드를 불러오지도 않는다.
  * - 표: public.game_saves (user_id, game, data jsonb <= 50KB)
@@ -27,11 +28,13 @@
     progress: 'zw_luck_defense_progress_v1',
     run: 'zw_luck_defense_save_v2',
     runBranch: 'zw_luck_defense_branch_save_v2',
+    runReverse: 'zw_luck_defense_reverse_save_v2',
     runInf: 'zw_luck_defense_inf_save_v2'
   };
   var RUN_SLOTS = [
     { id: 'run', game: PFX + '_run', lsKey: K.run, bakKey: 'run', label: '30웨이브', tooBigMsg: '판 진행 기록', seen: null, pushed: false, timer: null },
     { id: 'runBranch', game: PFX + '_run_branch', lsKey: K.runBranch, bakKey: 'runBranch', label: '갈래길', tooBigMsg: '갈래길 판 진행 기록', seen: null, pushed: false, timer: null },
+    { id: 'runReverse', game: PFX + '_run_reverse', lsKey: K.runReverse, bakKey: 'runReverse', label: '반대길', tooBigMsg: '반대길 판 진행 기록', seen: null, pushed: false, timer: null },
     { id: 'runInf', game: PFX + '_run_inf', lsKey: K.runInf, bakKey: 'runInf', label: '외길', tooBigMsg: '외길 판 진행 기록', seen: null, pushed: false, timer: null }
   ];
   var BAK = PFX + '_cloudbak';
@@ -113,7 +116,7 @@
       nick: lsGet(K.nick),
       setupLast: (function () {
         var s = parse(lsGet(K.setupLast));
-        if (s && s.mode === 'branch') {
+        if (s && (s.mode === 'branch' || s.mode === 'reverse')) {
           var copy = Object.assign({}, s);
           copy.mode = 'w30';
           return copy;
@@ -129,7 +132,7 @@
   function mainSig() {
     var sLastSig = lsGet(K.setupLast);
     var pLast = parse(sLastSig);
-    if (pLast && pLast.mode === 'branch') {
+    if (pLast && (pLast.mode === 'branch' || pLast.mode === 'reverse')) {
       var cLast = Object.assign({}, pLast);
       cLast.mode = 'w30';
       sLastSig = JSON.stringify(cLast);
@@ -178,8 +181,8 @@
     }
     if (isPlainObject(m.setupLast)) {
       var curSetup = parse(lsGet(K.setupLast));
-      if (curSetup && curSetup.mode === 'branch') {
-        var mergedSetup = Object.assign({}, m.setupLast, { mode: 'branch' });
+      if (curSetup && (curSetup.mode === 'branch' || curSetup.mode === 'reverse')) {
+        var mergedSetup = Object.assign({}, m.setupLast, { mode: curSetup.mode });
         pinSet(K.setupLast, JSON.stringify(mergedSetup));
       } else {
         pinSet(K.setupLast, JSON.stringify(m.setupLast));
