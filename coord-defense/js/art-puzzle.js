@@ -123,24 +123,23 @@
       return A.sprite(key, 62, 66, function (c) {
         c.scale(0.62, 0.62);
         A.ell(c, 50, 94, 32, 8, 'rgba(5,0,30,.45)');
-        // 뿔
-        var horn = maxHp >= 4 ? '#facc15' : maxHp >= 3 ? '#fb7185' : '#e2e8f0';
-        A.shape(c, 'M24 30 L12 10 L35 22 Z', horn, 5, '#2a1a45');
-        A.shape(c, 'M76 30 L88 10 L65 22 Z', horn, 5, '#2a1a45');
-        // 몸통 (웨이브별 체력에 따라 색감 변화)
-        var bodyGrad = maxHp >= 4 ? ['#fda4af', '#e11d48', '#881337'] : maxHp >= 3 ? ['#f0abfc', '#a855f7', '#581c87'] : ['#c4b5fd', '#7c3aed', '#3b0764'];
-        A.shape(c, 'M50 16 C75 16 90 36 88 64 C86 84 70 90 50 90 C30 90 14 84 12 64 C10 36 25 16 50 16 Z', A.lin(c, 22, 16, 78, 90, bodyGrad), 6, '#2a1a45');
-        A.ell(c, 36, 30, 10, 5.5, 'rgba(255,255,255,.42)');
-        // 눈 + 송곳니
-        A.ell(c, 35, 45, 7.5, 8.5, '#fff', 2.5, '#2a1a45');
-        A.ell(c, 65, 45, 7.5, 8.5, '#fff', 2.5, '#2a1a45');
-        A.ell(c, 36, 46, 3.6, 4.4, '#1e1b4b');
-        A.ell(c, 64, 46, 3.6, 4.4, '#1e1b4b');
-        A.ell(c, 34, 43.5, 1.5, 1.5, '#fff');
-        A.ell(c, 62, 43.5, 1.5, 1.5, '#fff');
-        A.shape(c, 'M36 60 Q50 68 64 60', 'none', 3.5, '#2a1a45');
-        A.shape(c, 'M40 61 L43 69 L46 62 Z', '#fff');
-        A.shape(c, 'M54 62 L57 69 L60 61 Z', '#fff');
+        // 오른쪽 배지 두 개를 피해 눈과 입은 왼쪽에 모은다.
+        var colors = maxHp >= 4 ? ['#fffaca','#ffab62','#ff5264'] :
+          maxHp >= 3 ? ['#fffde5','#ffda59','#ff9044'] : ['#faffdd','#76ffe2','#12c4d9'];
+        var body = 'M15 38 Q5 28 9 9 L31 22 Q41 17 52 21 L67 8 L68 29 Q80 39 78 58 L86 69 L74 70 Q72 86 55 86 L48 93 L37 86 Q15 90 12 71 L4 69 L10 56 Q9 46 15 38Z';
+        A.shape(c,body,'#fff',9,'#fffde2');
+        A.shape(c,body,A.rad(c,33,31,58,colors),4,'#242047');
+        A.shape(c,'M13 17 L25 25 L17 31Z M55 26 L64 16 L62 32Z','#ff7180',2.4);
+        A.shape(c,'M27 32 Q35 24 45 26',null,4,'#fff');
+        [28,53].forEach(function(x) {
+          A.ell(c,x,48,12,13,'#fff',3.5);
+          A.ell(c,x+1,49,6,8,'#211436');
+          A.ell(c,x-1,46,2.7,3,'#fff');
+        });
+        A.shape(c,'M15 34 L37 41 M64 34 L44 41',null,5);
+        A.shape(c,'M21 63 Q40 67 60 62 Q56 81 41 81 Q27 81 21 63Z','#39183e',3);
+        A.shape(c,'M32 76 Q40 68 50 76 Q41 82 32 76Z','#ff7392');
+        A.shape(c,'M26 64 L31 73 L36 65Z M46 65 L51 73 L56 64Z','#fff');
       });
     }
     function drawBoard(c, size) {

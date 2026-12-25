@@ -10,7 +10,7 @@
   if (!root.CoordArt) return;
 
   root.CoordArt.add('unit', function (A) {
-    var SIZE = { 1: 40, 2: 47, 3: 52 };
+    var SIZE = { 1: 44, 2: 47, 3: 50 };
     var RIM = { 1: ['#7fd0ff', '#2f7fe0'], 2: ['#d9b0ff', '#8a3fe0'], 3: ['#ffe98a', '#f09a1c'] }; // 일반 파랑·희귀 보라·전설 금
     var EDGE = { 1: '#ffffff', 2: '#f1dcff', 3: '#fff0a0' }; // 바깥 테두리도 희귀도를 따라간다
     var born = {};
@@ -223,9 +223,34 @@
       ctx.save();
       ctx.translate(x + ox, y + oy);
       ctx.rotate(rot);
-      ctx.scale(sx * dir * fit, sy * fit);
+      var hs = unit.kind ? 0.82 : 1;
+      ctx.scale(sx * dir * fit * hs, sy * fit * hs);
+      if (unit.kind && unit.tier >= 2) {
+        var royal = unit.tier === 3;
+        var wings = A.sprite('wings'+unit.tier,70,64,function(g) {
+          var light = royal ? '#fff459' : '#f898ff';
+          A.ell(g,35,32,34,32,A.rad(g,35,32,32,[light,royal?'rgba(255,180,0,.62)':'rgba(156,48,255,.64)','rgba(255,255,255,0)']));
+          for (var i=0;i<2;i++) {
+            g.save();
+            if (i) { g.translate(70,0); g.scale(-1,1); }
+            A.shape(g,royal?'M24 48 Q6 46 5 36 L11 37 Q2 31 2 21 L10 26 L4 9 L26 25Z':'M24 49 L5 36 L12 35 L3 18 L21 25Z',
+              A.lin(g,0,16,0,45,['#fff',light,royal?'#ff7600':'#772cff']),1.6,royal?'#863506':'#4c178e');
+            A.shape(g,'M7 23 L19 33 L14 32 L21 41',null,2,'#fff');
+            g.restore();
+          }
+        });
+        var flap = breathe*2;
+        ctx.drawImage(wings,-28,-50+flap,56,51-flap);
+      }
       // 상자 안 발밑 위치: (20+50, 22+91)/140
       ctx.drawImage(spr, -spr.w * 0.5, -spr.h * 0.807, spr.w, spr.h);
+      if (unit.kind && shot >= 0 && shot < 125 && !A.reduced) {
+        var flash = A.sprite('heroFlash',24,24,function(g) {
+          A.shape(g,'M1 12 L9 9 L12 0 L15 9 L24 12 L15 15 L12 24 L9 15Z','#fffddd',1.5,'#ffae22');
+        });
+        var d = 18*(1-shot/125);
+        ctx.drawImage(flash,24+shot*.04-d/2,(unit.kind==='cat'||unit.kind==='turtle'?-21:-11)-d/2,d,d);
+      }
       if (age < 160) {
         ctx.globalAlpha = 1 - age / 160;
         ctx.drawImage(A.white(keyOf(unit.tier, shut, unit.kind), spr), -spr.w * 0.5, -spr.h * 0.807, spr.w, spr.h);

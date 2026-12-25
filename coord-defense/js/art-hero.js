@@ -14,6 +14,7 @@
         A.shape(g, 'M' + (x1 - r) + ' ' + y + ' q' + r + ' ' + r + ' ' + r * 2 + ' 0 M' + (x2 - r) + ' ' + y + ' q' + r + ' ' + r + ' ' + r * 2 + ' 0', null, 3);
         return;
       }
+      r *= 1.13;
       [x1, x2].forEach(function (x) {
         A.ell(g, x, y, r, r * 1.16, A.lin(g,x,y-r,x,y+r,[color || '#150d2e','#291648','#6b4989']),1.2,'#201131');
         A.ell(g, x - r * 0.28, y - r * 0.4, r * 0.42, r * 0.46, '#fff');
@@ -50,7 +51,7 @@
         A.shape(g, 'M15 64 Q47 78 80 63 L80 72 Q47 87 16 73 Z', A.lin(g, 0, 62, 0, 84, ['#6fd0ff', '#2c86e8']), 3.2);
         A.shape(g, 'M24 74 L18 90 L30 90 L34 77 Z', '#4aa8ff', 3);
         A.shape(g, 'M24 82 L26 90', null, 2, '#bfe6ff');
-        tube(g, 76, 74, -0.2, 34, 22, ['#f3fbff', '#86b8e8'], '#5fc4ff');
+        tube(g, 76, 74, -0.2, 39, 26, ['#f3fbff', '#86b8e8'], '#5fc4ff');
         A.ell(g, 101, 69, 7, 7, '#fff', 2.8); A.ell(g, 99, 67, 2.4, 2.4, '#cfe9ff');
       },
       // 콩다람: 큰 꼬리, 도토리 새총
@@ -75,8 +76,8 @@
         A.shape(g, 'M50 14 C50 4 58 6 60 -2', null, 5.4); A.shape(g, 'M50 14 C50 4 58 6 60 -2', null, 2.4, '#d9b98a');
         A.star(g, 61, -4, 9, 0.45, 7); g.fillStyle = '#ffdf4a'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#ff6a2b'; g.stroke();
         A.shape(g, 'M14 50 C-6 36 -10 66 4 66 C-2 78 14 78 18 64 Z', '#ff9d3f', 3.6);
-        A.star(g, 50, 53, 47, 0.8, 15, 0.1);
-        g.fillStyle = '#f0a21d'; g.fill(); g.lineWidth = 3.6; g.strokeStyle = A.INK; g.lineJoin = 'round'; g.stroke();
+        A.star(g, 50, 53, 51, 0.71, 12, 0.1);
+        g.fillStyle = '#ff6b25'; g.fill(); g.lineWidth = 3.6; g.strokeStyle = A.INK; g.lineJoin = 'round'; g.stroke();
         A.ell(g, 50, 53, 38, 36, A.rad(g, 48, 48, 42, ['#fff39a', '#ffd52f', '#f0a21d']), 3.6);
         A.shape(g, 'M16 62 Q50 74 84 62 C80 82 66 89 50 89 C34 89 20 82 16 62 Z', '#fffdf0');
         A.ell(g, 26, 36, 4, 3, '#e58f1a'); A.ell(g, 72, 32, 5, 3.4, '#e58f1a'); A.ell(g, 50, 24, 4, 2.6, '#e58f1a');
@@ -98,7 +99,7 @@
         eyes(g, 33, 63, 47, 5.6, shut); cheeks(g, 23, 74, 57);
         A.ell(g, 48, 58, 13, 9.5, '#ffbcd4', 3.2); A.ell(g, 43.500, 58, 2.6, 3.8, '#8e2f5c'); A.ell(g, 52.5, 58, 2.6, 3.8, '#8e2f5c');
         A.shape(g, 'M41 72 Q48 77 55 72', null, 2.8);
-        tube(g, 78, 76, -0.2, 30, 19, ['#ffe48a', '#d9901c'], '#fff2b8');
+        tube(g, 78, 76, -0.2, 34, 23, ['#ffe48a', '#d9901c'], '#fff2b8');
         A.ell(g, 99, 71, 6.4, 7, '#ffd23e', 2.6);
       },
       // 응원토끼: 긴 귀, 확성기, 머리띠
@@ -131,7 +132,7 @@
         if (shut) A.shape(g, 'M21 38 q9 8 18 0 M54 38 q9 8 18 0', null, 3.4);
         else { A.ell(g, 32, 38, 7, 8, '#241640'); A.ell(g, 65, 38, 7, 8, '#241640'); A.ell(g, 29.500, 35, 2.8, 3, '#fff'); A.ell(g, 62.5, 35, 2.8, 3, '#fff'); }
         A.shape(g, 'M42 46 L52 46 L47 58 Z', '#ff9d2e', 2.8);
-        g.save(); g.translate(70, 74); g.rotate(-0.14);
+        g.save(); g.translate(65, 74); g.rotate(-0.14);
         A.box(g, -16, -5, 26, 12, 4, '#8a5230', 3.2); A.box(g, 6, -4, 44, 7, 3, A.lin(g, 0, -4, 0, 4, ['#e8f4ff', '#6a7fa8']), 3); A.box(g, 45, -6, 7, 11, 2, '#ff5c7c', 2.6);
         A.box(g, 6, -14, 18, 7, 3.5, '#3b4a78', 2.8); A.ell(g, 24, -10.5, 2.6, 3.8, '#7fe6ff', 1.6);
         g.restore();
@@ -156,7 +157,7 @@
       // 혜성고래: 별 분수, 우주 대포
       whale: function (g, shut) {
         A.shape(g, 'M44 12 C40 -4 26 -6 22 2 M48 12 C50 -8 66 -8 70 0', null, 6.4); A.shape(g, 'M44 12 C40 -4 26 -6 22 2 M48 12 C50 -8 66 -8 70 0', null, 3.2, '#9fe8ff');
-        [[20, 4, 9], [71, 2, 9], [46, -10, 11]].forEach(function (s) { A.star(g, s[0], s[1], s[2], 0.5, 5); g.fillStyle = '#ffe14d'; g.fill(); g.lineWidth = 2.6; g.strokeStyle = A.INK; g.stroke(); });
+        [[20, 9, 7], [71, 8, 7], [46, 2, 8]].forEach(function (s) { A.star(g, s[0], s[1], s[2], 0.5, 5); g.fillStyle = '#ffe14d'; g.fill(); g.lineWidth = 2.6; g.strokeStyle = A.INK; g.stroke(); });
         A.shape(g, 'M14 66 C-4 60 -12 44 -8 34 C0 38 4 42 8 44 C6 36 8 30 14 28 C20 40 22 54 24 64 Z', '#2c6fe0', 3.8);
         feet(g, 34, 60, '#2459bd');
         A.shape(g, 'M48 12 C80 12 90 38 87 60 C85 82 68 90 48 90 C28 90 10 82 9 60 C7 38 17 12 48 12 Z', A.rad(g, 44, 40, 52, ['#a5e4ff', '#4596f5', '#1f45a8']), 4);
@@ -202,7 +203,65 @@
     };
 
     A.hasHero = function (id) { return Boolean(DRAW[id]); };
-    A.drawHero = function (g, id, shut) { (DRAW[id] || DRAW.bear)(g, shut); };
+    // 장비는 눈을 뜬 그림과 감은 그림에 함께 구워 둔다.
+    function regalia(g, id) {
+      var gold = A.lin(g,0,0,0,34,['#fffed5','#ffdf35','#e87a11']);
+      if (id === 'bear') {
+        A.shape(g,'M15 28 Q45 6 78 28 L73 36 Q46 27 20 36Z','#1461cb',3);
+        A.shape(g,'M32 23 L46 5 L60 23 L46 37Z','#77faff',3);
+        A.shape(g,'M46 11 V31 M37 21 H55',null,4,'#fff');
+        A.shape(g,'M17 65 L-2 56 L4 68 L-3 74 L20 78Z','#168df8',3);
+      } else if (id === 'squirrel') {
+        A.shape(g,'M24 33 Q43 3 78 26 L91 35 Q54 29 24 37Z','#148957',3);
+        A.shape(g,'M30 28 Q17 9 38 1 Q40 13 30 28Z','#95ed39',3);
+        A.shape(g,'M23 60 L60 70 L35 83Z','#eb3541',3);
+        A.ell(g,81,52,9,9,gold,3);
+        A.shape(g,'M71 50 Q80 36 91 50Z','#87412a',3);
+      } else if (id === 'puffer') {
+        A.shape(g,'M23 28 L39 34 M76 25 L62 30',null,5);
+        A.shape(g,'M38 18 L40 9 H60 L62 18Z','#344062',3);
+        A.shape(g,'M19 60 L27 64 M75 63 L82 58',null,4,'#ff6041');
+      } else if (id === 'pig') {
+        A.ell(g,63,47,13,13,'rgba(255,250,170,.22)',6);
+        A.ell(g,63,47,13,13,null,3.5,'#ffec58');
+        A.shape(g,'M14 35 L11 10 L30 23 M72 22 L88 9 L84 36','#ff87b4',3);
+        A.shape(g,'M25 70 L44 80 L58 72 L58 90 L44 84 L26 91Z','#ac174d',3);
+        A.ell(g,44,81,5,5,'#ffde45',2);
+      } else if (id === 'rabbit') {
+        A.shape(g,'M21 40 Q0 36 8 17 Q21 18 24 30 Q31 13 43 21 Q43 36 21 40Z','#ff307b',3);
+        A.ell(g,23,34,7,7,gold,3);
+        A.shape(g,'M39 69 Q49 73 58 68 Q49 90 39 69Z','#df2667',2.5);
+        A.shape(g,'M88 61 L96 76',null,4,'#fff');
+      } else if (id === 'owl') {
+        A.shape(g,'M11 10 L46 20 L84 8 L72 21 L47 29 L21 22Z',gold,3);
+        A.ell(g,63,38,14,14,'rgba(0,220,255,.28)',3,'#69ffff');
+        A.shape(g,'M63 24 V32 M63 44 V52 M49 38 H57 M69 38 H77',null,3);
+        A.shape(g,'M36 70 L47 80 L58 70 L47 88Z','#087174',2);
+      } else if (id === 'cat') {
+        A.shape(g,'M52 3 L30 28 H45 L39 43 L67 17 H52Z','#ffed32',3);
+        A.shape(g,'M76 39 L86 21 L85 34 L102 26 L94 43Z','#fff958',3);
+        A.shape(g,'M19 37 L35 41 M75 35 L62 40',null,4);
+      } else if (id === 'whale') {
+        A.shape(g,'M17 18 L34 22 L47 8 L61 22 L79 16 L73 32 Q48 25 23 33Z',gold,3);
+        A.shape(g,'M47 13 L55 23 L47 32 L39 23Z','#fb478f',2);
+        A.shape(g,'M9 60 Q-4 80 40 71 Q85 63 95 38 Q102 57 49 76 Q-7 89 9 60Z','#afffff',2);
+      } else if (id === 'dragon') {
+        A.shape(g,'M31 25 L23 0 L40 12 L49 -4 L59 12 L76 0 L67 26 L49 19Z',gold,3.5);
+        A.shape(g,'M49 1 L57 15 L49 26 L41 15Z','#e22238',3);
+        A.shape(g,'M15 59 L38 77 L49 72 L60 77 L76 65 L66 88 H32Z','#552468',3);
+        A.shape(g,'M27 72 L49 86 L66 75',null,4,'#ffcd40');
+      } else if (id === 'turtle') {
+        A.shape(g,'M39 30 Q52 0 87 -7 L77 5 L86 29 Q64 21 39 30Z','#572aca',3);
+        A.shape(g,'M67 0 L71 11 L82 15 L71 18 L66 28 L62 18 L52 15 L62 11Z',gold,2);
+        A.shape(g,'M92 25 H108 M92 51 H108',null,6,'#ffc629');
+        A.shape(g,'M54 67 L66 75 L80 66 L69 92 L63 82 L58 85Z','#f2ffff',2.5);
+      }
+    }
+
+    A.drawHero = function (g, id, shut) {
+      (DRAW[id] || DRAW.bear)(g, shut);
+      regalia(g,id);
+    };
     return {};
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
