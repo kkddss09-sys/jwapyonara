@@ -110,7 +110,7 @@
     A.unitSprite = function (tier, shut, kind) {
       var px = (SIZE[tier] || 40) * 1.4;
       return A.sprite(keyOf(tier, shut, kind), px, px, function (g) {
-        A.sticker(g, px, px, EDGE[tier] || '#fff', 1.15, function (c) {
+        A.sticker(g, px, px, EDGE[tier] || '#fff', tier === 3 ? 1.85 : tier === 2 ? 1.55 : 1.1, function (c) {
           c.scale(px / 140, px / 140);
           c.translate(20, 22);
           if (kind && A.hasHero && A.hasHero(kind)) A.drawHero(c, kind, shut);
@@ -154,6 +154,24 @@
       ctx.restore();
     }
 
+    // 다음 줄 캐릭터가 등급을 가리지 않도록 왼쪽 색 배지와 함께 마지막에 그린다.
+    function drawRank(ctx, unit, x, y, f) {
+      if (!unit.kind || unit.tier < 2) return;
+      var tier = unit.tier, rim = RIM[tier] || RIM[1];
+      var crest = A.sprite('rank'+tier,28,18,function(g) {
+        g.translate(14,9);
+        A.shape(g,'M-12 -4 L0 -2 L12 -4 L9 2 L0 6 L-9 2Z',rim[1],1.5);
+        if (tier === 3) {
+          A.shape(g,'M-7 -5 L-3 -2 L0 -7 L3 -2 L7 -5 L5 3 H-5 Z',A.lin(g,0,-6,0,4,['#fffbd3','#ffda32','#ff9315']),1.3);
+          A.ell(g,0,0,1.6,1.8,'#fc485c');
+        } else {
+          A.shape(g,'M-6 0 L0 -6 L6 0 L0 5Z','#edbaff',1.4);
+          A.shape(g,'M-3 0 L0 -4 L3 0 L0 3Z','#9236f2');
+        }
+      });
+      ctx.drawImage(crest,x+4*f,y+4*f,22*f,14*f);
+    }
+
     function drawPlate(ctx, x, y, tier, hero) {
       var rim = RIM[tier] || RIM[1], now = A.now, f = A.fit();
       var spr = A.sprite('plate' + tier + (hero ? 'h' : ''), 58, 34, function (g) {
@@ -163,7 +181,7 @@
         A.ell(g, 0, 3.6, 21.5, 10, rim[1], 1.8);
         A.ell(g, 0, 0, 21.5, 9.8, A.lin(g, 0, -9, 0, 9, ['#ffffff', rim[0], rim[1]]), 1.8);
         A.ell(g, 0, -0.6, 15.5, 6.4, 'rgba(255,255,255,.4)');
-        // 앞쪽에 단계만큼 별 (캐릭터는 받침 색이 희귀도라서 별을 안 그린다)
+        A.ell(g,1,2,15,4.8,'rgba(34,15,65,.38)');
         for (var i = 0; i < (hero ? 0 : tier); i++) {
           A.star(g, (i - (tier - 1) / 2) * 11, 12, 6, 0.5, 5);
           g.fillStyle = '#ffe14d'; g.strokeStyle = A.INK; g.lineWidth = 2.2; g.lineJoin = 'round';
@@ -187,11 +205,13 @@
       var age = now - (born[unit.id] || 0);
       var phase = unit.id * 1.7;
       var breathe = A.reduced ? 0 : Math.sin(now / 330 + phase);
-      var sx = 1 - breathe * 0.018, sy = 1 + breathe * 0.028, rot = 0, ox = 0, oy = 0;
-      if (shot < 180) {
-        var q = 1 - shot / 180;
+      var sx = 1 - breathe * 0.023, sy = 1 + breathe * 0.038, rot = 0, ox = 0, oy = 0;
+      if (shot < 180 && !A.reduced) {
+        var q = Math.cos(shot / 180 * 4.6) * (1 - shot / 180);
+        oy = -2.4 * Math.sin(shot / 180 * Math.PI);
         rot = -0.16 * q * dir; ox = -4 * q * dir; sx *= 1 + 0.08 * q; sy *= 1 - 0.08 * q;
       }
+      if (age < 0) return;
       if (age < 420) {
         var b = A.easeBack(age / 420);
         sx *= b; sy *= b * (1 + 0.25 * (1 - age / 420));
@@ -256,15 +276,17 @@
       }
       // 퍼즐 색 표시는 캐릭터에 가리지 않게 모두 그린 뒤에 얹는다
       var f = A.fit();
-      for (i = 0; v.colorPower && i < list.length; i++) {
+      for (i = 0; i < list.length; i++) {
         if (list[i] === drag) continue;
         s = A.slot(list[i].col, list[i].row);
-        drawColorBadge(ctx, s.x - 18 * f, s.y + 13 * f, v.colorPower.getUnitColor(list[i]), Boolean(v.colorPower.getUnitBuff(list[i])));
+        drawRank(ctx,list[i],s.x,s.y,f);
+        if (v.colorPower) drawColorBadge(ctx, s.x - 18 * f, s.y + 13 * f, v.colorPower.getUnitColor(list[i]), Boolean(v.colorPower.getUnitBuff(list[i])));
       }
       if (drag) {
         var dx = A.X(v.dragPos.x), dy = A.Y(v.dragPos.y);
         A.ell(ctx, dx, dy + 13, 16, 6, 'rgba(20,20,60,.35)');
         drawOne(ctx, drag, dx, dy + 13, true);
+        drawRank(ctx,drag,dx,dy,f);
         if (v.colorPower) drawColorBadge(ctx, dx - 20 * f, dy + 10, v.colorPower.getUnitColor(drag), true);
       }
     }

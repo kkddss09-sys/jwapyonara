@@ -38,16 +38,42 @@
     var tuning = opts.tuning || root.TUNING_DATA || {};
     var rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
     var swordGem = opts.swordGem || null;
+    var boardMob = opts.boardMob || null;
+    var currentWave = 1;
+    var whyShownThisDrag = false;
+
+    function mobOn() {
+      return Boolean(boardMob && boardMob.isEnabled() && swordGem && swordGem.isEnabled());
+    }
+
+    function isMob(v) {
+      return Boolean(v && typeof v === 'object' && v.kind === 'mob');
+    }
+
+    function isSword(v) {
+      return Boolean(swordGem && swordGem.isEnabled() && v === swordGem.SWORD_TYPE);
+    }
 
     var mods = opts.mods || { get: function () { return 0; } };
 
     // 화면 예상값·실제 지급·봇이 모두 이 함수 하나를 쓴다
     function coinsFor(length, type) {
+      if (isMob(type)) return 0;
       if (swordGem && swordGem.isEnabled() && type === swordGem.SWORD_TYPE) return 0;
       return Math.round(calculateCoins(length, tuning) * (1 + mods.get('puzzleCoin')));
     }
 
     function getTileInfo(type) {
+      if (isMob(type)) {
+        return {
+          id: 'mob',
+          symbol: '👾' + type.hp + '(' + type.turns + ')',
+          color: '#f43f5e',
+          bg: 'rgba(190, 24, 93, 0.26)',
+          border: '#fb7185',
+          isMob: true
+        };
+      }
       if (swordGem && type === swordGem.SWORD_TYPE) return swordGem.TILE_INFO;
       return TILE_TYPES[type] || TILE_TYPES[0];
     }
@@ -60,6 +86,7 @@
     var chain = [];
     var isDragging = false;
     var nukeAlertActive = false;
+    var escapeNote = ''; // 몹을 놓친 이유를 다음 줄을 긋기 전까지 보여 준다
     var containerEl = null;
     var gridEl = null;
     var svgEl = null;
@@ -97,21 +124,29 @@
       }
     }
 
-    function randomType() {
+    function randomNonMobType() {
       if (swordGem && swordGem.isEnabled()) {
         return swordGem.pickTile(rng, numTypes);
       }
       return Math.floor(rng() * numTypes);
     }
 
+    function randomType(allowMob) {
+      if (allowMob !== false && mobOn() && boardMob.shouldSpawnOnRefill(rng, grid)) {
+        return boardMob.createMob(currentWave);
+      }
+      return randomNonMobType();
+    }
+
     function initGrid() {
+      currentWave = 1;
       grid = [];
       for (var r = 0; r < size; r++) {
         var row = [];
+        grid.push(row); // 채우는 줄도 몹 상한에 세어지도록 먼저 넣는다
         for (var c = 0; c < size; c++) {
           row.push(randomType());
         }
-        grid.push(row);
       }
       ensureValidMove();
     }
@@ -123,7 +158,7 @@
     }
 
     function hasValidMove() {
-      // 8방향으로 같은 색 3칸 이상 연결 가능한지 BFS로 확인
+      // 8방향으로 같은 색 3칸 이상, 또는 칼+몹(칼 1개 이상) 3칸 이상 연결 가능한지 BFS로 확인
       var visited = [];
       for (var r = 0; r < size; r++) {
         visited.push(new Array(size).fill(false));
@@ -131,20 +166,27 @@
       for (var sr = 0; sr < size; sr++) {
         for (var sc = 0; sc < size; sc++) {
           if (visited[sr][sc]) continue;
-          var type = grid[sr][sc];
+          var startCell = grid[sr][sc];
+          var battleMode = isSword(startCell) || isMob(startCell);
           var queue = [{ r: sr, c: sc }];
           visited[sr][sc] = true;
           var count = 0;
+          var swordCount = 0;
           while (queue.length > 0) {
             var cur = queue.shift();
+            var curCell = grid[cur.r][cur.c];
             count++;
-            if (count >= minChain) return true;
+            if (isSword(curCell)) swordCount++;
+            if (battleMode ? (count >= minChain && swordCount >= 1) : (count >= minChain)) return true;
             for (var dr = -1; dr <= 1; dr++) {
               for (var dc = -1; dc <= 1; dc++) {
                 if (dr === 0 && dc === 0) continue;
                 var nr = cur.r + dr;
                 var nc = cur.c + dc;
-                if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc] && grid[nr][nc] === type) {
+                if (nr < 0 || nr >= size || nc < 0 || nc >= size || visited[nr][nc]) continue;
+                var nextCell = grid[nr][nc];
+                var match = battleMode ? (isSword(nextCell) || isMob(nextCell)) : (!isMob(nextCell) && nextCell === startCell);
+                if (match) {
                   visited[nr][nc] = true;
                   queue.push({ r: nr, c: nc });
                 }
@@ -159,19 +201,52 @@
     function ensureValidMove() {
       var tries = 0;
       while (!hasValidMove() && tries < 20) {
+        var existingMobs = [];
         for (var r = 0; r < size; r++) {
           for (var c = 0; c < size; c++) {
-            grid[r][c] = randomType();
+            if (isMob(grid[r][c])) existingMobs.push(grid[r][c]);
           }
+        }
+        var spots = [];
+        for (var r2 = 0; r2 < size; r2++) {
+          for (var c2 = 0; c2 < size; c2++) {
+            grid[r2][c2] = randomNonMobType();
+            spots.push({ r: r2, c: c2 });
+          }
+        }
+        for (var m = 0; m < existingMobs.length && spots.length > 0; m++) {
+          var pick = Math.floor(rng() * spots.length);
+          var sp = spots.splice(pick, 1)[0];
+          grid[sp.r][sp.c] = existingMobs[m];
         }
         tries++;
       }
       if (!hasValidMove()) {
-        // 최소 1개의 3칸 연결 강제 보장
-        var t = randomType();
-        grid[0][0] = t;
-        grid[0][1] = t;
-        grid[0][2] = t;
+        // 몹을 지우지 않고 인접한 비-몹 3칸에 같은 보석을 배치
+        var t = Math.floor(rng() * numTypes);
+        var placed = false;
+        for (var rr = 0; rr < size && !placed; rr++) {
+          for (var cc = 0; cc <= size - 3 && !placed; cc++) {
+            if (!isMob(grid[rr][cc]) && !isMob(grid[rr][cc + 1]) && !isMob(grid[rr][cc + 2])) {
+              grid[rr][cc] = t;
+              grid[rr][cc + 1] = t;
+              grid[rr][cc + 2] = t;
+              placed = true;
+            }
+          }
+        }
+        if (!placed) {
+          for (var c3 = 0; c3 < size && !placed; c3++) {
+            for (var r3 = 0; r3 <= size - 3 && !placed; r3++) {
+              if (!isMob(grid[r3][c3]) && !isMob(grid[r3 + 1][c3]) && !isMob(grid[r3 + 2][c3])) {
+                grid[r3][c3] = t;
+                grid[r3 + 1][c3] = t;
+                grid[r3 + 2][c3] = t;
+                placed = true;
+              }
+            }
+          }
+        }
       }
     }
 
@@ -182,10 +257,52 @@
       return -1;
     }
 
+    function analyzeChain(cells) {
+      var hasGem = false, hasMob = false, hasSword = false, gemType = null;
+      var swordCount = 0, mobCount = 0, gemCount = 0;
+      for (var i = 0; i < cells.length; i++) {
+        var v = grid[cells[i].r][cells[i].c];
+        if (isMob(v)) {
+          hasMob = true;
+          mobCount++;
+        } else if (isSword(v)) {
+          hasSword = true;
+          swordCount++;
+        } else {
+          if (!hasGem) gemType = v;
+          hasGem = true;
+          gemCount++;
+        }
+      }
+      return {
+        hasGem: hasGem,
+        hasMob: hasMob,
+        hasSword: hasSword,
+        gemType: gemType,
+        swordCount: swordCount,
+        mobCount: mobCount,
+        gemCount: gemCount
+      };
+    }
+
+    function canAppendToChain(cand, info) {
+      if (isMob(cand)) return !info.hasGem;
+      if (isSword(cand)) return !info.hasGem;
+      return !info.hasMob && !info.hasSword && (!info.hasGem || cand === info.gemType);
+    }
+
+    function showWhy(kind) {
+      if (!root.CoordWhyNot || (bus && !bus.isEnabled('whyNot'))) return;
+      var msg = root.CoordWhyNot.getReason(kind);
+      if (msg) root.CoordWhyNot.show(msg, { durationMs: 1400 });
+    }
+
     function startDrag(r, c) {
+      escapeNote = '';
       if (bus && !bus.isEnabled('puzzle')) return false;
       if (r < 0 || r >= size || c < 0 || c >= size) return false;
       isDragging = true;
+      whyShownThisDrag = false;
       chain = [{ r: r, c: c }];
       if (bus) {
         bus.emit('puzzle:dragStart', { start: { r: r, c: c } });
@@ -215,8 +332,15 @@
       if (inChain(r, c) !== -1) return false;
       if (!isAdjacent(last.r, last.c, r, c)) return false;
 
-      var first = chain[0];
-      if (grid[r][c] !== grid[first.r][first.c]) return false;
+      var cand = grid[r][c];
+      var info = analyzeChain(chain);
+      if (!canAppendToChain(cand, info)) {
+        if (!whyShownThisDrag && ((info.hasGem && isMob(cand)) || (info.hasMob && !isMob(cand) && !isSword(cand)))) {
+          whyShownThisDrag = true;
+          showWhy('puzzleMobMix');
+        }
+        return false;
+      }
 
       chain.push({ r: r, c: c });
       render();
@@ -263,29 +387,97 @@
       }
 
       if (currentChain.length >= minChain) {
-        // 같은 모양 검증
-        var baseType = grid[currentChain[0].r][currentChain[0].c];
-        var valid = true;
-        for (var i = 1; i < currentChain.length; i++) {
-          if (grid[currentChain[i].r][currentChain[i].c] !== baseType) {
-            valid = false;
-            break;
+        var info = analyzeChain(currentChain);
+        // 줄 전체 검증: 보석+몹 혼용 불가, 몹만(칼 0개) 불가, 보석+칼 혼용 불가
+        var validMix = !(info.hasGem && (info.hasMob || info.hasSword));
+        if (validMix && info.hasGem) {
+          for (var gi = 1; gi < currentChain.length; gi++) {
+            if (grid[currentChain[gi].r][currentChain[gi].c] !== info.gemType) {
+              validMix = false;
+              break;
+            }
           }
         }
-        if (valid) {
-          var isSword = Boolean(swordGem && swordGem.isEnabled() && baseType === swordGem.SWORD_TYPE);
-          var coins = isSword ? 0 : coinsFor(currentChain.length, baseType);
-          applyGravityAndRefill(currentChain);
+        if (validMix && info.hasMob && info.swordCount === 0) {
+          showWhy('puzzleMobNeedSword');
+          render();
+          return { cleared: false, length: currentChain.length, coinsEarned: 0 };
+        }
+        if (validMix) {
+          var isBattle = info.hasSword || info.hasMob;
+          var clearedCells = [];
+          var killedMobs = 0;
+          var coins = 0;
+
+          if (!isBattle) {
+            coins = coinsFor(currentChain.length, info.gemType);
+            clearedCells = currentChain.slice();
+          } else {
+            var dmg = info.swordCount;
+            var killCoins = mobOn() ? (boardMob.getConfig().killCoins || 2) : 2;
+            for (var ci = 0; ci < currentChain.length; ci++) {
+              var cellPos = currentChain[ci];
+              var cellVal = grid[cellPos.r][cellPos.c];
+              if (isMob(cellVal)) {
+                cellVal.hp -= dmg;
+                if (cellVal.hp <= 0) {
+                  killedMobs++;
+                  clearedCells.push(cellPos);
+                }
+              } else {
+                clearedCells.push(cellPos);
+              }
+            }
+            coins = killedMobs * killCoins;
+          }
+
+          // 판에 남은 몹들의 압박 횟수 감소 (0 이하가 되면 성 체력 -1 후 사라짐)
+          var clearedMap = {};
+          for (var cm = 0; cm < clearedCells.length; cm++) {
+            clearedMap[clearedCells[cm].r + ',' + clearedCells[cm].c] = true;
+          }
+          var escapedCount = 0;
+          for (var mr = 0; mr < size; mr++) {
+            for (var mc = 0; mc < size; mc++) {
+              if (clearedMap[mr + ',' + mc]) continue;
+              var mCell = grid[mr][mc];
+              if (isMob(mCell)) {
+                mCell.turns -= 1;
+                if (mCell.turns <= 0) {
+                  escapedCount++;
+                  clearedCells.push({ r: mr, c: mc });
+                }
+              }
+            }
+          }
+
+          if (escapedCount > 0) escapeNote = '👾 몹을 놓쳤어요! 성 ♥ -' + escapedCount;
+          applyGravityAndRefill(clearedCells);
+          var emitLen = isBattle ? info.swordCount : currentChain.length;
+          var emitType = isBattle ? swordGem.SWORD_TYPE : info.gemType;
           if (bus) {
             bus.emit('puzzle:cleared', {
-              length: currentChain.length,
+              length: emitLen,
+              mobCount: info.mobCount,
+              killedMobs: killedMobs,
               coinsEarned: coins,
-              type: baseType,
-              isSword: isSword
+              type: emitType,
+              isSword: isBattle,
+              clearedCells: clearedCells
             });
+            if (escapedCount > 0) {
+              bus.emit('wave:damage', { amount: escapedCount, via: 'boardMob' });
+            }
           }
           render();
-          return { cleared: true, length: currentChain.length, coinsEarned: coins, isSword: isSword };
+          return {
+            cleared: true,
+            length: emitLen,
+            mobCount: info.mobCount,
+            killedMobs: killedMobs,
+            coinsEarned: coins,
+            isSword: isBattle
+          };
         }
       }
 
@@ -299,6 +491,7 @@
         return false;
       }
       var swordOn = Boolean(swordGem && swordGem.isEnabled());
+      var mobAllowed = mobOn();
       var next = [];
       for (var r = 0; r < size; r++) {
         if (!Array.isArray(savedGrid[r]) || savedGrid[r].length !== size) {
@@ -308,7 +501,9 @@
         var row = [];
         for (var c = 0; c < size; c++) {
           var v = savedGrid[r][c];
-          if (swordGem && v === swordGem.SWORD_TYPE) {
+          if (v && typeof v === 'object' && v.kind === 'mob') {
+            row.push(mobAllowed ? boardMob.normalizeMobCell(v) : Math.floor(rng() * numTypes));
+          } else if (swordGem && v === swordGem.SWORD_TYPE) {
             row.push(swordOn ? v : Math.floor(rng() * numTypes));
           } else if (typeof v === 'number' && v >= 0 && v < numTypes && Math.floor(v) === v) {
             row.push(v);
@@ -326,14 +521,18 @@
 
     function setGridForTest(newGrid) {
       grid = newGrid.map(function (row) {
-        return row.slice();
+        return row.map(function (cell) {
+          return isMob(cell) ? Object.assign({}, cell) : cell;
+        });
       });
       size = grid.length;
     }
 
     function getGrid() {
       return grid.map(function (row) {
-        return row.slice();
+        return row.map(function (cell) {
+          return isMob(cell) ? Object.assign({}, cell) : cell;
+        });
       });
     }
 
@@ -394,7 +593,8 @@
           var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
           poly.setAttribute('points', points.join(' '));
           poly.setAttribute('fill', 'none');
-          var lineColor = getTileInfo(grid[chain[0].r][chain[0].c]).color;
+          var chainInfo = analyzeChain(chain);
+          var lineColor = (chainInfo.hasSword || chainInfo.hasMob) ? '#f43f5e' : getTileInfo(grid[chain[0].r][chain[0].c]).color;
           poly.setAttribute('stroke', lineColor);
           poly.setAttribute('stroke-width', '3.5');
           poly.setAttribute('stroke-linecap', 'round');
@@ -406,18 +606,31 @@
       if (previewEl) {
         if (!enabled) {
           previewEl.textContent = '퍼즐 꺼짐: 자동 코인 +' + (tuning.autoCoinPerSec || 1) + '/초';
-        } else if (chain.length >= minChain) {
-          var chainType = grid[chain[0].r][chain[0].c];
-          if (swordGem && swordGem.isEnabled() && chainType === swordGem.SWORD_TYPE) {
-            previewEl.textContent = '⚔ ' + chain.length + '칸 연결! 맨 앞 ' + swordGem.calcTargets(chain.length) + '명 베기';
-          } else {
-            var est = coinsFor(chain.length, chainType);
-            previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
-          }
         } else if (chain.length > 0) {
-          previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
+          var pInfo = analyzeChain(chain);
+          if (pInfo.hasMob) {
+            if (pInfo.swordCount === 0) {
+              previewEl.textContent = '⚔ 칼을 1개 이상 함께 이어야 잡아요!';
+            } else if (chain.length >= minChain) {
+              var slashMsg = pInfo.swordCount >= minChain ? (' + 맨 앞 ' + swordGem.calcTargets(pInfo.swordCount) + '명 베기') : '';
+              previewEl.textContent = '⚔ 칼 ' + pInfo.swordCount + ' · 몹 ' + pInfo.mobCount + '마리 (피해 ' + pInfo.swordCount + slashMsg + ')';
+            } else {
+              previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
+            }
+          } else if (chain.length >= minChain) {
+            var chainType = grid[chain[0].r][chain[0].c];
+            if (swordGem && swordGem.isEnabled() && chainType === swordGem.SWORD_TYPE) {
+              previewEl.textContent = '⚔ ' + chain.length + '칸 연결! 맨 앞 ' + swordGem.calcTargets(chain.length) + '명 베기';
+            } else {
+              var est = coinsFor(chain.length, chainType);
+              previewEl.textContent = chain.length + '칸 연결 중! 예상 보상: +' + est + ' 🪙';
+            }
+          } else {
+            previewEl.textContent = chain.length + '칸 (' + minChain + '칸 이상 잇기)';
+          }
         } else {
-          previewEl.textContent = '같은 모양 3개↑ 잇기';
+          var hasMob = mobOn() && boardMob.countMobs(grid) > 0;
+          previewEl.textContent = escapeNote || (hasMob ? '⚔ 칼과 👾 몹을 이어 잡아요' : '같은 모양 3개↑ 잇기');
         }
       }
 
@@ -564,18 +777,48 @@
         if (isDragging) endDrag();
         render();
       }, 'puzzle');
+      bus.on('wave:started', function (e) {
+        var p = e.payload || {};
+        if (typeof p.wave === 'number' && p.wave >= 1) {
+          currentWave = p.wave;
+        }
+        if (!p.resumed && mobOn() && boardMob.countMobs(grid) === 0) {
+          var gemSpots = [];
+          var fallbackSpots = [];
+          for (var r = 0; r < size; r++) {
+            for (var c = 0; c < size; c++) {
+              if (!isMob(grid[r][c])) {
+                if (!isSword(grid[r][c])) gemSpots.push({ r: r, c: c });
+                else fallbackSpots.push({ r: r, c: c });
+              }
+            }
+          }
+          var pool = gemSpots.length > 0 ? gemSpots : fallbackSpots;
+          if (pool.length > 0) {
+            var pick = pool[Math.floor(rng() * pool.length)];
+            grid[pick.r][pick.c] = boardMob.createMob(currentWave);
+            ensureValidMove();
+            render();
+          }
+        }
+      }, 'puzzle');
       bus.on('module:toggled', function (env) {
         if (env.payload.module === 'puzzle') render();
-        if (env.payload.module === 'swordGem') {
-          if (!env.payload.enabled && swordGem) {
+        if (env.payload.module === 'swordGem' || env.payload.module === 'boardMob') {
+          if (!env.payload.enabled) {
+            var changed = false;
             for (var r = 0; r < size; r++) {
               for (var c = 0; c < size; c++) {
-                if (grid[r][c] === swordGem.SWORD_TYPE) {
+                if (env.payload.module === 'swordGem' && swordGem && grid[r][c] === swordGem.SWORD_TYPE) {
                   grid[r][c] = Math.floor(rng() * numTypes);
+                  changed = true;
+                } else if (isMob(grid[r][c])) {
+                  grid[r][c] = Math.floor(rng() * numTypes);
+                  changed = true;
                 }
               }
             }
-            ensureValidMove();
+            if (changed) ensureValidMove();
           }
           render();
         }

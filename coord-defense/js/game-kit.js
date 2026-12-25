@@ -56,7 +56,8 @@
     }
     g.commander = cd ? cd.createCommander(deps) : null;
     g.swordGem = root.CoordSwordGem ? root.CoordSwordGem.createSwordGem(deps) : null;
-    g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(Object.assign({ swordGem: g.swordGem }, deps));
+    g.boardMob = root.CoordBoardMob ? root.CoordBoardMob.createBoardMob(Object.assign({ swordGem: g.swordGem }, deps)) : null;
+    g.puzzle = root.CoordPuzzleBoard.createPuzzleBoard(Object.assign({ swordGem: g.swordGem, boardMob: g.boardMob }, deps));
     g.defense = root.CoordDefenseMap.createDefenseMap({ bus: bus, tuning: tuning, rng: rng, mods: g.mods, heroes: g.heroes, colorPower: g.colorPower });
     g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
     g.waveLoop = root.CoordWaveLoop.createWaveLoop({

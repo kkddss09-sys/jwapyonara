@@ -15,12 +15,12 @@
         return;
       }
       [x1, x2].forEach(function (x) {
-        A.ell(g, x, y, r, r * 1.16, color || '#241640');
+        A.ell(g, x, y, r, r * 1.16, A.lin(g,x,y-r,x,y+r,[color || '#150d2e','#291648','#6b4989']),1.2,'#201131');
         A.ell(g, x - r * 0.28, y - r * 0.4, r * 0.42, r * 0.46, '#fff');
         A.ell(g, x + r * 0.32, y + r * 0.5, r * 0.2, r * 0.2, '#cfe4ff');
       });
     }
-    function cheeks(g, x1, x2, y) { A.ell(g, x1, y, 5, 3, 'rgba(255,105,130,.55)'); A.ell(g, x2, y, 5, 3, 'rgba(255,105,130,.55)'); }
+    function cheeks(g, x1, x2, y) { A.ell(g, x1, y, 6, 3.6, A.rad(g,x1,y,6,['#ff97a9','rgba(255,105,130,0)'])); A.ell(g, x2, y, 6, 3.6, A.rad(g,x2,y,6,['#ff97a9','rgba(255,105,130,0)'])); }
     function feet(g, x1, x2, c) { A.ell(g, x1, 88, 10, 5.5, c, 3.2); A.ell(g, x2, 88, 10, 5.5, c, 3.2); }
     function tube(g, x, y, rot, len, th, cols, band) {
       g.save(); g.translate(x, y); g.rotate(rot);

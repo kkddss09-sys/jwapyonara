@@ -84,11 +84,20 @@
       else if (wave >= 7) beetle(g, f, c);
       else if (wave >= 4) mushroom(g, f, c);
       else jelly(g, f, c);
+      if (wave < 4) {
+        A.shape(g,'M17 69 Q18 83 34 85 M73 85 Q83 82 85 74',null,3,'#ffccec');
+        A.ell(g,78,49,3,4,'#fff8d4');
+      } else if (wave < 7) {
+        A.shape(g,'M11 46 Q51 57 90 45 Q90 55 72 54 H30 Q12 55 11 46Z','rgba(46,15,73,.38)');
+        A.shape(g,'M18 33 Q27 13 52 15',null,3.4,'rgba(255,255,242,.85)');
+      } else if (wave < 10) {
+        A.shape(g,'M17 55 Q21 31 38 28 M58 29 Q70 36 74 46',null,3.5,'#ffe7a9');
+      }
     }
 
     A.enemySprite = function (wave, frame) {
       return A.sprite('enemy' + wave + '_' + frame, PX * 1.2, PX * 1.2, function (g) {
-        A.sticker(g, PX * 1.2, PX * 1.2, 'rgba(70,10,40,.55)', 0.7, function (c) {
+        A.sticker(g, PX * 1.2, PX * 1.2, 'rgba(70,10,40,.55)', 1, function (c) {
           c.scale(PX / 100, PX / 100);
           c.translate(10, 14);
           drawEnemy(c, wave, (frame / FRAMES) * A.TAU);
@@ -116,7 +125,8 @@
         ctx.save();
         ctx.translate(x + (hit < 120 ? Math.sin(hit) * 1.6 : 0), y + bob + 1);
         ctx.rotate(Math.sin(steps * Math.PI * 2) * 0.05);
-        ctx.scale(dir * fit * grow * big, fit * grow * big * (hit < 120 ? 0.9 : 1));
+        var squash = A.reduced ? 0 : .045 * Math.cos(steps*A.TAU) + .14 * Math.max(0,1-hit/125);
+        ctx.scale(dir * fit * grow * big * (1+squash), fit * grow * big * (1-squash));
         // 상자 안 발밑: (10+50, 14+92)/120
         ctx.drawImage(spr, -spr.w * 0.5, -spr.h * 0.883, spr.w, spr.h);
         if (hit < 90) {

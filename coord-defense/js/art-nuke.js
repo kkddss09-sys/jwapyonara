@@ -98,14 +98,6 @@
         ctx.beginPath(); ctx.moveTo(Math.cos(i * 1.571) * (r - 6), Math.sin(i * 1.571) * (r - 6)); ctx.lineTo(Math.cos(i * 1.571) * (r + 7), Math.sin(i * 1.571) * (r + 7)); ctx.stroke();
       }
       ctx.restore();
-      // 초읽기 딱지 (구역 위쪽, 지도 밖으로 안 나가게)
-      var by = Math.max(15, z.y - 9), big = 1 + (warn.rem % 1) * 0.12;
-      ctx.save();
-      ctx.translate(cx, by);
-      ctx.scale(big, big);
-      A.box(ctx, -25, -12, 50, 24, 12, '#ff2444', 2.6);
-      A.text(ctx, '☢ ' + Math.ceil(warn.rem), 0, 1, 16, '#fff', A.INK, 4);
-      ctx.restore();
       // 위험한 유닛 머리 위 느낌표
       for (i = 0; i < v.units.length; i++) {
         var u = v.units[i];
@@ -121,17 +113,41 @@
       if (warn.rem < 0.75) {
         var q = 1 - warn.rem / 0.75, my = -50 + (cy + 40) * q * q;
         A.ell(ctx, cx, cy + 6, 8 + q * 22, 4 + q * 9, 'rgba(20,10,40,.5)');
+        if (!A.reduced) {
+          var jet = A.sprite('nukeJet',38,90,function(g) {
+            A.shape(g,'M6 90 L0 40 L13 60 L19 0 L25 51 L37 30 L32 90Z',A.lin(g,0,0,0,90,['#ff442500','#ff5225','#ffc12d']));
+            A.shape(g,'M10 90 L15 55 L18 66 L23 32 L28 90Z','#fff6b1');
+          });
+          var tail = 60+q*25+6*Math.sin(now/36);
+          ctx.drawImage(jet,cx-16,my-29-tail,32,tail);
+        }
         var fire = A.puff('#ffb03a');
         for (i = 0; i < 4; i++) { var fs = 24 - i * 4; ctx.globalAlpha = 0.9 - i * 0.2; ctx.drawImage(fire, cx - fs / 2, my - 44 - i * 13 - fs / 2, fs, fs); }
         ctx.globalAlpha = 1;
         ctx.drawImage(A.sprite('missile', 44, 76, function (g) { g.translate(22, 40); missile(g); }), cx - 22, my - 40, 44, 76);
       }
+      // 초읽기 딱지 (구역 위쪽, 지도 밖으로 안 나가게)
+      var by = Math.max(15, z.y - 9), big = 1 + (warn.rem % 1) * 0.12;
+      ctx.save();
+      ctx.translate(cx, by);
+      ctx.scale(big, big);
+      A.box(ctx, -25, -12, 50, 24, 12, '#ff2444', 2.6);
+      A.text(ctx, '☢ ' + Math.ceil(warn.rem), 0, 1, 16, '#fff', A.INK, 4);
+      ctx.restore();
     }
 
     function drawBoom(ctx) {
       var t = A.now - boom.t, x = boom.x, y = boom.y, i;
       if (t > 1900) { boom = null; return; }
       var fade = t > 1050 ? 1 - (t - 1050) / 850 : 1; // 사라질 때는 덩어리가 작아진다
+      if (!A.reduced && t<420) {
+        var size=48+180*A.easeOut(t/420);
+        ctx.globalAlpha=1-t/420;
+        ctx.drawImage(A.puff('#ffae19'),x-size,y-size,size*2,size*2);
+        A.star(ctx,x,y,size*.8,.27,12,.18);
+        ctx.fillStyle='#fff9c5'; ctx.fill();
+        ctx.globalAlpha=1;
+      }
       // 충격파 두 겹
       [0, 130].forEach(function (d) {
         var q = A.clamp((t - d) / 620, 0, 1);

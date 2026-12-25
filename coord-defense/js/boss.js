@@ -9,12 +9,14 @@
 
   var BOSSES = {
     5: { id: 'jelly', name: '젤리 대왕', hp: 9, speed: 0.62, leak: 5, split: 3, text: '쓰러지면 셋으로 갈라져요!', tip: '출구에서 멀 때 미리 잡거나 광역 캐릭터를 모으세요.' },
-    10: { id: 'knight', name: '유령 기사단장', hp: 14, speed: 0.55, leak: 10, guardEvery: 6, guardSec: 2, guard: 0.3, text: '방패를 들면 피해가 줄어요!', tip: '방패가 내려간 6초 동안 화력을 집중하세요.' }
+    10: { id: 'knight', name: '유령 기사단장', hp: 9, speed: 0.55, leak: 6, guardEvery: 6, guardSec: 2, guard: 0.3, text: '방패를 들면 피해가 줄어요!', tip: '방패가 내려간 6초 동안 화력을 집중하세요.' }
   };
 
   function createBoss(options) {
     var bus = options && options.bus;
-    var hpMul = (options && options.tuning && options.tuning.bossHp) || {};
+    var tuning = (options && options.tuning) || {};
+    var hpMul = tuning.bossHp || {};
+    var leakMul = tuning.bossLeak || {};
     function on() { return !bus || bus.isEnabled('boss'); }
 
     return {
@@ -22,8 +24,11 @@
         var b = BOSSES[wave] || (wave > 10 && wave % 5 === 0 ? BOSSES[wave % 10 === 5 ? 5 : 10] : null);
         if (!b || !on()) return null;
         var copy = Object.assign({}, b);
+        var key = wave > 10 ? (wave % 10 === 5 ? 5 : 10) : wave;
         if (hpMul[wave]) copy.hp = hpMul[wave];
-        else if (wave > 10) copy.hp = BOSSES[wave % 10 === 5 ? 5 : 10].hp;
+        else if (wave > 10 && hpMul[key]) copy.hp = hpMul[key];
+        if (leakMul[wave] !== undefined) copy.leak = leakMul[wave];
+        else if (wave > 10 && leakMul[key] !== undefined) copy.leak = leakMul[key];
         return copy;
       },
       onHit: function (en, dmg) { return en.guard ? dmg * en.guard : dmg; },

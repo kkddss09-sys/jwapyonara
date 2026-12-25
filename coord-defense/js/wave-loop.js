@@ -490,6 +490,25 @@
         emitState();
       }, 'wave');
 
+      bus.on('wave:damage', function (env) {
+        if (gameOver || !running) return;
+        if (bus && !bus.isEnabled('defense')) return;
+        var dmg = Math.max(0, Number(env.payload && env.payload.amount) || 0);
+        if (!dmg) return;
+        lives = Math.max(0, lives - dmg);
+        bus.emit('enemy:leaked', {
+          enemyId: 'boardMob',
+          livesRemaining: lives,
+          damage: dmg,
+          via: (env.payload && env.payload.via) || 'boardMob'
+        });
+        emitState();
+        if (lives <= 0) {
+          bus.emit('wave:enemiesUpdated', { enemies: [] });
+          finishGame(false);
+        }
+      }, 'wave');
+
       bus.on('nuke:warning', function () {
         nukeActive = true;
       }, 'wave');

@@ -38,6 +38,19 @@
       enemyBaseHp: 46 // 칼이 켜진 판의 1웨이브 적 체력
     },
 
+    // 퍼즐판 몹 설정
+    boardMob: {
+      rate: 0.08,
+      maxOnBoard: 3,
+      hpByWave: [
+        { fromWave: 11, hp: 4 },
+        { fromWave: 6, hp: 3 },
+        { fromWave: 1, hp: 2 }
+      ],
+      maxTurns: 8,
+      killCoins: 2
+    },
+
     // 핵 경보 설정
     nukeWaves: [3, 6, 9],
     nukeWarningSec: 6,
@@ -67,7 +80,8 @@
     // RPG·캐릭터 (2차). 캐릭터별 숫자는 js/hero-data.js, 스킬은 js/skill-pick.js
     heroOdds: { rare: 0.17, legend: 0.03 },  // 나머지는 일반
     heroPity: 7,                              // 이 횟수째에는 희귀 이상 확정
-    bossHp: { 5: 9, 10: 14 },                 // 그 웨이브 보통 적 체력의 몇 배
+    bossHp: { 5: 9, 10: 9 },                  // 그 웨이브 보통 적 체력의 몇 배
+    bossLeak: { 5: 5, 10: 6 },                // 보스가 샐 때 깎이는 성 체력
     job: { shellPct: 0.65, mergeCoins: 2.5, rareEvery: 4, rushRate: 0.7, rushSec: 5, rushCool: 9 },
 
     // 허용 범위 (단독 검증용)

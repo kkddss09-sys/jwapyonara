@@ -137,7 +137,24 @@
         }
         var body = layer(), edge = layer();
         body.g.save(); draw(body.g); body.g.restore();
-        A.polish(body.g, w, h);
+        // 실루엣을 어긋나게 겹쳐 위쪽 반사광과 발밑 그늘을 분리한다.
+        function bevel(offset, tint) {
+          var x = edge.g;
+          x.save();
+          x.clearRect(0,0,w,h);
+          x.drawImage(body.c,0,0,w,h);
+          x.globalCompositeOperation = 'destination-out';
+          x.drawImage(body.c,offset,offset*1.6,w,h);
+          x.globalCompositeOperation = 'source-in';
+          x.fillStyle = tint;
+          x.fillRect(0,0,w,h);
+          x.restore();
+          body.g.drawImage(edge.c,0,0,w,h);
+        }
+        bevel(-w*.035,'rgba(44,12,72,.38)');
+        bevel(w*.018,'rgba(255,252,212,.46)');
+        edge.g.clearRect(0,0,w,h);
+        A.polish(body.g, w, h, .8);
         edge.g.drawImage(body.c, 0, 0, w, h);
         edge.g.globalCompositeOperation = 'source-in';
         edge.g.fillStyle = color;

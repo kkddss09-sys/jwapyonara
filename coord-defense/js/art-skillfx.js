@@ -17,6 +17,20 @@
       if (t >= 1) return false;
       var x = A.X(e.x || 0), y = A.Y(e.y || 0);
       if (e.kind === 'boom') {
+        if (!A.reduced && !A.lite) {
+          var blast = A.sprite('impactCloud',96,96,function(g) {
+            for (var n=0;n<7;n++) {
+              var a=n*A.TAU/7, px=48+Math.cos(a)*25, py=48+Math.sin(a)*25;
+              A.ell(g,px,py,17,16,A.rad(g,px,py,17,['#fff6b3','#ffac2a','#ef4433']),2,'#95274c');
+            }
+            A.star(g,48,48,45,.43,9);
+            g.fillStyle='#fff5ad'; g.fill();
+            A.ell(g,48,48,15,15,'#fff');
+          });
+          var radius = Math.min(48,A.X(e.r))*(.3+.8*A.easeOut(t));
+          ctx.globalAlpha = 1-t;
+          ctx.drawImage(blast,x-radius,y-radius,radius*2,radius*2);
+        }
         ctx.globalAlpha = 1 - t;
         A.ell(ctx, x, y, A.X(e.r) * A.easeOut(t), A.Y(e.r) * A.easeOut(t), 'rgba(255,196,60,.35)', 3, '#ffb52e');
       } else if (e.kind === 'chain') {
@@ -69,10 +83,18 @@
           ctx.rotate(ang);
           var sweep = A.easeOut(Math.min(1, t * 2.2));
           ctx.beginPath();
-          ctx.arc(0, 0, rad, -1.1, -1.1 + 2.2 * sweep);
+          var tip = -1.1 + 2.2*sweep;
+          ctx.arc(0, 0, rad, -1.1, tip);
           ctx.lineWidth = 11 * (1 - t * 0.4); ctx.strokeStyle = A.INK; ctx.stroke();
           ctx.lineWidth = 7 * (1 - t * 0.4); ctx.strokeStyle = '#ff476e'; ctx.stroke();
           ctx.lineWidth = 3 * (1 - t * 0.4); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          if (!A.reduced && sweep>0) {
+            ctx.beginPath(); ctx.arc(0,0,rad+8,tip-1.7*sweep,tip);
+            ctx.lineWidth=1.8; ctx.strokeStyle='#ffbccb'; ctx.stroke();
+            ctx.translate(rad*Math.cos(tip),rad*Math.sin(tip));
+            A.star(ctx,0,0,13*(1-t),.26,4,tip);
+            ctx.fillStyle='#fffac7'; ctx.fill();
+          }
           ctx.restore();
         };
         drawArc(-0.55);

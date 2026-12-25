@@ -396,7 +396,8 @@
       puzzle: function (v) {
         combo.forEach(function (d) {
           var n = v.chain.length;
-          var sword = n > 0 && v.grid[v.chain[0].r][v.chain[0].c] === 4; // 칼 줄은 코인이 없으니 표를 켜지 않는다
+          var firstCell = n > 0 ? v.grid[v.chain[0].r][v.chain[0].c] : null;
+          var sword = n > 0 && (firstCell === 4 || (firstCell && typeof firstCell === 'object' && firstCell.kind === 'mob')); // 칼·몹 줄은 코인표 대상 아님
           d.classList.toggle('hit', !sword && (n === d.artLen || (d.artLen === 5 && n > 5)));
           // 코인은 퍼즐 조각의 계산을 그대로 쓴다(스킬 보너스 포함). 6칸부터는 마지막 칸이 실제 칸 수로 바뀐다
           var show = d.artLen === 5 ? Math.max(5, n) : d.artLen, label = show + '칸<b>+' + A.opts.puzzle.calculateCoins(show) + '</b>';

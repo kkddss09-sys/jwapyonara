@@ -25,6 +25,12 @@
     if (kind === 'perkFlaw') {
       return '장점 1개와 약점 1개를 모두 골라야 시작할 수 있어요!';
     }
+    if (kind === 'puzzleMobNeedSword') {
+      return '칼을 1개 이상 함께 이어야 몹을 잡을 수 있어요!';
+    }
+    if (kind === 'puzzleMobMix') {
+      return '판 몹은 칼과만 이을 수 있어요 (보석 불가)';
+    }
     return '';
   }
 

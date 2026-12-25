@@ -87,9 +87,10 @@
           var spr = A.enemySprite(g.wave, 0);
           ctx.save();
           ctx.globalAlpha = 1 - q;
-          ctx.translate(g.x, g.y + 2 - Math.sin(q * 2.6) * 22);
+          ctx.translate(g.x+g.dir*12*q, g.y + 2 - Math.sin(q * 2.8) * 26);
           ctx.rotate(q * 2.4 * g.dir);
-          ctx.scale(g.dir * (1 + q * 0.15), 1 + q * 0.15);
+          var shrink = 1+.28*Math.sin(q*Math.PI)-q*q;
+          ctx.scale(g.dir*shrink,shrink);
           ctx.drawImage(t < 110 ? A.white('enemy' + g.wave + '_0', spr) : spr, -spr.w / 2, -spr.h / 2, spr.w, spr.h);
           ctx.restore();
         }
@@ -111,6 +112,8 @@
         gr.addColorStop(0, c.core); gr.addColorStop(0.3, c.core); gr.addColorStop(0.42, color || c.glow); gr.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = gr;
         g.fillRect(0, 0, d, d);
+        A.ell(g,d/2,d/2,c.r,c.r,'#fffdeb',1.2,color || c.glow);
+        A.ell(g,d*.46,d*.44,c.r*.48,c.r*.38,'#fff');
       });
     }
 
@@ -120,7 +123,8 @@
         var gr = g.createRadialGradient(32, 32, 3, 32, 32, 32);
         gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, color); gr.addColorStop(1, 'rgba(255,255,255,0)');
         g.globalAlpha = 0.85; g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.globalAlpha = 1;
-        A.star(g, 32, 32, 24, 0.42, 8); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = A.INK; g.stroke();
+        A.shape(g,'M2 18 L24 25 L16 7 L31 22 L53 3 L42 26 L62 31 L43 38 L56 54 L35 43 L26 61 L23 42 L3 47 L18 32Z',color,2,'#6a2943');
+        A.star(g, 32, 32, 24, 0.31, 7); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = A.INK; g.stroke();
         g.lineWidth = 2.6; g.strokeStyle = color; g.stroke();
         g.fillStyle = A.rad(g, 32, 32, 24, ['#ffffff', '#fffbd6', '#ffe27a']); g.fill();
       });
@@ -170,14 +174,13 @@
         var lift = -Math.sin(q * Math.PI) * 9;
         var x = s.x0 + (s.x1 - s.x0) * q, y = s.y0 + (s.y1 - s.y0) * q + lift;
         var q2 = Math.max(0, q - 0.3);
-        ctx.globalAlpha = 0.6;
-        ctx.strokeStyle = st.glow;
-        ctx.lineWidth = st.r * 1.1;
-        ctx.beginPath();
-        ctx.moveTo(s.x0 + (s.x1 - s.x0) * q2, s.y0 + (s.y1 - s.y0) * q2 - Math.sin(q2 * Math.PI) * 9);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
+        var tx = s.x0 + (s.x1-s.x0)*q2, ty = s.y0 + (s.y1-s.y0)*q2 - Math.sin(q2*Math.PI)*9;
+        var dx = x-tx, dy = y-ty, width = st.r/Math.max(1,Math.hypot(dx,dy));
+        ctx.beginPath(); ctx.moveTo(tx,ty);
+        ctx.lineTo(x-dy*width,y+dx*width); ctx.lineTo(x+dy*width,y-dx*width);
+        ctx.closePath(); ctx.fillStyle = st.glow; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(x,y);
+        ctx.lineWidth = st.r*.42; ctx.strokeStyle = '#fffde9'; ctx.stroke();
         var spr = shotSprite(s.tier, s.color);
         if (s.tier === 2 && !s.color) {
           ctx.drawImage(spr, x - spr.w / 2, y - spr.h / 2 - 4, spr.w, spr.h);
@@ -190,7 +193,10 @@
         if (t >= 1) { hits.splice(i, 1); continue; }
         ctx.globalAlpha = 1 - t * t;
         var hs = (30 + s.tier * 12) * (0.55 + t * 0.6), flash = hitSprite(s.c);
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot + t*.32);
+        if (!A.reduced && !A.lite && s.tier>1) {
+          A.ell(ctx,0,0,hs*.52,hs*.52,null,2.4*(1-t),s.c);
+        }
         ctx.drawImage(flash, -hs / 2, -hs / 2, hs, hs);
         ctx.restore();
         ctx.globalAlpha = 1;
@@ -234,6 +240,14 @@
         if (t >= 1) { orbs.splice(i, 1); continue; }
         q = t * t;
         var ox = b.x0 + (b.x1 - b.x0) * q, oy = b.y0 + (b.y1 - b.y0) * q - Math.sin(t * Math.PI) * 16;
+        if (!A.reduced && !A.lite) {
+          ctx.beginPath(); ctx.moveTo(b.x0,b.y0);
+          ctx.quadraticCurveTo(b.x0,b.y0-26*t,ox,oy);
+          ctx.globalAlpha = 1-t;
+          ctx.lineWidth = 5; ctx.strokeStyle = b.tier===2 ? '#ffad22' : '#b375ff'; ctx.stroke();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
         var spr = shotSprite(b.tier);
         ctx.drawImage(spr, ox - spr.w * 0.7, oy - spr.h * 0.7, spr.w * 1.4, spr.h * 1.4);
       }

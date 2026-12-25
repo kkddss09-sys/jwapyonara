@@ -49,6 +49,10 @@
         var c = LEAF[tone] || LEAF.green;
         A.shape(g, 'M-3.2 0 L-2.4 -14 L2.4 -14 L3.6 0 Z', A.lin(g, -3, 0, 3, 0, ['#c98a58', '#6e4128']), 1.8);
         A.shape(g, 'M0 -39 C10 -41 15 -32 12.500 -28 C19 -24 16 -12 7.500 -12.500 C4 -9.500 -4 -9.500 -7.500 -12.500 C-16 -12 -19 -24 -12.500 -28 C-15 -34 -8 -41 0 -39 Z', A.rad(g, 0, -24, 19, c), 2);
+        A.shape(g,'M-14 -22 Q-12 -30 -6 -27 Q-4 -36 4 -33 Q12 -32 12 -25 Q6 -28 4 -23 Q-4 -29 -7 -21Z',A.lin(g,-11,-35,3,-22,[c[0],c[1]]));
+        A.shape(g,'M-13 -20 Q-7 -14 -4 -20 Q1 -16 5 -20 Q9 -17 14 -22',null,1.7,c[2]);
+        A.ell(g,6,-24,2,1.6,c[0]);
+        A.ell(g,-10,-22,1.7,1.2,c[0]);
         A.shape(g, 'M-9 -16 Q-4 -12 0 -15 Q5 -11 9 -16', null, 1.5, c[2]);
         A.ell(g, -5, -32, 4.4, 2.8, 'rgba(255,255,255,.65)'); A.ell(g, 5, -27, 2.6, 1.6, 'rgba(255,255,255,.4)');
         if (tone === 'green' || !LEAF[tone]) { A.ell(g, 6, -21, 2, 2, '#ff6b6b', 0.9); A.ell(g, -6, -20, 2, 2, '#ff6b6b', 0.9); }
@@ -132,6 +136,15 @@
         A.shape(g, 'M-7 -47.500 L0 -60 L7 -47.500 Q3 -50 0 -47 Q-3 -50 -7 -47.500 Z', '#fff', 1.2);
         [-14, 14].forEach(function (x) { A.shape(g, 'M' + (x - 6) + ' -30.500 L' + x + ' -40 L' + (x + 6) + ' -30.500 Q' + (x + 2) + ' -33 ' + x + ' -30 Q' + (x - 3) + ' -33 ' + (x - 6) + ' -30.500 Z', '#fff', 1.1); });
       }
+      // 금속 띠, 문짝, 방패 문장
+      [-14,14].forEach(function(x){
+        A.box(g,x-6,-27,12,3,1,'#ffc347',1.1);
+        A.box(g,x-6,-6,12,5,1,A.lin(g,x-6,0,x+6,0,['#fff7d7','#b29491']),1);
+        A.ell(g,x,-18,1.1,2.1,'#ffdc66');
+      });
+      A.shape(g,'M0 -10 V0 M-5 -7 H-2 M2 -7 H5 M-5 -2 H-2 M2 -2 H5',null,1.2,'#512c44');
+      A.shape(g,'M-5 -24 L0 -26 L5 -24 Q6 -17 0 -14 Q-6 -17 -5 -24Z','#ffbf31',1.4);
+      A.shape(g,'M-3 -23 L0 -24 L3 -23 L0 -17Z','#3782eb');
       if (damage > 0) {
         A.shape(g, 'M-15 -24 L-12 -18 L-16 -13 L-13 -8 M15 -20 L12 -15 L16 -10', null, 1.3, '#6b4b63');
         A.shape(g, 'M-3 -34 L1 -30 L-2 -26', null, 1.2, '#6b4b63');
@@ -155,6 +168,14 @@
       A.shape(g, 'M-18 14 L-18 -4 C-18 -26 18 -26 18 -4 L18 14 L11 14 L11 -4 C11 -15 -11 -15 -11 -4 L-11 14 Z', A.lin(g, -16, -18, 16, 14, ['#c9d2f5', '#8c93c4', '#5d5f96']), 2);
       A.shape(g, 'M-18 2 L-11 2 M11 2 L18 2 M-14 -13 L-9 -8 M14 -13 L9 -8 M0 -20 L0 -12.5', null, 1.2, '#4c4a7d');
       A.shape(g, 'M0 -24 L4 -18 L0 -12 L-4 -18 Z', '#ff7ad1', 1.6);
+      [-1,1].forEach(function(side){
+        g.save(); g.scale(side,1);
+        A.shape(g,'M12 -10 L20 -18 L19 -5 L12 3Z','#653789',1.6);
+        A.shape(g,'M14 -9 L19 -15 L16 -6Z','#fa8afa');
+        A.box(g,10,8,11,7,1.5,A.lin(g,10,8,21,15,['#e4d2ff','#544076']),1.6);
+        A.shape(g,'M15 0 L18 4 L15 8 L12 4Z','#70faff',1);
+        g.restore();
+      });
       A.ell(g, -1.2, -19.6, 1, 1.4, '#fff');
     }
 
@@ -177,11 +198,24 @@
         A.ell(g, hx, hy + 5, hr, hr * 0.5, 'rgba(20,40,70,.05)');
         A.ell(g, hx, hy, hr, hr * 0.5, 'rgba(255,255,255,.085)');
       }
-      // 좌표 모눈
-      for (r = 0; r < 9; r++) {
-        for (c = 0; c < 12; c++) if ((r + c) % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(c * 31 - 9, r * (H / 8) - 6, 31, H / 8); }
+      // 햇살이 닿는 잔디 둔덕과 낮은 잎층. 배경 캐시에 한 번만 그린다.
+      for (i = 0; i < 54; i++) {
+        var ux = rnd()*W, uy = rnd()*H, ur = 8 + rnd()*29;
+        g.save(); g.translate(ux, uy); g.scale(1, 0.58);
+        A.ell(g, 0, 0, ur, ur, A.rad(g, 0, 0, ur,
+          [i%3 ? 'rgba(255,255,185,.3)' : 'rgba(21,48,82,.22)', 'rgba(255,255,255,0)']));
+        g.restore();
       }
-      for (i = 0; i < 130; i++) {
+      for (i = 0; i < 90; i++) {
+        g.save(); g.translate(rnd()*W, rnd()*H);
+        var size = 0.4 + rnd()*0.8;
+        g.scale(size,size);
+        A.ell(g, 1, 1, 6, 1.7, 'rgba(25,46,62,.12)');
+        A.shape(g,'M-5 0 Q-6 -4 -8 -5 Q-3 -5 -2 -2 Q-3 -7 1 -8 L1 -2 Q4 -6 7 -5 L4 0 Z',P.tuftA);
+        A.shape(g,'M-4 -1 L-7 -5 L-2 -2 L0 -7 L0 -1',P.tuftB);
+        g.restore();
+      }
+      for (i = 0; i < 65; i++) {
         var x = rnd() * W, y = rnd() * H;
         g.strokeStyle = i % 3 ? P.tuftA : P.tuftB;
         g.lineWidth = 1.4; g.lineCap = 'round';
@@ -202,15 +236,38 @@
       [[w + 12, 'rgba(20,30,70,.28)', 5], [w + 7, A.INK, 2.4], [w + 4, P.side, 2.4], [w + 4, P.rim, -0.6], [w, A.lin(g, 0, 0, W * 0.5, H, P.road), -0.6]].forEach(function (s) {
         g.save(); g.translate(0, s[2]); roadPath(g); g.lineWidth = s[0]; g.strokeStyle = s[1]; g.stroke(); g.restore();
       });
-      g.save(); g.globalAlpha = 0.5; g.translate(0, -2.4); roadPath(g); g.lineWidth = w * 0.42; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke(); g.restore();
-      var len1 = x1 - x0, len2 = y1 - y0;
-      for (i = 0; i < 120; i++) {
-        var d = rnd() * (len1 * 2 + len2), off = (rnd() - 0.5) * (w - 7), sx, sy;
-        if (d < len1) { sx = x0 + d; sy = y0 + off; } else if (d < len1 + len2) { sx = x1 + off; sy = y0 + d - len1; } else { sx = x1 - (d - len1 - len2); sy = y1 + off; }
-        var ps = 1.4 + rnd() * 2.2;
-        A.ell(g, sx, sy + 0.8, ps, ps * 0.62, 'rgba(60,30,40,.25)');
-        A.ell(g, sx, sy, ps, ps * 0.62, P.peb[i % 4 ? 0 : 1]);
+      // 세 줄 포석. 모서리는 같은 중심에서 부채꼴로 돌린다.
+      function paving(x,y,angle,length) {
+        g.save(); g.translate(x,y); g.rotate(angle);
+        for (var row=-1; row<=1; row++) {
+          var h = w * (row ? .26 : .48), top = row ? (row<0 ? -w/2 : .24*w) : -.24*w;
+          var end = 0;
+          while (end < length-.01) {
+            var span = (row ? 9 : 17) + rnd()*6;
+            if (length-end < span+6) span = length-end;
+            var tone = P.road[rnd()>.65 ? 1 : 0];
+            A.box(g,end,top,span,h,2,P.rim);
+            A.box(g,end+.4,top+.3,span-.8,h-1,2,A.lin(g,end,top,end+4,top+h,[P.peb[1],tone,P.road[1]]));
+            A.box(g,end+1.6,top+.65,span-3.2,1,.5,'rgba(255,255,255,.62)');
+            if (!row && rnd()>.5) A.ell(g,end+span*.7,top+h*.65,1.8,.8,P.peb[0]);
+            end += span;
+          }
+        }
+        g.restore();
       }
+      function bend(y,angle) {
+        g.save(); g.translate(x1-13,y); g.rotate(angle);
+        for (var j=0;j<4;j++) {
+          g.beginPath(); g.moveTo(0,0); g.arc(0,0,13+w/2,j*Math.PI/8,(j+1)*Math.PI/8); g.closePath();
+          g.fillStyle=A.lin(g,0,0,16,16,[P.road[1],P.road[0]]); g.fill();
+          g.lineWidth=.85; g.strokeStyle=P.rim; g.stroke();
+        }
+        g.restore();
+      }
+      bend(y0+13,-Math.PI/2); bend(y1-13,0);
+      paving(x0,y0,0,x1-x0-13);
+      paving(x1,y0+13,Math.PI/2,y1-y0-26);
+      paving(x0,y1,0,x1-x0-13);
       g.fillStyle = P.arrow;
       [[1.0, 0.35, 0], [2.0, 0.35, 0], [3.0, 0.35, 0], [3.68, 1.4, 1], [3.68, 2.6, 1], [2.9, 3.65, 2], [1.9, 3.65, 2], [1.0, 3.65, 2]].forEach(function (a) {
         g.save(); g.translate(A.X(a[0]), A.Y(a[1])); g.rotate(a[2] * Math.PI / 2); g.scale(1.25, 1.25);
@@ -252,11 +309,16 @@
         for (c = 0; c < 4; c++) {
           var s = A.slot(c, r);
           g.save(); g.translate(s.x, s.y + 9); g.scale(q, q);
-          A.ell(g, 2, 7, 24, 11, 'rgba(20,25,70,.34)');
-          A.ell(g, 0, 4.4, 21.5, 10, A.lin(g, -21, 0, 21, 0, ['#8f98cc', '#4d5590']), 2);
-          A.ell(g, 0, 0, 21.5, 10, A.lin(g, -12, -9, 12, 9, ['#ffffff', '#e6eaff', '#b3bee8']), 1.8);
-          A.ell(g, 0, 0, 16.5, 7.2, A.lin(g, 0, -7, 0, 7, ['#c3cdf0', '#eef1ff']), 1, '#98a4d6');
-          A.text(g, 'ABCD'[c] + (r + 1), 0, 0.4, 9, '#5d68a4');
+          A.ell(g,2,6,24,11,'rgba(28,39,56,.23)');
+          A.ell(g,0,3,21,10.4,A.lin(g,-21,0,21,0,['#66717e','#c2c8c5','#778298','#47516e']),1.4,'#374657');
+          A.ell(g,0,-.6,21,10.2,A.lin(g,0,-11,0,10,['#fffde2','#c4ccc8','#fff8cf']),1.1,'#566275');
+          A.ell(g,0,-.8,16.6,7.6,A.lin(g,0,-8,0,7,['#7c909b','#bfd0ce','#e3e7d5']),1,'#778393');
+          for (var j=0;j<8;j++) {
+            var angle=j*Math.PI/4;
+            A.ell(g,18.6*Math.cos(angle),-.6+8.8*Math.sin(angle),1.25,.8,j%2?'#87939e':'#ffcf58',.55,'#8b785e');
+          }
+          A.text(g,'ABCD'[c]+(r+1),0,.6,8,'#eef3dd');
+          A.text(g,'ABCD'[c]+(r+1),0,-.3,8,'#667686');
           g.restore();
         }
       }
@@ -288,11 +350,14 @@
     function slotsLayer(ctx, v) {
       var now = A.now;
       // 소환문
-      var gf = Math.max(1, A.fit() * 1.02), gate = A.sprite('gate', 46, 52, function (g) { A.sticker(g, 46, 52, '#ffe3ff', 1, function (c) { c.translate(23, 31); drawGate(c); }); });
-      var gx = A.X(0.22) + (gf - 1) * 16, gy = A.Y(0.35) + (gf - 1) * 14;
+      var gf = Math.max(1, A.fit() * 1.09), gate = A.sprite('gate', 46, 52, function (g) { A.sticker(g, 46, 52, '#ffe3ff', 1, function (c) { c.translate(23, 31); drawGate(c); }); });
+      var gx = Math.max(A.X(0.22), 22 * gf), gy = Math.max(27 * gf, A.Y(0.35));
       ctx.drawImage(gate, gx - 23 * gf, gy - 32 * gf, 46 * gf, 52 * gf);
       ctx.save();
       ctx.translate(gx, gy - 1);
+      ctx.globalAlpha = .38;
+      ctx.drawImage(A.puff('#eb71ff'),-15*gf,-15*gf,30*gf,30*gf);
+      ctx.globalAlpha = 1;
       ctx.rotate(now / 500);
       ctx.strokeStyle = 'rgba(255,225,255,.75)';
       ctx.lineWidth = 1.6;
@@ -304,12 +369,14 @@
       var dmg = A.lives <= 3 ? 2 : A.lives <= 6 ? 1 : 0;
       var ck = 'castle' + dmg + (A.season === 'winter' ? 'w' : ''), cf = A.clamp(A.fit() * 1.08, 1, 1.24);
       var castle = A.sprite(ck, 50, 72, function (g) { A.sticker(g, 50, 72, '#fff6d0', 1.1, function (c) { c.translate(25, 64); drawCastle(c, dmg, true); }); });
-      var cx = Math.max(A.X(0.22) + 2, 24 * cf), cy = A.Y(3.65) + 13;
+      // A4 글자가 오른쪽 첨탑에 가리지 않도록 넓이를 제한한다.
+      var castleWidth = Math.min(1.03, cf * 1.06);
+      var cx = 23.5 * castleWidth, cy = Math.min(A.H - 5, A.Y(3.65) + 13);
       var hit = now - A.castleHit;
       var wob = hit < 380 ? Math.sin(hit * 0.06) * 3 * (1 - hit / 380) : 0;
       ctx.save();
       ctx.translate(cx + wob, cy);
-      ctx.scale(cf, cf);
+      ctx.scale(castleWidth, cf);
       A.ell(ctx, 2, 1, 23, 6.5, 'rgba(20,25,60,.38)');
       ctx.drawImage(castle, -25, -64, 50, 72);
       if (hit < 130) { ctx.globalAlpha = 0.7; ctx.drawImage(A.white(ck, castle), -25, -64, 50, 72); ctx.globalAlpha = 1; }
@@ -320,7 +387,7 @@
       ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -68); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(0, -68);
-      ctx.quadraticCurveTo(5, -70 + f, 10, -66 - f);
+      ctx.quadraticCurveTo(5, -70 + f, 15, -66 - f);
       ctx.quadraticCurveTo(5, -64 + f, 0, -62);
       ctx.closePath();
       ctx.fillStyle = '#ffd24a';
