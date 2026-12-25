@@ -32,26 +32,44 @@
     runInf: 'zw_luck_defense_inf_save_v2'
   };
   var RUN_SLOTS = [
-    { id: 'run', game: PFX + '_run', lsKey: K.run, bakKey: 'run', label: '30웨이브', tooBigMsg: '판 진행 기록', seen: null, pushed: false, timer: null },
-    { id: 'runBranch', game: PFX + '_run_branch', lsKey: K.runBranch, bakKey: 'runBranch', label: '갈래길', tooBigMsg: '갈래길 판 진행 기록', seen: null, pushed: false, timer: null },
-    { id: 'runReverse', game: PFX + '_run_reverse', lsKey: K.runReverse, bakKey: 'runReverse', label: '반대길', tooBigMsg: '반대길 판 진행 기록', seen: null, pushed: false, timer: null },
-    { id: 'runInf', game: PFX + '_run_inf', lsKey: K.runInf, bakKey: 'runInf', label: '외길', tooBigMsg: '외길 판 진행 기록', seen: null, pushed: false, timer: null }
+    { id: 'run', game: PFX + '_run', lsKey: K.run, bakKey: 'run', label: '30웨이브', tooBigMsg: '판 진행 기록', seen: null, pushed: false, timer: null, at: null },
+    { id: 'runBranch', game: PFX + '_run_branch', lsKey: K.runBranch, bakKey: 'runBranch', label: '갈래길', tooBigMsg: '갈래길 판 진행 기록', seen: null, pushed: false, timer: null, at: null },
+    { id: 'runReverse', game: PFX + '_run_reverse', lsKey: K.runReverse, bakKey: 'runReverse', label: '반대길', tooBigMsg: '반대길 판 진행 기록', seen: null, pushed: false, timer: null, at: null },
+    { id: 'runInf', game: PFX + '_run_inf', lsKey: K.runInf, bakKey: 'runInf', label: '외길', tooBigMsg: '외길 판 진행 기록', seen: null, pushed: false, timer: null, at: null }
   ];
   var BAK = PFX + '_cloudbak';
+  var SERVER_BAK = PFX + '_cloudbak_server';
+  var OWNER_KEY = PFX + '_cloud_owner';
 
-  var sb = null, session = null, conflict = null, mainSeen = null;
+  var sb = null, session = null, conflict = null, mainSeen = null, mainAt = null;
   var mainTimer = null;
+  var syncReady = false;
+  var syncGen = 0;
+  var conflictPending = false;
+  var openedLoggedIn = false;
+  var autoSyncPaused = false;
   var elLogin, elSave, elFloat, panel, statusEl, actionsEl, infoEl, toastEl;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }
+  function lsRemove(k) { try { localStorage.removeItem(k); return true; } catch (_) { return false; } }
+  function getOwner() { return lsGet(OWNER_KEY); }
+  function setOwner(uid) { return uid ? lsSet(OWNER_KEY, String(uid)) : lsRemove(OWNER_KEY); }
+  function sessionUid(s) { return s && s.user && s.user.id ? String(s.user.id) : null; }
+  function hasLocalRunData() { return RUN_SLOTS.some(function (s) { return !!lsGet(s.lsKey); }); }
   // 서버 값을 적용한 칸은 기억해 두었다가, 새로고침 직전(게임이 현재 판을 다시 저장한 뒤)에 한 번 더 쓴다.
   var pinned = {};
   function pinSet(k, v) { pinned[k] = v; return lsSet(k, v); }
+  function pinRemove(k) { pinned[k] = null; return lsRemove(k); }
   function installPinGuard() {
     if (installPinGuard.done) return;
     installPinGuard.done = true;
-    var fn = function () { Object.keys(pinned).forEach(function (k) { lsSet(k, pinned[k]); }); };
+    var fn = function () {
+      Object.keys(pinned).forEach(function (k) {
+        if (pinned[k] === null) lsRemove(k);
+        else lsSet(k, pinned[k]);
+      });
+    };
     window.addEventListener('pagehide', fn);
     window.addEventListener('beforeunload', fn);
   }
@@ -161,6 +179,22 @@
     return lsSet(BAK, JSON.stringify(o));
   }
 
+  function backupServer(main, runs, mainAtVal) {
+    var hasMain = Boolean(main);
+    var hasRuns = Boolean(runs && RUN_SLOTS.some(function (s) { return !!(runs[s.id] && runs[s.id].data && runs[s.id].data.run); }));
+    if (!hasMain && !hasRuns) return true;
+    var o = {
+      at: new Date().toISOString(),
+      mainAt: mainAtVal || null,
+      main: main || null
+    };
+    RUN_SLOTS.forEach(function (s) {
+      var r = runs && runs[s.id];
+      o[s.bakKey] = (r && r.data && r.data.run) ? r.data.run : null;
+    });
+    return lsSet(SERVER_BAK, JSON.stringify(o));
+  }
+
   function applyMain(m) {
     if (!isPlainObject(m)) return false;
     if (!backupLocal()) { toast('이 기기 기록을 백업하지 못해 불러오지 않았어요.'); return false; }
@@ -201,6 +235,65 @@
       var cp = normProgress(curRaw) || { w: 0, c: -1 };
       var seen = (isPlainObject(curRaw) && Array.isArray(curRaw.seen)) ? curRaw.seen : [];
       pinSet(K.progress, JSON.stringify({ w: Math.max(cp.w, sp.w), c: Math.max(cp.c, sp.c), seen: seen }));
+    }
+    return true;
+  }
+
+  function clearAllLocalRecords() {
+    pinned = {};
+    var bestKeys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(K.bestPrefix) !== 0) continue;
+        var mapId = key.slice(K.bestPrefix.length);
+        if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) continue;
+        bestKeys.push(key);
+      }
+    } catch (_) {
+      bestKeys.push(K.bestSpring);
+    }
+    bestKeys.forEach(function (k) { pinRemove(k); });
+    pinRemove(K.nick);
+    pinRemove(K.setupLast);
+    pinRemove(K.tut);
+    pinRemove(K.pendingRank);
+    pinRemove(K.progress);
+    RUN_SLOTS.forEach(function (s) {
+      pinRemove(s.lsKey);
+      lsRemove(markKey(s.game));
+    });
+  }
+
+  function replaceLocalWithServer(main, runs) {
+    if (!backupLocal()) { toast('이 기기 기록을 백업하지 못해 바꾸지 않았어요.'); return false; }
+    clearAllLocalRecords();
+    if (isPlainObject(main)) {
+      if (isPlainObject(main.best)) {
+        Object.keys(main.best).forEach(function (mapId) {
+          if (!/^[a-zA-Z0-9_-]{1,32}$/.test(mapId) || /_100$/.test(mapId)) return;
+          var n = Number(main.best[mapId]);
+          if (Number.isInteger(n) && n >= 0) pinSet(K.bestPrefix + mapId, String(n));
+        });
+      }
+      if (main.nick != null) {
+        var nk = normalizeNick(main.nick);
+        if (isValidNick(nk)) pinSet(K.nick, nk);
+      }
+      if (isPlainObject(main.setupLast)) pinSet(K.setupLast, JSON.stringify(main.setupLast));
+      if (main.tut === '1' || main.tut === 1 || main.tut === true) pinSet(K.tut, '1');
+      if (isPlainObject(main.pendingRank) && Number(main.pendingRank.score) > 0 && typeof main.pendingRank.mapId === 'string' && main.pendingRank.mapId) {
+        pinSet(K.pendingRank, JSON.stringify(main.pendingRank));
+      }
+      var sp = normProgress(main.progress);
+      if (sp) pinSet(K.progress, JSON.stringify({ w: sp.w, c: sp.c, seen: [] }));
+    }
+    if (runs) {
+      RUN_SLOTS.forEach(function (s) {
+        if (runs[s.id] && runs[s.id].data && runs[s.id].data.run) {
+          pinSet(s.lsKey, runs[s.id].data.run);
+        }
+      });
     }
     return true;
   }
@@ -391,7 +484,13 @@
   /* ---------- 로그인 ---------- */
   function ensureSdk(cb) {
     if (sb) return cb(true);
-    function make() { try { sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true } }); cb(true); } catch (_) { cb(false); } }
+    function make() {
+      try {
+        sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
+        sb.auth.onAuthStateChange(function (_e, s) { onSession(s); });
+        cb(true);
+      } catch (_) { cb(false); }
+    }
     if (window.supabase && window.supabase.createClient) return make();
     var s = document.createElement('script'); s.src = CDN; s.async = true; s.onload = make;
     s.onerror = function () { say('저장 서버에 연결하지 못했어요. 게임은 그대로 할 수 있어요.'); cb(false); };
@@ -417,7 +516,35 @@
         .catch(function () { say('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); });
     });
   }
-  function logout() { if (!sb) return; sb.auth.signOut().then(function () { session = null; conflict = null; pinned = {}; render(); say('로그아웃했어요. 이 기기의 기록은 그대로 있어요.'); }); }
+  function resetSyncState() {
+    clearTimeout(mainTimer);
+    mainTimer = null;
+    conflict = null;
+    mainSeen = null;
+    mainAt = null;
+    syncReady = false;
+    conflictPending = false;
+    autoSyncPaused = false;
+    pinned = {};
+    syncGen += 1;
+    RUN_SLOTS.forEach(function (s) {
+      clearTimeout(s.timer);
+      s.timer = null;
+      s.seen = null;
+      s.pushed = false;
+      s.at = null;
+    });
+  }
+  function logout() {
+    if (!sb) return;
+    sb.auth.signOut().then(function () {
+      resetSyncState();
+      session = null;
+      openedLoggedIn = false;
+      render();
+      say('로그아웃했어요. 이 기기의 기록은 그대로 있어요.');
+    });
+  }
 
   /* ---------- 서버 읽기·쓰기 ---------- */
   function validMain(d) {
@@ -425,6 +552,11 @@
   }
   function validRun(d) {
     return !!(d && d.v === 2 && typeof d.run === 'string' && d.run.length > 2);
+  }
+  function isConflictErr(err) {
+    if (!err) return false;
+    if (String(err.code || '') === '23505') return true;
+    return /duplicate|unique|conflict/i.test(String(err.message || ''));
   }
   function fetchRow(game, cb) {
     sb.from('game_saves').select('data,updated_at').eq('game', game).maybeSingle()
@@ -437,18 +569,94 @@
       })
       .catch(function () { cb(false); });
   }
-  function upsertRow(game, data, cb) {
-    sb.from('game_saves').upsert({ user_id: session.user.id, game: game, data: data, updated_at: new Date().toISOString() }, { onConflict: 'user_id,game' })
-      .then(function (r) { cb(!r.error); }).catch(function () { cb(false); });
+  function saveRow(game, data, expectedAt, cb) {
+    if (!session) { if (cb) cb('error'); return; }
+    var newAt = new Date().toISOString();
+    if (expectedAt) {
+      sb.from('game_saves')
+        .update({ data: data, updated_at: newAt })
+        .eq('user_id', session.user.id)
+        .eq('game', game)
+        .eq('updated_at', expectedAt)
+        .select('updated_at')
+        .then(function (r) {
+          if (r.error) { cb('error'); return; }
+          if (!r.data || !r.data.length) { cb('conflict'); return; }
+          cb('ok', (r.data[0] && r.data[0].updated_at) || newAt);
+        })
+        .catch(function () { cb('error'); });
+    } else {
+      sb.from('game_saves')
+        .insert({ user_id: session.user.id, game: game, data: data, updated_at: newAt })
+        .select('updated_at')
+        .then(function (r) {
+          if (r.error) { cb(isConflictErr(r.error) ? 'conflict' : 'error'); return; }
+          cb('ok', (r.data && r.data[0] && r.data[0].updated_at) || newAt);
+        })
+        .catch(function () { cb('error'); });
+    }
   }
   // onlyAt: 읽었던 저장 시각 그대로일 때만 지운다(그 사이 다른 기기가 새 판을 올렸으면 남긴다)
   function deleteRow(game, cb, onlyAt) {
+    if (!session) { if (cb) cb('error'); return; }
     var q = sb.from('game_saves').delete().eq('user_id', session.user.id).eq('game', game);
-    if (onlyAt) q = q.eq('updated_at', onlyAt);
-    q.then(function (r) { if (cb) cb(!r.error); }).catch(function () { if (cb) cb(false); });
+    if (onlyAt) {
+      q = q.eq('updated_at', onlyAt).select('updated_at');
+      q.then(function (r) {
+        if (r.error) { if (cb) cb('error'); return; }
+        if (!r.data || !r.data.length) { if (cb) cb('conflict'); return; }
+        if (cb) cb('ok');
+      }).catch(function () { if (cb) cb('error'); });
+      return;
+    }
+    q.then(function (r) { if (cb) cb(r.error ? 'error' : 'ok'); }).catch(function () { if (cb) cb('error'); });
+  }
+  function openConflictFromServer() {
+    if (!sb || !session || conflict || conflictPending) return;
+    conflictPending = true;
+    var who = sessionUid(session), gen = syncGen;
+    function validCtx() { return gen === syncGen && sessionUid(session) === who; }
+    fetchRow(GAME, function (ok, main, at) {
+      if (!validCtx()) { conflictPending = false; return; }
+      if (!ok) { conflictPending = false; toast('서버 기록을 읽지 못했어요.'); return; }
+      fetchAllRunSlots(function (okRuns, runs) {
+        conflictPending = false;
+        if (!validCtx()) return;
+        if (!okRuns) { toast('서버 기록을 읽지 못했어요.'); return; }
+        var local = readMain(), needMain = false, needRuns = {};
+        if (main && !sameMain(local, main)) needMain = true;
+        RUN_SLOTS.forEach(function (s) {
+          var r = runs[s.id], localRun = lsGet(s.lsKey);
+          if (r && r.data && r.data.run && r.data.run !== localRun) needRuns[s.id] = r;
+        });
+        if (!needMain && !Object.keys(needRuns).length) {
+          mainAt = at || null;
+          mainSeen = mainSig();
+          RUN_SLOTS.forEach(function (s) {
+            var r = runs[s.id];
+            s.at = r ? r.at : null;
+            s.seen = lsGet(s.lsKey) || '';
+            s.pushed = Boolean(r && r.data && r.data.run);
+          });
+          return;
+        }
+        conflict = {
+          manual: false,
+          accountMismatch: false,
+          unownedLocal: false,
+          localSnap: localSnapshotSig(),
+          main: needMain ? main : null,
+          mainAt: at,
+          runs: needRuns,
+          allRuns: runs
+        };
+        render();
+        showConflict();
+      });
+    });
   }
   function pushMain(manual, cb) {
-    if (!sb || !session || conflict) { if (cb) cb(false); return; }
+    if (!sb || !session || conflict || !syncReady) { if (cb) cb(false); return; }
     var m = readMain(), sig = mainSig();
     if (isFresh(m)) { if (cb) cb(true, true); return; }
     var data = {
@@ -467,14 +675,42 @@
       if (cb) cb(false);
       return;
     }
-    upsertRow(GAME, data, function (ok) { if (ok) mainSeen = sig; if (cb) cb(ok); });
+    var who = sessionUid(session), gen = syncGen;
+    saveRow(GAME, data, mainAt, function (status, savedAt) {
+      if (gen !== syncGen || sessionUid(session) !== who) return;
+      if (status === 'ok') {
+        mainSeen = sig;
+        mainAt = savedAt;
+        setOwner(who);
+        if (cb) cb(true);
+      } else if (status === 'conflict') {
+        openConflictFromServer();
+        if (cb) cb(false, false, true);
+      } else {
+        if (cb) cb(false);
+      }
+    });
   }
   function pushRunSlot(slot, manual, cb) {
-    if (!sb || !session || conflict) { if (cb) cb(false); return; }
+    if (!sb || !session || conflict || !syncReady) { if (cb) cb(false); return; }
     var run = lsGet(slot.lsKey), sig = run || '';
+    var who = sessionUid(session), gen = syncGen;
     if (!run) {
       if (slot.pushed) {
-        deleteRow(slot.game, function (ok) { if (ok) { slot.pushed = false; slot.seen = ''; } if (cb) cb(ok); });
+        deleteRow(slot.game, function (status) {
+          if (gen !== syncGen || sessionUid(session) !== who) return;
+          if (status === 'ok') {
+            slot.pushed = false;
+            slot.seen = '';
+            slot.at = null;
+            if (cb) cb(true);
+          } else if (status === 'conflict') {
+            openConflictFromServer();
+            if (cb) cb(false, false, true);
+          } else {
+            if (cb) cb(false);
+          }
+        }, slot.at);
       } else {
         slot.seen = '';
         if (cb) cb(true, true);
@@ -488,9 +724,21 @@
       if (cb) cb(false);
       return;
     }
-    upsertRow(slot.game, runPayload, function (ok) {
-      if (ok) { slot.seen = sig; slot.pushed = true; markPushed(slot.game, run); }
-      if (cb) cb(ok);
+    saveRow(slot.game, runPayload, slot.at, function (status, savedAt) {
+      if (gen !== syncGen || sessionUid(session) !== who) return;
+      if (status === 'ok') {
+        slot.seen = sig;
+        slot.pushed = true;
+        slot.at = savedAt;
+        markPushed(slot.game, run);
+        setOwner(who);
+        if (cb) cb(true);
+      } else if (status === 'conflict') {
+        openConflictFromServer();
+        if (cb) cb(false, false, true);
+      } else {
+        if (cb) cb(false);
+      }
     });
   }
   function manualSave() {
@@ -499,12 +747,16 @@
       render(); openPanel(); return;
     }
     if (conflict) { showConflict(); return; }
-    var total = 1 + RUN_SLOTS.length, done = 0, bad = 0, empty = 0;
-    function fin(ok, isEmpty) {
+    if (!syncReady) { toast('서버와 맞추는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    autoSyncPaused = false;
+    var total = 1 + RUN_SLOTS.length, done = 0, bad = 0, empty = 0, hadConflict = false;
+    function fin(ok, isEmpty, isConflict) {
       done++;
-      if (!ok) bad++;
+      if (isConflict) hadConflict = true;
+      else if (!ok) bad++;
       if (isEmpty) empty++;
       if (done === total) {
+        if (hadConflict) return;
         if (bad) toast('서버 저장에 실패한 부분이 있어요. 잠시 뒤 다시 눌러 주세요.');
         else if (empty === total) toast('저장할 기록이 아직 없어요. 한 판 해 보세요.');
         else toast('☁ ' + hhmm() + ' 서버에 저장했어요' + (empty === RUN_SLOTS.length ? '' : ' (기록 + 판 진행)'));
@@ -536,30 +788,133 @@
         if (!okRuns) { toast('서버 기록을 읽지 못했어요.'); return; }
         var hasRun = RUN_SLOTS.some(function (s) { return !!runs[s.id]; });
         if (!main && !hasRun) { toast('서버에 보관된 기록이 아직 없어요.'); return; }
-        conflict = { manual: true, main: main, mainAt: at, runs: runs }; render(); showConflict();
+        conflict = { manual: true, main: main, mainAt: at, runs: runs, localSnap: localSnapshotSig() }; render(); showConflict();
       });
     });
   }
-  function showConflict() {
+  function localSnapshotSig() {
+    var runs = RUN_SLOTS.map(function (s) { return lsGet(s.lsKey) || ''; }).join('\n');
+    return mainSig() + '||' + runs;
+  }
+  function refreshConflictIfLocalChanged(c) {
+    var curSnap = localSnapshotSig();
+    if (c.localSnap && c.localSnap !== curSnap) {
+      c.localSnap = curSnap;
+      showConflict('선택창이 열린 뒤 이 기기 기록이 바뀌었어요. 최신 기록을 확인한 뒤 다시 골라 주세요.');
+      toast('이 기기 기록이 바뀌어 선택창을 새로 고쳤어요.');
+      return true;
+    }
+    return false;
+  }
+  function showConflict(noticeMsg) {
     if (!conflict) return;
     var c = conflict, local = readMain(), runs = c.runs || {};
     var activeRunSlots = RUN_SLOTS.filter(function (s) { return !!runs[s.id]; });
     actionsEl.textContent = ''; openPanel(); setLoginLabel();
     var lines = [];
+    if (c.accountMismatch) {
+      lines.push('[이 기기 (다른 계정)] ' + summary(local) + (hasLocalRunData() ? ' · 하던 판 있음' : ''));
+      lines.push('[이 계정 서버] ' + (c.main ? summary(c.main, c.mainAt) : '기록 없음(빈 새 기록)'));
+      activeRunSlots.forEach(function (s) {
+        var r = runs[s.id];
+        lines.push('[' + s.label + ' 판 진행] 이 계정 서버에 하던 판이 있어요 (' + (r.at ? (function (d) { return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm(d); })(new Date(r.at)) : '시각 모름') + ')');
+      });
+      say(noticeMsg || '다른 계정의 기록이 이 기기에 남아 있어요. 이 계정 기록으로 바꿀까요?', lines.join('\n\n'));
+      var switchLabel = (c.main || activeRunSlots.length > 0) ? '이 계정 서버 기록 쓰기' : '빈 새 기록으로 시작하기';
+      mkBtn(switchLabel, 'pri', function () {
+        if (refreshConflictIfLocalChanged(c)) return;
+        if (!replaceLocalWithServer(c.main, c.runs)) return;
+        setOwner(sessionUid(session));
+        mainAt = c.mainAt || null;
+        RUN_SLOTS.forEach(function (s) { s.at = (c.runs && c.runs[s.id]) ? c.runs[s.id].at : null; });
+        conflict = null;
+        syncReady = true;
+        reloadSoon(c.main || activeRunSlots.length > 0 ? '이 계정 서버 기록을 불러왔어요.' : '빈 새 기록으로 시작해요.');
+      });
+      mkBtn('로그아웃', '', logout);
+      mkBtn('나중에', '', function () { render(); closePanel(); });
+      return;
+    }
+    if (c.unownedLocal) {
+      lines.push('[이 기기 (로그인 전 기록)] ' + summary(local) + (hasLocalRunData() ? ' · 하던 판 있음' : ''));
+      lines.push('[이 계정 서버] ' + (c.main ? summary(c.main, c.mainAt) : '기록 없음(비어 있음)'));
+      activeRunSlots.forEach(function (s) {
+        var r = runs[s.id];
+        lines.push('[' + s.label + ' 판 진행] 이 계정 서버에 하던 판이 있어요 (' + (r.at ? (function (d) { return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm(d); })(new Date(r.at)) : '시각 모름') + ')');
+      });
+      say(noticeMsg || ((c.main || activeRunSlots.length > 0) ? '이 기기에 로그인 전 기록이 있어요. 어느 쪽을 쓸까요?' : '이 기기에 로그인 전 기록이 있어요. 이 계정에 올릴까요?'), lines.join('\n\n'));
+      if (c.main || activeRunSlots.length > 0) {
+        mkBtn('이 계정 서버 기록 쓰기', 'pri', function () {
+          if (refreshConflictIfLocalChanged(c)) return;
+          if (!replaceLocalWithServer(c.main, c.runs)) return;
+          setOwner(sessionUid(session));
+          mainAt = c.mainAt || null;
+          RUN_SLOTS.forEach(function (s) { s.at = (c.runs && c.runs[s.id]) ? c.runs[s.id].at : null; });
+          conflict = null;
+          syncReady = true;
+          reloadSoon('이 계정 서버 기록을 불러왔어요.');
+        });
+      }
+      mkBtn('이 기기 기록을 이 계정에 올리기', (c.main || activeRunSlots.length > 0) ? 'warn' : 'pri', function () {
+        if ((c.main || activeRunSlots.length > 0) && !backupServer(c.main, c.runs, c.mainAt)) {
+          toast('서버 기록을 백업하지 못해 덮어쓰지 않았어요.');
+          return;
+        }
+        setOwner(sessionUid(session));
+        mainAt = c.mainAt || null;
+        mainSeen = null;
+        RUN_SLOTS.forEach(function (s) {
+          var serverHasRun = Boolean(c.runs && c.runs[s.id]);
+          s.at = serverHasRun ? c.runs[s.id].at : null;
+          s.pushed = serverHasRun;
+          s.seen = null;
+        });
+        conflict = null;
+        syncReady = true;
+        render();
+        manualSave();
+      });
+      mkBtn('로그아웃', '', logout);
+      mkBtn('나중에', '', function () { render(); closePanel(); });
+      return;
+    }
     if (c.main) lines.push('[기록] 이 기기: ' + summary(local) + '\n서버: ' + summary(c.main, c.mainAt));
     activeRunSlots.forEach(function (s) {
       var r = runs[s.id];
       lines.push('[' + s.label + ' 판 진행] 서버에 하던 판이 있어요 (' + (r.at ? (function (d) { return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hhmm(d); })(new Date(r.at)) : '시각 모름') + ')' + (lsGet(s.lsKey) ? ' · 이 기기에도 하던 판이 있어요' : ''));
     });
-    say(c.manual ? '서버에서 무엇을 불러올까요?' : '이 기기와 서버의 기록이 달라요. 어느 쪽을 쓸까요?', lines.join('\n\n'));
+    say(noticeMsg || (c.manual ? '서버에서 무엇을 불러올까요?' : '이 기기와 서버의 기록이 달라요. 어느 쪽을 쓸까요?'), lines.join('\n\n'));
     if (c.main) {
       mkBtn(c.manual ? '서버 기록 불러오기' : '서버 기록 쓰기', 'pri', function () {
-        if (!applyMain(c.main)) return;
-        activeRunSlots.forEach(function (s) {
-          if (!backupRunSlotOnce(s)) { toast(s.label + ' 하던 판을 백업하지 못해 진행 판은 불러오지 않았어요.'); }
-          else pinSet(s.lsKey, runs[s.id].data.run);
-        });
+        if (refreshConflictIfLocalChanged(c)) return;
+        var serverRuns = c.allRuns || c.runs;
+        if (c.manual) {
+          if (!applyMain(c.main)) return;
+          activeRunSlots.forEach(function (s) {
+            if (!backupRunSlotOnce(s)) { toast(s.label + ' 하던 판을 백업하지 못해 진행 판은 불러오지 않았어요.'); }
+            else {
+              pinSet(s.lsKey, runs[s.id].data.run);
+              s.at = runs[s.id].at;
+            }
+          });
+        } else {
+          if (!replaceLocalWithServer(c.main, serverRuns)) return;
+          RUN_SLOTS.forEach(function (s) {
+            var r = serverRuns && serverRuns[s.id];
+            if (r && r.data && r.data.run) {
+              s.at = r.at;
+              s.pushed = true;
+              markPushed(s.game, r.data.run);
+            } else {
+              s.at = null;
+              s.pushed = false;
+            }
+          });
+        }
+        setOwner(sessionUid(session));
+        if (c.mainAt !== undefined) mainAt = c.mainAt;
         conflict = null;
+        syncReady = true;
         reloadSoon('서버 기록을 불러왔어요.');
       });
     }
@@ -569,40 +924,77 @@
           ? (s.id === 'run' ? '서버의 판 이어서 하기' : s.label + ' 서버 판 이어서 하기')
           : (s.label + ' 서버 판만 이어서 하기');
         mkBtn(btnLabel, 'pri', function () {
+          if (refreshConflictIfLocalChanged(c)) return;
           if (!backupRunSlotOnce(s)) { toast(s.label + ' 하던 판을 백업하지 못해 불러오지 않았어요.'); return; }
           pinSet(s.lsKey, runs[s.id].data.run);
+          s.at = runs[s.id].at;
+          setOwner(sessionUid(session));
           conflict = null;
+          syncReady = true;
           reloadSoon(s.label + ' 서버 판을 불러왔어요. 이어하기 단추로 계속해요.');
         });
       });
       if (activeRunSlots.length >= 2) {
         mkBtn(activeRunSlots.length === 2 ? '둘 다 서버 판 불러오기' : '모두 서버 판 불러오기', 'pri', function () {
+          if (refreshConflictIfLocalChanged(c)) return;
           var allBackedUp = activeRunSlots.every(function (s) { return backupRunSlotOnce(s); });
           if (!allBackedUp) { toast('하던 판을 백업하지 못해 불러오지 않았어요.'); return; }
-          activeRunSlots.forEach(function (s) { pinSet(s.lsKey, runs[s.id].data.run); });
+          activeRunSlots.forEach(function (s) {
+            pinSet(s.lsKey, runs[s.id].data.run);
+            s.at = runs[s.id].at;
+          });
+          setOwner(sessionUid(session));
           conflict = null;
+          syncReady = true;
           reloadSoon('서버의 판들을 불러왔어요. 이어하기 단추로 계속해요.');
         });
       }
     }
     if (c.main && !c.manual) {
       mkBtn('이 기기 기록으로 서버 덮어쓰기', 'warn', function () {
-        conflict = null; mainSeen = null; render();
-        pushMain(true, function (ok) { toast(ok ? '이 기기 기록을 서버에 저장했어요.' : '서버 저장에 실패했어요.'); });
+        var serverRuns = c.allRuns || c.runs;
+        if (!backupServer(c.main, serverRuns, c.mainAt)) {
+          toast('서버 기록을 백업하지 못해 덮어쓰지 않았어요.');
+          return;
+        }
+        setOwner(sessionUid(session));
+        if (c.mainAt !== undefined) mainAt = c.mainAt;
+        mainSeen = null;
+        RUN_SLOTS.forEach(function (s) {
+          var serverHasRun = Boolean(serverRuns && serverRuns[s.id]);
+          s.at = serverHasRun ? serverRuns[s.id].at : null;
+          s.pushed = serverHasRun;
+          s.seen = null;
+        });
+        conflict = null;
+        syncReady = true;
+        render();
+        manualSave();
       });
     }
     var localConflictSlots = activeRunSlots.filter(function (s) { return !!lsGet(s.lsKey); });
     if (!c.main && !c.manual && localConflictSlots.length > 0) {
       mkBtn('이 기기의 판으로 서버 덮어쓰기', 'warn', function () {
+        var conflictRuns = {};
+        localConflictSlots.forEach(function (s) { if (runs[s.id]) conflictRuns[s.id] = runs[s.id]; });
+        if (!backupServer(null, conflictRuns, null)) {
+          toast('서버 기록을 백업하지 못해 덮어쓰지 않았어요.');
+          return;
+        }
+        setOwner(sessionUid(session));
         conflict = null;
-        localConflictSlots.forEach(function (s) { s.seen = null; });
+        syncReady = true;
+        localConflictSlots.forEach(function (s) {
+          s.seen = null;
+          if (runs[s.id]) s.at = runs[s.id].at;
+        });
         render();
         var left = localConflictSlots.length, bad = false;
         function fin(ok) { if (!ok) bad = true; if (--left === 0) toast(bad ? '서버 저장에 실패했어요.' : '이 기기의 판을 서버에 저장했어요.'); }
         localConflictSlots.forEach(function (s) { pushRunSlot(s, true, fin); });
       });
     }
-    mkBtn(c.manual ? '취소' : '나중에', '', function () { if (c.manual) conflict = null; render(); panel.classList.remove('open'); });
+    mkBtn(c.manual ? '취소' : '나중에', '', function () { if (c.manual) conflict = null; render(); closePanel(); });
   }
   function markKey(game) { return 'zw_luck_defense_cloud_pushed_' + game; }
   function markValue(run) { return String(session && session.user && session.user.id) + '\n' + run; }
@@ -621,24 +1013,65 @@
   }
 
   function firstSync() {
-    var who = session && session.user && session.user.id;
-    function same_user() { return !!(session && session.user && session.user.id === who); }
+    var who = sessionUid(session);
+    var gen = syncGen;
+    function same_user() { return gen === syncGen && sessionUid(session) === who; }
     fetchRow(GAME, function (ok, main, at) {
       if (!same_user()) return; /* 읽는 동안 로그아웃·계정 변경: 응답을 버린다 */
       if (!ok) { toast('서버 기록을 읽지 못했어요. 게임은 그대로 할 수 있어요.'); return; }
       fetchAllRunSlots(function (okRuns, runs) {
         if (!same_user()) return;
         if (!okRuns) { toast('서버 기록을 읽지 못했어요. 게임은 그대로 할 수 있어요.'); return; }
-        var local = readMain(), needMain = false, needRuns = {};
+        var local = readMain(), owner = getOwner();
+        var hasLocalData = !isFresh(local) || hasLocalRunData();
+        if (owner && owner !== who && hasLocalData) {
+          conflict = {
+            manual: false,
+            accountMismatch: true,
+            unownedLocal: false,
+            prevOwner: owner,
+            localSnap: localSnapshotSig(),
+            main: main,
+            mainAt: at,
+            runs: runs
+          };
+          render(); showConflict(); return;
+        }
+        var hasServerData = Boolean(main || RUN_SLOTS.some(function (s) { return !!(runs[s.id] && runs[s.id].data && runs[s.id].data.run); }));
+        var hasServerDiff = Boolean((main && !sameMain(local, main)) || RUN_SLOTS.some(function (s) {
+          var r = runs[s.id];
+          return !!(r && r.data && r.data.run && r.data.run !== lsGet(s.lsKey));
+        }));
+        if (!owner && hasLocalData && (!openedLoggedIn || (hasServerData && hasServerDiff))) {
+          conflict = {
+            manual: false,
+            accountMismatch: false,
+            unownedLocal: true,
+            localSnap: localSnapshotSig(),
+            main: main,
+            mainAt: at,
+            runs: runs
+          };
+          render(); showConflict(); return;
+        }
+        mainAt = at || null;
+        var needMain = false, needRuns = {};
         RUN_SLOTS.forEach(function (s) {
           var r = runs[s.id], localRun = lsGet(s.lsKey);
-          if (r && isEndedHere(s.game, r.data, localRun)) { deleteRow(s.game, null, r.at); runs[s.id] = null; r = null; }
+          s.at = r ? r.at : null;
+          if (r && isEndedHere(s.game, r.data, localRun)) {
+            deleteRow(s.game, null, r.at);
+            runs[s.id] = null;
+            r = null;
+            s.at = null;
+          }
           if (r && r.data && r.data.run && r.data.run === localRun) { markPushed(s.game, localRun); s.pushed = true; }
         });
         if (main) {
           var same = sameMain(local, main);
           if (isFresh(local)) {
             if (!applyMain(main)) return;
+            setOwner(who);
             RUN_SLOTS.forEach(function (s) { if (runs[s.id] && !lsGet(s.lsKey)) pinSet(s.lsKey, runs[s.id].data.run); });
             reloadSoon('서버 기록을 불러왔어요.');
             return;
@@ -654,14 +1087,20 @@
         if (needMain || Object.keys(needRuns).length > 0) {
           conflict = {
             manual: false,
+            accountMismatch: false,
+            unownedLocal: false,
+            localSnap: localSnapshotSig(),
             main: needMain ? main : null,
             mainAt: at,
-            runs: needRuns
+            runs: needRuns,
+            allRuns: runs
           };
           render(); showConflict(); return;
         }
-        mainSeen = null;
-        RUN_SLOTS.forEach(function (s) { s.seen = null; });
+        setOwner(who);
+        mainSeen = main ? mainSig() : null;
+        RUN_SLOTS.forEach(function (s) { s.seen = runs[s.id] ? (lsGet(s.lsKey) || '') : null; });
+        syncReady = true;
         render(); toast('☁ 로그인됐어요. 기록이 자동으로 서버에 보관돼요.');
       });
     });
@@ -669,11 +1108,22 @@
 
   function wipe() {
     if (!window.confirm('서버에 보관된 이 게임 기록(판 진행 포함)을 지울까요? (이 기기의 기록은 그대로 남아요)')) return;
+    clearTimeout(mainTimer); mainTimer = null;
+    RUN_SLOTS.forEach(function (s) { clearTimeout(s.timer); s.timer = null; });
+    autoSyncPaused = true;
+    var who = sessionUid(session), gen = syncGen;
     var left = 1 + RUN_SLOTS.length, allOk = true;
-    function fin(ok) {
-      if (!ok) allOk = false;
+    function fin(status) {
+      if (gen !== syncGen || sessionUid(session) !== who) return;
+      if (status !== 'ok') allOk = false;
       if (--left === 0) {
-        RUN_SLOTS.forEach(function (s) { s.pushed = false; });
+        mainAt = null;
+        if (allOk) {
+          mainSeen = mainSig();
+          RUN_SLOTS.forEach(function (s) { s.pushed = false; s.at = null; s.seen = lsGet(s.lsKey) || ''; lsRemove(markKey(s.game)); });
+        } else {
+          RUN_SLOTS.forEach(function (s) { s.pushed = false; s.at = null; });
+        }
         toast(allOk ? '서버 기록을 지웠어요.' : '지우지 못한 부분이 있어요.');
       }
     }
@@ -684,7 +1134,7 @@
   /* ---------- 변화 감시 ---------- */
   function watch() {
     setInterval(function () {
-      if (!session || conflict) return;
+      if (!session || conflict || !syncReady || autoSyncPaused) return;
       var sig = mainSig();
       if (mainSeen === null || sig !== mainSeen) { clearTimeout(mainTimer); mainTimer = setTimeout(function () { pushMain(false); }, 3000); }
       RUN_SLOTS.forEach(function (s) {
@@ -693,7 +1143,7 @@
       });
     }, 4000);
     function flush() {
-      if (!session || conflict) return;
+      if (!session || conflict || !syncReady || autoSyncPaused) return;
       if (mainSig() !== mainSeen) pushMain(false);
       RUN_SLOTS.forEach(function (s) {
         if ((lsGet(s.lsKey) || '') !== s.seen) pushRunSlot(s, false);
@@ -704,9 +1154,18 @@
   }
 
   function onSession(s) {
-    var was = session; session = s || null;
-    if (session && !was) { render(); firstSync(); }
-    else if (!session && was) render();
+    var prevUid = sessionUid(session);
+    var nextUid = sessionUid(s);
+    if (prevUid === nextUid) {
+      if (s && session) session = s;
+      if (!nextUid) openedLoggedIn = false;
+      return;
+    }
+    resetSyncState();
+    session = s || null;
+    if (!session) openedLoggedIn = false;
+    render();
+    if (session) firstSync();
   }
 
   function start() {
@@ -714,11 +1173,11 @@
     var auto = /[?&]cs_login=1(&|$)/.test(location.search);
     if (auto) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {} }
     var back = /[?&#](code|access_token)=/.test(location.search + location.hash);
+    openedLoggedIn = Boolean(lsGet(TOKEN_KEY) && !back);
     if (auto && !IS_INAPP && !lsGet(TOKEN_KEY)) { setTimeout(login, 300); return; }
     if (!lsGet(TOKEN_KEY) && !back) return;
     ensureSdk(function (ok) {
       if (!ok) return;
-      sb.auth.onAuthStateChange(function (_e, s) { onSession(s); });
       sb.auth.getSession().then(function (r) { onSession(r && r.data ? r.data.session : null); });
     });
   }

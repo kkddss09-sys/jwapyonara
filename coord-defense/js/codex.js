@@ -88,13 +88,50 @@
       };
     });
 
+    var minChain = t.puzzleMinChain || 3;
+    var sg = t.swordGem || {};
+    var sgTargets = sg.targets || {};
+    var sgPct = sg.pct || {};
+    var sgRatePct = Math.round((typeof sg.rate === 'number' ? sg.rate : 0.18) * 100);
+    var sgBossCapPct = Math.round((typeof sg.bossCapPct === 'number' ? sg.bossCapPct : 0.22) * 100);
+    var bm = t.boardMob || {};
+    var bmRatePct = Math.round((typeof bm.rate === 'number' ? bm.rate : 0.08) * 100);
+    var bmMaxOnBoard = typeof bm.maxOnBoard === 'number' ? bm.maxOnBoard : 3;
+    var bmMaxTurns = typeof bm.maxTurns === 'number' ? bm.maxTurns : 8;
+    var bmKillCoins = typeof bm.killCoins === 'number' ? bm.killCoins : 2;
+    var bmHpList = Array.isArray(bm.hpByWave) && bm.hpByWave.length
+      ? bm.hpByWave.slice().sort(function (a, b) { return (a.fromWave || 1) - (b.fromWave || 1); })
+      : [{ fromWave: 1, hp: 2 }, { fromWave: 6, hp: 3 }, { fromWave: 11, hp: 4 }];
+    var bmHpText = bmHpList.map(function (x) { return (x.fromWave || 1) + 'W~ ' + x.hp; }).join(' / ');
+
+    var puzzleRules = [
+      {
+        id: 'swordGem',
+        icon: '⚔',
+        name: '칼 보석',
+        text: '퍼즐판에 ' + sgRatePct + '% 확률로 섞여 나옵니다. 칼을 ' + minChain + '개↑ 이으면(몹과 섞어 이을 때도 칼 개수만 셉니다) 맨 앞 적부터 ' +
+          (sgTargets[3] || 1) + '/' + (sgTargets[4] || 2) + '/' + (sgTargets[5] || 3) + '마리(칼 1개 추가당 +' + (sgTargets.extraPerTile || 1) + '마리)를 웨이브 체력의 ' +
+          Math.round((sgPct[3] || 0.65) * 100) + '%/' + Math.round((sgPct[4] || 1.0) * 100) + '%/' + Math.round((sgPct[5] || 1.4) * 100) + '%(추가 +' + Math.round((sgPct.extraPerTile || 0.4) * 100) + '%) 피해로 벱니다. ' +
+          '보스 피해 상한은 보스 최대 체력의 ' + sgBossCapPct + '%이며, 칼 줄은 코인·색 힘·포격대장 포격을 주지 않습니다.'
+      },
+      {
+        id: 'boardMob',
+        icon: '👾',
+        name: '퍼즐판 몹',
+        text: '퍼즐판 리필 시 ' + bmRatePct + '% 확률로 내려오고, 새 웨이브 때 판에 몹이 없으면 1마리가 생깁니다. 판에 최대 ' + bmMaxOnBoard + '마리까지 나타납니다(체력 ' + bmHpText + '). ' +
+          '칼 보석과 함께(전체 ' + minChain + '칸↑, 칼 1개↑) 이어서 치면 칼 1개당 1 피해를 주고, 잡으면 마리당 +' + bmKillCoins + '코인! ' +
+          bmMaxTurns + '번 퍼즐 완성 안에 못 잡으면 사라진 마리 수만큼 성 체력이 깎입니다.'
+      }
+    ];
+
     return {
       heroes: heroes,
       bosses: bosses,
       skills: skills,
       odds: { commonPct: commonPct, rarePct: rarePct, legendPct: legendPct, pity: pity },
       medals: medals,
-      bestWaves: bestWaves
+      bestWaves: bestWaves,
+      puzzleRules: puzzleRules
     };
   }
 
@@ -157,6 +194,7 @@
       { id: 'heroes', label: '캐릭터' },
       { id: 'bosses', label: '보스' },
       { id: 'skills', label: '스킬' },
+      { id: 'puzzle', label: '보석·몹' },
       { id: 'records', label: '확률·메달' }
     ];
     var tabBtns = {};
@@ -247,6 +285,26 @@
           row.appendChild(top);
           row.appendChild(sub);
           row.className = 'panel-row';
+          body.appendChild(row);
+        });
+      } else if (activeTab === 'puzzle') {
+        (data.puzzleRules || []).forEach(function (pr) {
+          var row = document.createElement('div');
+          row.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.25);font-size:12px;line-height:1.45';
+          var top = document.createElement('div');
+          top.style.fontWeight = '900';
+          top.textContent = pr.icon + ' ' + pr.name;
+          var sub = document.createElement('div');
+          sub.style.opacity = '0.9';
+          sub.style.marginTop = '2px';
+          sub.textContent = pr.text;
+          row.appendChild(top);
+          row.appendChild(sub);
+          if (pr.id === 'swordGem') {
+            withPicture(row, [picture('gem', 4)]);
+          } else {
+            row.className = 'panel-row';
+          }
           body.appendChild(row);
         });
       } else {

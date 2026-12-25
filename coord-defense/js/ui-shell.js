@@ -423,6 +423,9 @@
     if (root.CoordShareText) {
       root.CoordShareText.install({ game: game, endOverlay: endOverlay, restartBtn: restartBtn });
     }
+    if (root.CoordResultLinks) {
+      root.CoordResultLinks.install({ endOverlay: endOverlay });
+    }
     if (root.CoordFitScreen) {
       root.CoordFitScreen.install({ rootEl: rootEl, bus: bus });
     }
