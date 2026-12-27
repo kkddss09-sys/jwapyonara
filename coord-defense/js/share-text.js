@@ -18,7 +18,8 @@
     var wavePart = r.endless
       ? ('무한 ' + wave + '웨이브 도전' + (wave > total ? ' (10W 돌파!)' : ''))
       : (r.victory ? (total + '웨이브 방어 성공!') : (wave + '/' + total + '웨이브 도전'));
-    var medalPart = r.medalCount ? (' · 🏅메달 ' + r.medalCount + '/12') : '';
+    var totalMedals = r.totalMedals || 21;
+    var medalPart = r.medalCount ? (' · 🏅메달 ' + r.medalCount + '/' + totalMedals) : '';
     return '🛡 좌표 방어선 | ' + diff + '·' + job + ' | ' + wavePart + medalPart + '\n' + SHARE_URL;
   }
 
@@ -84,6 +85,8 @@
         var diffObj = game.difficulty ? game.difficulty.get() : null;
         var jobObj = game.commander ? game.commander.getJob() : null;
         var medalCnt = game.records && game.records.getMedalCount ? game.records.getMedalCount() : 0;
+        var jobCount = (root.CoordCommander && root.CoordCommander.JOBS) ? root.CoordCommander.JOBS.length : 3;
+        var diffCount = (root.CoordDifficulty && root.CoordDifficulty.DIFFS) ? root.CoordDifficulty.DIFFS.length : 7;
         lastInfo = {
           diffName: diffObj ? diffObj.name : '보통',
           jobName: jobObj ? jobObj.name : '지휘관',
@@ -91,7 +94,8 @@
           totalWaves: (game.tuning && game.tuning.totalWaves) || 10,
           victory: Boolean(p.victory),
           endless: Boolean(p.endless),
-          medalCount: medalCnt
+          medalCount: medalCnt,
+          totalMedals: jobCount * diffCount
         };
         manualBox.style.display = 'none';
         shareBtn.textContent = '📋 결과 한 줄 복사';

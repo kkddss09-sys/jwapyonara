@@ -9,7 +9,7 @@
   'use strict';
 
   var KEY = 'coord_defense_save_v1';
-  var MAX_LEVEL = 6;
+  var MAX_LEVEL = 20;
   var STEP = 80; // 레벨 L → L+1 에 필요한 경험치 = 80 × L
   var MAX_RUN_XP = 240; // 한 판에서 끝없이 쌓아 레벨이 한 번에 다 오르지 않게 상한
 

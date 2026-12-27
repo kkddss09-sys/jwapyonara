@@ -58,6 +58,7 @@
     var difficulty = opts.difficulty || null;
     var slowGauge = opts.slowGauge || null;
     var perkFlaw = opts.perkFlaw || null;
+    var growth = opts.growth || null;
     var getJobId = typeof opts.getJobId === 'function' ? opts.getJobId : null;
     var bossSpec = null; // 이번 웨이브에 아직 안 나온 보스
     var endlessMode = false;
@@ -154,7 +155,8 @@
     function startGame() {
       wave = 0;
       var pfMods = perkFlaw ? perkFlaw.getModifiers() : null;
-      lives = Math.max(1, startLives + (pfMods ? pfMods.addLives : 0));
+      var grMods = growth ? growth.getModifiers() : null;
+      lives = Math.max(1, startLives + (pfMods ? pfMods.addLives : 0) + (grMods ? grMods.addLives : 0));
       enemies = [];
       bossSpec = null;
       nextEnemyId = 1;

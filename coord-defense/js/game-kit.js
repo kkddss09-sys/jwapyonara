@@ -39,7 +39,15 @@
     g.heroCombo = root.CoordHeroCombo ? root.CoordHeroCombo.createHeroCombo({ bus: bus, mods: g.mods }) : null;
     g.perkFlaw = root.CoordPerkFlaw ? root.CoordPerkFlaw.createPerkFlaw({ bus: bus, mods: g.mods }) : null;
     g.endless = root.CoordEndless ? root.CoordEndless.createEndless({ bus: bus, storage: o.storage }) : null;
+    g.score = root.CoordScore ? root.CoordScore.createScore({
+      bus: bus,
+      storage: o.storage,
+      tuning: tuning,
+      getDiffId: function () { return g.difficulty ? g.difficulty.get().id : 'normal'; },
+      isTainted: function () { return g.records ? g.records.isTainted() : false; }
+    }) : null;
     g.getLevel = function () { return o.level || (g.save ? g.save.getLevel() : 99); };
+    g.growth = root.CoordGrowth ? root.CoordGrowth.createGrowth({ bus: bus, storage: o.storage, mods: g.mods, tuning: tuning, getLevel: g.getLevel }) : null;
     var deps = { bus: bus, tuning: tuning, rng: rng, mods: g.mods || undefined, getLevel: g.getLevel };
 
     g.status = root.CoordEnemyStatus ? root.CoordEnemyStatus.createEnemyStatus(deps) : null;
@@ -62,7 +70,7 @@
     g.nuke = root.CoordNukeAlert.createNukeAlert(Object.assign({ difficulty: g.difficulty }, deps));
     g.waveLoop = root.CoordWaveLoop.createWaveLoop({
       bus: bus, tuning: tuning, boss: g.boss, status: g.status,
-      difficulty: g.difficulty, slowGauge: g.slowGauge, perkFlaw: g.perkFlaw,
+      difficulty: g.difficulty, slowGauge: g.slowGauge, perkFlaw: g.perkFlaw, growth: g.growth,
       getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
     });
     g.skills = sd ? sd.createSkillPick(Object.assign({ hasJob: function () { return Boolean(g.commander && g.commander.getJob()); } }, deps)) : null;
@@ -98,7 +106,8 @@
         flawId: pfSel.flawId,
         endless: Boolean(ws.endless),
         puzzleGrid: g.puzzle && g.puzzle.getGrid ? g.puzzle.getGrid() : null,
-        tainted: g.records ? g.records.isTainted() : false
+        tainted: g.records ? g.records.isTainted() : false,
+        rawScore: g.score ? g.score.getRawScore() : 0
       };
     };
 
@@ -106,7 +115,8 @@
 
     g.jobs = function () {
       if (!cd || !bus.isEnabled('commander')) return [];
-      return cd.JOBS.map(function (j) { return Object.assign({ open: j.unlock <= g.getLevel() }, j); });
+      var allOpen = Boolean(root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(bus));
+      return cd.JOBS.map(function (j) { return Object.assign({ open: allOpen || j.unlock <= g.getLevel() }, j); });
     };
     g.start = function (jobId, diffId, runOpts) {
       if (g.difficulty) {
@@ -127,6 +137,7 @@
         if (runOpts && runOpts.flawId) g.perkFlaw.selectFlaw(runOpts.flawId);
         g.perkFlaw.applyMods();
       }
+      if (g.growth) g.growth.applyMods();
       if (g.heroCombo) g.heroCombo.reset();
       if (g.skills) g.skills.reset();
       if (g.status) g.status.reset();
@@ -134,11 +145,16 @@
       if (g.slowGauge) g.slowGauge.reset();
       if (g.colorPower) g.colorPower.reset();
       if (g.records) g.records.resetRun();
+      if (g.score) g.score.reset();
       g.nuke.reset();
       g.defense.reset();
       if (g.perkFlaw) {
         var pfMods = g.perkFlaw.getModifiers();
         if (pfMods.addCoins) g.defense.setCoins(g.defense.getCoins() + pfMods.addCoins);
+      }
+      if (g.growth) {
+        var grMods = g.growth.getModifiers();
+        if (grMods.addCoins) g.defense.setCoins(g.defense.getCoins() + grMods.addCoins);
       }
       g.puzzle.initGrid();
       g.puzzle.render();
@@ -162,6 +178,7 @@
         g.perkFlaw.selectFlaw(snap.flawId || null);
         g.perkFlaw.applyMods();
       }
+      if (g.growth) g.growth.applyMods();
       if (g.heroCombo) g.heroCombo.reset();
       if (g.skills) g.skills.restoreTaken(snap.skills);
       if (g.status) g.status.reset();
@@ -176,6 +193,13 @@
       if (g.records) {
         g.records.resetRun();
         if (snap.tainted) g.records.setTainted(true);
+      }
+      if (g.score) {
+        if (typeof snap.rawScore === 'number' && isFinite(snap.rawScore)) {
+          g.score.restore(snap.rawScore);
+        } else {
+          g.score.reset();
+        }
       }
       g.nuke.reset();
       g.defense.reset();

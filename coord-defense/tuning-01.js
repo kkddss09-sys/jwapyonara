@@ -84,6 +84,45 @@
     bossLeak: { 5: 5, 10: 6 },                // 보스가 샐 때 깎이는 성 체력
     job: { shellPct: 0.65, mergeCoins: 2.5, rareEvery: 4, rushRate: 0.7, rushSec: 5, rushCool: 9 },
 
+    // 난이도별 웨이브 체력 증가율 (7단계)
+    diff: {
+      waveHpGrowth: {
+        easy: 1.36,
+        normal: 1.45,
+        hard: 1.56,
+        hell: 1.66,
+        nightmare: 1.71,
+        calamity: 1.76,
+        apocalypse: 1.81
+      }
+    },
+
+    // 점수 설정
+    score: {
+      mult: {
+        easy: 0.5,
+        normal: 1.0,
+        hard: 1.2,
+        hell: 1.4,
+        nightmare: 1.6,
+        calamity: 1.8,
+        apocalypse: 2.0
+      },
+      waveWeight: 100
+    },
+
+    // 성장 설정 (레벨당 포인트·능력치 3종)
+    growth: {
+      maxLevel: 20,
+      pointsPerLevel: 1,
+      atkPerPoint: 0.03,
+      atkMax: 10,
+      coinPerPoint: 5,
+      coinMax: 10,
+      hpPerPoint: 1,
+      hpMax: 5
+    },
+
     // 허용 범위 (단독 검증용)
     bounds: {
       startCoins: [30, 200],

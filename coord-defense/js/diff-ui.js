@@ -10,8 +10,8 @@
 
   var CSS = [
     '.art-on #start-overlay .art-hero{min-height:110px}',
-    '.diff-row{display:flex;gap:6px;width:100%;margin:0 0 8px}',
-    '.diff-btn{flex:1;min-width:0;border:2px solid #2a1a45;border-radius:11px;background:#efe3ca;color:#2a1a45;padding:6px 2px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;white-space:nowrap}',
+    '.diff-row{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin:0 0 8px}',
+    '.diff-btn{flex:1 1 22%;min-width:0;border:2px solid #2a1a45;border-radius:11px;background:#efe3ca;color:#2a1a45;padding:6px 2px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;white-space:nowrap}',
     '.diff-btn.on{background:#fffdf2;box-shadow:0 0 0 2.5px #ffd23e;transform:translateY(-1px)}',
     '.diff-btn.lock{background:#a79fc4;color:#4a3d6e;opacity:.85}',
     '.diff-end-box{width:100%;margin:0 0 6px;padding:6px 8px;border-radius:12px;background:#fff8e6;color:#2a1a45;border:2.5px solid #2a1a45;font-size:12px;font-weight:800;line-height:1.35;word-break:keep-all}',
@@ -113,7 +113,8 @@
     });
 
     function nextDiffOf(id) {
-      var order = ['easy', 'normal', 'hard', 'hell'];
+      var list = game.difficulty && game.difficulty.DIFFS ? game.difficulty.DIFFS : [];
+      var order = list.length ? list.map(function (d) { return d.id; }) : ['easy', 'normal', 'hard', 'hell', 'nightmare', 'calamity', 'apocalypse'];
       var idx = order.indexOf(id);
       if (idx === -1 || idx >= order.length - 1) return null;
       return order[idx + 1];

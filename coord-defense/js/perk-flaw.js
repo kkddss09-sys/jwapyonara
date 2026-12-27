@@ -165,7 +165,8 @@
       var ready = pf.isReady();
       var on = !bus || bus.isEnabled('perkFlaw');
       box.style.display = on ? '' : 'none';
-      if (!on) {
+      // 새 판 창이 있으면 잠금은 그 창의 시작 단추가 맡는다
+      if (!on || (opts.hasNewGame && opts.hasNewGame())) {
         opts.startBtn.style.opacity = '1';
         opts.startBtn.setAttribute('aria-disabled', 'false');
         return;

@@ -1,5 +1,5 @@
 /*
- * [레고 조각] js/record-save.js — 난이도별 메달(12개)·최고 웨이브·해금 저장 및 정식 판정
+ * [레고 조각] js/record-save.js — 난이도별 메달(21개)·최고 웨이브·해금 저장 및 정식 판정
  * 입력: createRecordSave({ bus, storage, rpgSave }) · 이벤트 wave:started · module:toggled · game:over
  * 출력: isUnlocked(diffId) · hasMedal(jobId, diffId) · getBestWave(diffId) · record:updated
  * 저장 칸: coord_defense_diff_v1 (기존 coord_defense_save_v1 과 분리. 깨져도 보통으로 계속 돈다)
@@ -11,7 +11,7 @@
   var KEY = 'coord_defense_diff_v1';
   var RULE_MODS = [
     'puzzle', 'defense', 'nuke', 'wave',
-    'hero', 'status', 'commander', 'skill', 'boss', 'rpg',
+    'hero', 'status', 'commander', 'skill', 'boss', 'rpg', 'growth',
     'difficulty', 'slow',
     'colorPower', 'heroCombo', 'perkFlaw', 'endless', 'slotPick'
   ];
@@ -73,8 +73,9 @@
     }
 
     function grantClearAndMedal(diffId, jobId) {
-      var wasHardOpen = isUnlocked('hard');
-      var wasHellOpen = isUnlocked('hell');
+      var order = ['hard', 'hell', 'nightmare', 'calamity', 'apocalypse'];
+      var wasOpen = {};
+      order.forEach(function (id) { wasOpen[id] = isUnlocked(id); });
       data.cleared[diffId] = true;
       var newMedal = false;
       if (jobId) {
@@ -87,8 +88,12 @@
         }
       }
       var newlyUnlocked = null;
-      if (!wasHardOpen && isUnlocked('hard')) newlyUnlocked = 'hard';
-      else if (!wasHellOpen && isUnlocked('hell')) newlyUnlocked = 'hell';
+      for (var i = 0; i < order.length; i++) {
+        if (!wasOpen[order[i]] && isUnlocked(order[i])) {
+          newlyUnlocked = order[i];
+          break;
+        }
+      }
       return { newMedal: newMedal, newlyUnlocked: newlyUnlocked };
     }
 
@@ -97,9 +102,15 @@
     }
 
     function isUnlocked(diffId) {
+      if (root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(bus)) {
+        return root.CoordUnlockAll.isDiffUnlocked(diffId, bus);
+      }
       if (diffId === 'easy' || diffId === 'normal') return true;
       if (diffId === 'hard') return isCleared('normal');
       if (diffId === 'hell') return isCleared('hard');
+      if (diffId === 'nightmare') return isCleared('hell');
+      if (diffId === 'calamity') return isCleared('nightmare');
+      if (diffId === 'apocalypse') return isCleared('calamity');
       return false;
     }
 
@@ -140,7 +151,7 @@
       }, 'records');
 
       bus.on('module:toggled', function (e) {
-        if (RULE_MODS.indexOf(e.payload.module) !== -1 && !e.payload.enabled) {
+        if (RULE_MODS.indexOf(e.payload.module) !== -1) {
           tainted = true;
         }
       });

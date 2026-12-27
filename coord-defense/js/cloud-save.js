@@ -24,6 +24,8 @@
     diff: 'coord_defense_diff_v1',
     endless: 'coord_defense_endless_v1',
     settings: 'coord_defense_settings_v1',
+    score: 'coord_defense_score_v1',
+    growth: 'coord_defense_growth_v1',
     run: 'coord_defense_run_v1'
   };
 
@@ -32,6 +34,7 @@
   ];
   var BAK = PFX + '_cloudbak';
   var OWNER_KEY = PFX + '_cloud_owner';
+  var WIPE_PAUSED_KEY = PFX + '_cloud_wiped_uid';
 
   var sb = null, session = null, conflict = null, mainSeen = null, mainAt = null;
   var mainTimer = null;
@@ -48,6 +51,12 @@
   function getOwner() { return lsGet(OWNER_KEY); }
   function setOwner(uid) { return uid ? lsSet(OWNER_KEY, String(uid)) : lsRemove(OWNER_KEY); }
   function sessionUid(s) { return s && s.user && s.user.id ? String(s.user.id) : null; }
+  function isWipePaused() {
+    var uid = sessionUid(session);
+    return Boolean(uid && lsGet(WIPE_PAUSED_KEY) === uid);
+  }
+  function setWipePaused(uid) { return uid ? lsSet(WIPE_PAUSED_KEY, String(uid)) : false; }
+  function clearWipePaused() { return lsRemove(WIPE_PAUSED_KEY); }
   function hasLocalRunData() { return RUN_SLOTS.some(function (s) { return !!lsGet(s.lsKey); }); }
 
   // 서버 값을 적용한 칸은 기억해 두었다가, 새로고침 직전(게임이 현재 판을 다시 저장한 뒤)에 한 번 더 쓴다.
@@ -152,12 +161,36 @@
     return Object.keys(out).length ? out : null;
   }
 
+  function normScore(o) {
+    if (!isPlainObject(o)) return null;
+    var best = {};
+    if (isPlainObject(o.best)) {
+      Object.keys(o.best).forEach(function (d) {
+        var s = nonNegInt(o.best[d], 1e9);
+        if (s > 0) best[String(d).slice(0, 24)] = s;
+      });
+    }
+    if (!Object.keys(best).length) return null;
+    return { v: 1, best: best };
+  }
+
+  function normGrowth(o) {
+    if (!isPlainObject(o)) return null;
+    var atk = nonNegInt(o.atk, 100);
+    var coin = nonNegInt(o.coin, 100);
+    var hp = nonNegInt(o.hp, 100);
+    if (atk === 0 && coin === 0 && hp === 0) return null;
+    return { v: 1, atk: atk, coin: coin, hp: hp };
+  }
+
   function readMain() {
     return {
       rpg: normRpg(parse(lsGet(K.rpg))),
       diff: normDiff(parse(lsGet(K.diff))),
       endless: normEndless(parse(lsGet(K.endless))),
-      settings: normSettings(parse(lsGet(K.settings)))
+      settings: normSettings(parse(lsGet(K.settings))),
+      score: normScore(parse(lsGet(K.score))),
+      growth: normGrowth(parse(lsGet(K.growth)))
     };
   }
 
@@ -180,7 +213,9 @@
       rpg: m ? normRpg(m.rpg) : null,
       diff: m ? normDiff(m.diff) : null,
       endless: m ? normEndless(m.endless) : null,
-      settings: m ? normSettings(m.settings) : null
+      settings: m ? normSettings(m.settings) : null,
+      score: m ? normScore(m.score) : null,
+      growth: m ? normGrowth(m.growth) : null
     };
   }
 
@@ -191,7 +226,7 @@
   function isFresh(m) {
     if (!m) return true;
     var n = normMainForCmp(m);
-    return !n.rpg && !n.diff && !n.endless && !n.settings;
+    return !n.rpg && !n.diff && !n.endless && !n.settings && !n.score && !n.growth;
   }
 
   function countMedals(diff) {
@@ -228,7 +263,9 @@
       rpg: lsGet(K.rpg),
       diff: lsGet(K.diff),
       endless: lsGet(K.endless),
-      settings: lsGet(K.settings)
+      settings: lsGet(K.settings),
+      score: lsGet(K.score),
+      growth: lsGet(K.growth)
     };
     RUN_SLOTS.forEach(function (s) { o[s.bakKey] = lsGet(s.lsKey); });
     return lsSet(BAK, JSON.stringify(o));
@@ -295,6 +332,21 @@
       var curSet = normSettings(parse(lsGet(K.settings))) || {};
       pinSet(K.settings, JSON.stringify(Object.assign({}, curSet, srvSet)));
     }
+
+    var srvScore = normScore(m.score);
+    if (srvScore) {
+      var curScore = normScore(parse(lsGet(K.score))) || { v: 1, best: {} };
+      var mergedScoreBest = Object.assign({}, curScore.best);
+      Object.keys(srvScore.best).forEach(function (d) {
+        mergedScoreBest[d] = Math.max(mergedScoreBest[d] || 0, srvScore.best[d]);
+      });
+      pinSet(K.score, JSON.stringify({ v: 1, best: mergedScoreBest }));
+    }
+
+    var srvGrowth = normGrowth(m.growth);
+    if (srvGrowth) {
+      pinSet(K.growth, JSON.stringify(srvGrowth));
+    }
     return true;
   }
 
@@ -304,6 +356,8 @@
     lsRemove(K.diff);
     lsRemove(K.endless);
     lsRemove(K.settings);
+    lsRemove(K.score);
+    lsRemove(K.growth);
     RUN_SLOTS.forEach(function (s) {
       lsRemove(s.lsKey);
       lsRemove(markKey(s.game));
@@ -318,6 +372,8 @@
       var d = normDiff(main.diff); if (d) pinSet(K.diff, JSON.stringify(d));
       var e = normEndless(main.endless); if (e) pinSet(K.endless, JSON.stringify(e));
       var st = normSettings(main.settings); if (st) pinSet(K.settings, JSON.stringify(st));
+      var sc = normScore(main.score); if (sc) pinSet(K.score, JSON.stringify(sc));
+      var gr = normGrowth(main.growth); if (gr) pinSet(K.growth, JSON.stringify(gr));
     }
     if (runs) {
       RUN_SLOTS.forEach(function (s) {
@@ -523,6 +579,7 @@
   function logout() {
     if (!sb) return;
     sb.auth.signOut().then(function () {
+      clearWipePaused();
       resetSyncState();
       session = null;
       render();
@@ -636,6 +693,7 @@
 
   function pushMain(manual, cb) {
     if (!enabled || !sb || !session || conflict || !syncReady) { if (cb) cb(false); return; }
+    if (!manual && isWipePaused()) { if (cb) cb(true, true); return; }
     var m = readMain(), sig = mainSig();
     if (isFresh(m)) { if (cb) cb(true, true); return; }
     var data = {
@@ -644,6 +702,8 @@
       diff: m.diff,
       endless: m.endless,
       settings: m.settings,
+      score: m.score,
+      growth: m.growth,
       savedAt: new Date().toISOString()
     };
     if (byteLen(JSON.stringify(data)) > MAX_BYTES) {
@@ -657,11 +717,13 @@
         mainSeen = sig;
         mainAt = savedAt;
         setOwner(sessionUid(session));
+        if (manual) clearWipePaused();
         if (cb) cb(true);
       } else if (status === 'conflict') {
         openConflictFromServer();
         if (cb) cb(false, false, true);
       } else {
+        mainSeen = null;
         if (cb) cb(false);
       }
     });
@@ -669,11 +731,13 @@
 
   function pushRunSlot(slot, manual, cb) {
     if (!enabled || !sb || !session || conflict || !syncReady) { if (cb) cb(false); return; }
+    if (!manual && isWipePaused()) { if (cb) cb(true, true); return; }
     var run = lsGet(slot.lsKey), sig = run || '';
     if (!run) {
       if (slot.pushed) {
         deleteRow(slot.game, function (ok) {
           if (ok) { slot.pushed = false; slot.seen = ''; slot.at = null; }
+          else { slot.seen = null; }
           if (cb) cb(ok);
         }, slot.at);
       } else {
@@ -696,11 +760,13 @@
         slot.at = savedAt;
         markPushed(slot.game, run);
         setOwner(sessionUid(session));
+        if (manual) clearWipePaused();
         if (cb) cb(true);
       } else if (status === 'conflict') {
         openConflictFromServer();
         if (cb) cb(false, false, true);
       } else {
+        slot.seen = null;
         if (cb) cb(false);
       }
     });
@@ -787,6 +853,7 @@
       var switchLabel = (c.main || activeRunSlots.length > 0) ? '이 계정 서버 기록 쓰기' : '빈 새 기록으로 시작하기';
       mkBtn(switchLabel, 'pri', function () {
         if (!replaceLocalWithServer(c.main, c.runs)) return;
+        clearWipePaused();
         setOwner(sessionUid(session));
         mainAt = c.mainAt || null;
         RUN_SLOTS.forEach(function (s) { s.at = (c.runs && c.runs[s.id]) ? c.runs[s.id].at : null; });
@@ -809,6 +876,7 @@
     if (c.main) {
       mkBtn(c.manual ? '서버 기록 불러오기' : '서버 기록 쓰기', 'pri', function () {
         if (!applyMain(c.main)) return;
+        clearWipePaused();
         setOwner(sessionUid(session));
         if (c.mainAt !== undefined) mainAt = c.mainAt;
         activeRunSlots.forEach(function (s) {
@@ -829,6 +897,7 @@
           if (!backupRunSlotOnce(s)) { toast(s.label + ' 하던 판을 백업하지 못해 불러오지 않았어요.'); return; }
           pinSet(s.lsKey, runs[s.id].data.run);
           s.at = runs[s.id].at;
+          clearWipePaused();
           setOwner(sessionUid(session));
           conflict = null;
           syncReady = true;
@@ -838,6 +907,7 @@
     }
     if (c.main && !c.manual) {
       mkBtn('이 기기 기록으로 서버 덮어쓰기', 'warn', function () {
+        clearWipePaused();
         setOwner(sessionUid(session));
         if (c.mainAt !== undefined) mainAt = c.mainAt;
         conflict = null; mainSeen = null; syncReady = true; render();
@@ -847,6 +917,7 @@
     var localConflictSlots = activeRunSlots.filter(function (s) { return !!lsGet(s.lsKey); });
     if (!c.main && !c.manual && localConflictSlots.length > 0) {
       mkBtn('이 기기의 판으로 서버 덮어쓰기', 'warn', function () {
+        clearWipePaused();
         setOwner(sessionUid(session));
         conflict = null;
         syncReady = true;
@@ -965,13 +1036,24 @@
 
   function wipe() {
     if (!window.confirm('서버에 보관된 이 게임 기록(판 진행 포함)을 지울까요? (이 기기의 기록은 그대로 남아요)')) return;
+    var uid = sessionUid(session);
     var left = 1 + RUN_SLOTS.length, allOk = true;
     function fin(ok) {
       if (!ok) allOk = false;
       if (--left === 0) {
         mainAt = null;
-        RUN_SLOTS.forEach(function (s) { s.pushed = false; s.at = null; });
-        toast(allOk ? '서버 기록을 지웠어요.' : '지우지 못한 부분이 있어요.');
+        clearTimeout(mainTimer);
+        mainTimer = null;
+        mainSeen = mainSig();
+        if (allOk && uid) setWipePaused(uid);
+        RUN_SLOTS.forEach(function (s) {
+          clearTimeout(s.timer);
+          s.timer = null;
+          s.pushed = false;
+          s.at = null;
+          s.seen = lsGet(s.lsKey) || '';
+        });
+        toast(allOk ? '서버 기록을 지웠어요. 지금 저장을 누르기 전에는 자동으로 올리지 않아요.' : '지우지 못한 부분이 있어요.');
       }
     }
     deleteRow(GAME, fin);
@@ -981,7 +1063,7 @@
   /* ---------- 변화 감시 ---------- */
   function watch() {
     setInterval(function () {
-      if (!enabled || !session || conflict || !syncReady) return;
+      if (!enabled || !session || conflict || !syncReady || isWipePaused()) return;
       var sig = mainSig();
       if (mainSeen === null || sig !== mainSeen) { clearTimeout(mainTimer); mainTimer = setTimeout(function () { pushMain(false); }, 3000); }
       RUN_SLOTS.forEach(function (s) {
@@ -991,7 +1073,7 @@
     }, 4000);
 
     function flush() {
-      if (!enabled || !session || conflict || !syncReady) return;
+      if (!enabled || !session || conflict || !syncReady || isWipePaused()) return;
       if (mainSig() !== mainSeen) pushMain(false);
       RUN_SLOTS.forEach(function (s) {
         if ((lsGet(s.lsKey) || '') !== s.seen) pushRunSlot(s, false);

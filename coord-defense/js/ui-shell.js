@@ -42,6 +42,8 @@
     function lockPuzzle() { puzzleEl.style.pointerEvents = isPaused() ? 'none' : ''; }
     var rpgUi = null;
     var diffUi = null;
+    var newGameUi = null;
+    var startHomeUi = null;
     var started = false;
     var lastTime = 0;
     var rafId = null;
@@ -264,14 +266,14 @@
         if (target.getAttribute('data-mod') === 'audio') {
           muteBtn.textContent = target.checked ? '🔊' : '🔇';
         }
-        if (target.getAttribute('data-mod') === 'endless' && startBtn) {
+        if (target.getAttribute('data-mod') === 'endless' && startBtn && !startHomeUi) {
           startBtn.textContent = target.checked ? '무한 도전 시작하기' : '10웨이브 시작하기';
         }
         updateHud();
       }
     });
 
-    function startNewGame(overrideDiffId) {
+    function startNewGame(overrideDiffId, overrideJobId) {
       if (game.perkFlaw && !game.perkFlaw.isReady()) {
         if (root.CoordWhyNot && bus.isEnabled('whyNot')) {
           root.CoordWhyNot.show(root.CoordWhyNot.getReason('perkFlaw'), { rootEl: rootEl });
@@ -285,11 +287,19 @@
       startOverlay.style.display = 'none';
       endOverlay.style.display = 'none';
       rootEl.classList.remove('nuke-flash');
-      game.start(rpgUi ? rpgUi.getJob() : null, overrideDiffId || (diffUi ? diffUi.getDiff() : null));
+      var selJob = overrideJobId || (newGameUi ? newGameUi.getSelection().jobId : null) || (rpgUi ? rpgUi.getJob() : null);
+      var selDiff = overrideDiffId || (newGameUi ? newGameUi.getSelection().diffId : null) || (diffUi ? diffUi.getDiff() : null);
+      game.start(selJob, selDiff);
       updateHud();
     }
 
-    startBtn.addEventListener('click', function () { startNewGame(); });
+    startBtn.addEventListener('click', function () {
+      if (newGameUi && (!bus || bus.isEnabled('newGame'))) {
+        newGameUi.open();
+      } else {
+        startNewGame();
+      }
+    });
     restartBtn.addEventListener('click', function () { startNewGame(); });
 
     var speedCtrl = null;
@@ -400,6 +410,9 @@
     if (root.CoordStatusUi) {
       subMenus.status = root.CoordStatusUi.install({ game: game, rootEl: rootEl, onClose: onSubClose });
     }
+    if (root.CoordGrowthUi && game.growth) {
+      subMenus.growth = root.CoordGrowthUi.install({ game: game, rootEl: rootEl, onClose: onSubClose });
+    }
     if (root.CoordMenuUi) {
       menuUi = root.CoordMenuUi.install({
         game: game,
@@ -437,7 +450,8 @@
     }
     var perkUi = null;
     if (root.CoordPerkFlaw) {
-      perkUi = root.CoordPerkFlaw.install({ game: game, rootEl: rootEl, startOverlay: startOverlay, startBtn: startBtn });
+      perkUi = root.CoordPerkFlaw.install({ game: game, rootEl: rootEl, startOverlay: startOverlay, startBtn: startBtn,
+        hasNewGame: function () { return Boolean(root.CoordNewGame) && (!bus || bus.isEnabled('newGame')); } });
     }
     if (root.CoordEndless) {
       root.CoordEndless.install({
@@ -454,6 +468,13 @@
           game.continueEndless();
           updateHud();
         }
+      });
+    }
+    if (root.CoordScore && root.CoordScore.install) {
+      root.CoordScore.install({
+        game: game,
+        endOverlay: endOverlay,
+        restartBtn: restartBtn
       });
     }
     var runSaveUi = null;
@@ -478,6 +499,36 @@
     }
     if (runSaveUi) {
       bus.on('wave:started', function () { runSaveUi.refreshBtn(); });
+    }
+    if (root.CoordNewGame) {
+      try {
+        newGameUi = root.CoordNewGame.install({
+          game: game,
+          art: art,
+          rootEl: rootEl,
+          getDiff: function () { return diffUi ? diffUi.getDiff() : null; },
+          getJob: function () { return rpgUi ? rpgUi.getJob() : null; },
+          onConfirm: function (sel) {
+            startNewGame(sel.diffId, sel.jobId);
+          }
+        });
+      } catch (err) {
+        console.warn('[새 판 창 오류] 바로 시작으로 진행', err);
+      }
+    }
+    if (root.CoordStartHome) {
+      try {
+        startHomeUi = root.CoordStartHome.install({
+          game: game,
+          rootEl: rootEl,
+          startOverlay: startOverlay,
+          startBtn: startBtn,
+          subMenus: subMenus,
+          seasonMap: game.seasonMap
+        });
+      } catch (err) {
+        console.warn('[첫 화면 오류] 기본 화면으로 진행', err);
+      }
     }
 
     var saveTimerId = null;

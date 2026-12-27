@@ -15,30 +15,51 @@
     var cmdMod = d.commander || root.CoordCommander || null;
     var skillMod = d.skills || root.CoordSkillPick || null;
 
-    var coinTable = t.puzzleCoinTable || { 3: 10, 4: 18, 5: 28 };
+    var coinTable = t.puzzleCoinTable || { 3: 5, 4: 9, 5: 14 };
     var summonCost = t.summonCost || 30;
     var nukeSec = t.nukeWarningSec || 6;
     var mobTurns = (t.boardMob && t.boardMob.maxTurns) || 8;
     var mobCoins = (t.boardMob && t.boardMob.killCoins) || 2;
+    var sc = t.score || {};
+    var scMult = sc.mult || { easy: 0.5, normal: 1.0, hard: 1.2, hell: 1.4, nightmare: 1.6, calamity: 1.8, apocalypse: 2.0 };
+    var waveWeight = typeof sc.waveWeight === 'number' ? sc.waveWeight : 100;
+    var gr = t.growth || {};
+    var maxLevel = typeof gr.maxLevel === 'number' ? gr.maxLevel : 20;
+    var ptsPerLv = typeof gr.pointsPerLevel === 'number' ? gr.pointsPerLevel : 1;
+    var atkPct = Math.round((typeof gr.atkPerPoint === 'number' ? gr.atkPerPoint : 0.03) * 100);
+    var atkMax = typeof gr.atkMax === 'number' ? gr.atkMax : 10;
+    var coinPerPt = typeof gr.coinPerPoint === 'number' ? gr.coinPerPoint : 5;
+    var coinMax = typeof gr.coinMax === 'number' ? gr.coinMax : 10;
+    var hpPerPt = typeof gr.hpPerPoint === 'number' ? gr.hpPerPoint : 1;
+    var hpMax = typeof gr.hpMax === 'number' ? gr.hpMax : 5;
+    var allOpen = Boolean(root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(d.bus));
 
     var howto = [
-      '퍼즐판에서 같은 모양 3개 이상을 이어 코인을 얻습니다 (3칸 +' + (coinTable[3] || 10) + ', 4칸 +' + (coinTable[4] || 18) + ', 5칸 +' + (coinTable[5] || 28) + '🪙).',
+      '퍼즐판에서 같은 모양 3개 이상을 이어 코인을 얻습니다 (3칸 +' + (coinTable[3] || 5) + ', 4칸 +' + (coinTable[4] || 9) + ', 5칸 +' + (coinTable[5] || 14) + '🪙).',
+      '새 판 창: 첫 화면의 [새 판 시작]에서 난이도 7단계·직업 3종·장점·약점을 고른 뒤 시작합니다.',
+      allOpen
+        ? '전부 해금: 난이도 7단계·직업 3종·캐릭터 10종·스킬 13종이 처음부터 모두 열려 있습니다.'
+        : '레벨을 올리고 난이도를 돌파해 새 직업·캐릭터·스킬·난이도를 열 수 있습니다.',
       '퍼즐판에 섞여 나오는 ⚔ 칼 보석을 3개 이상 이으면 맨 앞 적부터 벱니다. 길게 이을수록 더 많은 적을 더 세게 베며, 대신 코인과 색 힘·포격대장 포격은 주지 않습니다.',
       '퍼즐판에 내려오는 판 몹은 칼과 함께 이어(전체 3칸↑, 칼 1개↑) 잡으며 1마리당 +' + mobCoins + '🪙을 얻습니다. 퍼즐 줄을 ' + mobTurns + '번 완성할 때까지 못 잡으면 성 체력 -1 하고 사라집니다.',
       '퍼즐을 긋는 동안에도 위쪽 적은 원래 속도로 움직입니다.',
       '이은 퍼즐 색과 같은 뱃지의 캐릭터는 잠깐 공격 속도가 35% 빨라집니다.',
       summonCost + '🪙으로 캐릭터를 뽑고, 받침 색(희귀도)이 같은 3명을 3합성해 상위 희귀도를 만듭니다. 빈 칸을 먼저 눌러 뽑을 자리를 고를 수 있습니다.',
       '핵 경보가 뜨면 ' + nukeSec + '초 안에 빨간 2×2 위험 칸의 캐릭터를 끌어 피해야 파괴되지 않습니다.',
-      '질 때까지 계속되는 무한 모드입니다. 5웨이브마다 보스가 등장하고, 10웨이브를 넘기면 메달과 다음 난이도가 열립니다.'
+      '질 때까지 계속되는 무한 모드입니다. 5웨이브마다 보스가 등장하고, 10웨이브를 넘기면 메달이 열립니다.',
+      '점수: 판 중에는 처치·보스·웨이브(×' + waveWeight + ') 원점수를 쌓고, 끝날 때 난이도 배수(×' + (scMult.easy || 0.5) + '~×' + (scMult.apocalypse || 2.0) + ')를 한 번 곱해 난이도별 최고 점수를 기록합니다(조각 끈 판·연습 판 제외).',
+      '성장: 최대 Lv' + maxLevel + '까지 레벨당 ' + ptsPerLv + '포인트로 공격력(+' + atkPct + '%×' + atkMax + ')·시작 코인(+' + coinPerPt + '×' + coinMax + ')·성 체력(+' + hpPerPt + '×' + hpMax + ')을 강화합니다.'
     ];
 
+    var reqNames = { normal: '보통', hard: '어려움', hell: '지옥', nightmare: '악몽', calamity: '재앙' };
     var diffs = (diffMod && diffMod.DIFFS ? diffMod.DIFFS : []).map(function (df) {
-      var reqTxt = df.req ? ((df.req === 'normal' ? '보통' : '어려움') + ' 클리어 시 해금') : '처음부터 열림';
+      var reqTxt = (!allOpen && df.req) ? ((reqNames[df.req] || df.req) + ' 클리어 시 해금') : '처음부터 열림';
       var rec = df.id === 'normal' ? ' (처음이면 추천!)' : '';
+      var sm = scMult[df.id] !== undefined ? scMult[df.id] : 1.0;
       return {
         id: df.id,
         name: df.name + rec,
-        detail: '적 체력 성장 ×' + df.waveHpGrowth + ' · 핵 경보 ' + df.nukeWaves.join('·') + 'W · 경험치 ×' + df.xpMult + ' · ' + reqTxt
+        detail: '웨이브당 적 체력 ×' + df.waveHpGrowth + ' · 핵 경보 ' + df.nukeWaves.join('·') + 'W · 경험치 ×' + df.xpMult + ' · 점수 ×' + sm + ' · ' + reqTxt
       };
     });
 
@@ -108,7 +129,7 @@
     rootEl.appendChild(modal);
 
     function renderContent() {
-      var data = buildHelpData({ tuning: game.tuning });
+      var data = buildHelpData({ tuning: game.tuning, bus: bus });
       body.textContent = '';
 
       function sec(title, rows) {

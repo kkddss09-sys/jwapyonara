@@ -1,5 +1,5 @@
 /*
- * [레고 조각] js/codex.js — 도감: 캐릭터 10종 · 보스 잡는 법 · 스킬 · 뽑기 확률 · 메달 12개·최고 웨이브
+ * [레고 조각] js/codex.js — 도감: 캐릭터 10종 · 보스 잡는 법 · 스킬 · 뽑기 확률 · 메달 21개·최고 웨이브
  * 입력: buildCodexData({ tuning, records }) 또는 install({ game, rootEl })
  * 출력: 표(hero-data, boss, skill-pick, difficulty, commander, color-power)에서 직접 읽어 온 도감 데이터 및 open(), close()
  * 켜고 끄기: 파일을 빼거나 bus.setEnabled('codex', false) 시 메뉴에서 빠지고 게임은 그대로 돈다
@@ -331,7 +331,8 @@
         var earnedCount = data.medals.filter(function (m) { return m.earned; }).length;
         var mt = document.createElement('div');
         mt.style.fontWeight = '900';
-        mt.textContent = '메달 12개 (' + earnedCount + '/12)';
+        var totalMedals = data.medals.length || 21;
+        mt.textContent = '메달 ' + totalMedals + '개 (' + earnedCount + '/' + totalMedals + ')';
         mBox.appendChild(mt);
         data.medals.forEach(function (m) {
           var l = document.createElement('div');

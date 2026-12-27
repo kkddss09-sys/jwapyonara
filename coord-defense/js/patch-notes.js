@@ -9,8 +9,33 @@
   'use strict';
 
   var SETTINGS_KEY = 'coord_defense_settings_v1';
+  var t = root.TUNING_DATA || {};
+  var sc = t.score || {};
+  var scMult = sc.mult || { easy: 0.5, apocalypse: 2.0 };
+  var gr = t.growth || {};
+  var waveWeight = typeof sc.waveWeight === 'number' ? sc.waveWeight : 100;
+  var maxLevel = typeof gr.maxLevel === 'number' ? gr.maxLevel : 20;
+  var ptsPerLv = typeof gr.pointsPerLevel === 'number' ? gr.pointsPerLevel : 1;
+  var atkPct = Math.round((typeof gr.atkPerPoint === 'number' ? gr.atkPerPoint : 0.03) * 100);
+  var atkMax = typeof gr.atkMax === 'number' ? gr.atkMax : 10;
+  var coinPerPt = typeof gr.coinPerPoint === 'number' ? gr.coinPerPoint : 5;
+  var coinMax = typeof gr.coinMax === 'number' ? gr.coinMax : 10;
+  var hpPerPt = typeof gr.hpPerPoint === 'number' ? gr.hpPerPoint : 1;
+  var hpMax = typeof gr.hpMax === 'number' ? gr.hpMax : 5;
 
   var PATCHES = [
+    {
+      id: '2026-12-27-v1',
+      date: '2026-12-27',
+      title: '🆕 4차 개편 — 7난이도·전부 해금·점수·성장·새 판 창',
+      items: [
+        '새 판 창: [새 판 시작]에서 난이도 7단계(쉬움~종말)·직업 3종·장점·약점을 한 곳에서 고르고 시작합니다',
+        '전부 해금: 7난이도와 직업 3종·캐릭터 10종·스킬 13종을 처음부터 모두 열었습니다',
+        '점수 시스템: 웨이브(×' + waveWeight + ')·처치·보스 원점수에 난이도 배수(×' + (scMult.easy || 0.5) + '~×' + (scMult.apocalypse || 2.0) + ')를 곱해 난이도별 최고 점수를 기록합니다',
+        '지휘관 성장: 최대 Lv' + maxLevel + '까지 레벨당 ' + ptsPerLv + '포인트로 공격력(+' + atkPct + '%×' + atkMax + ')·시작 코인(+' + coinPerPt + '×' + coinMax + ')·성 체력(+' + hpPerPt + '×' + hpMax + ')을 강화합니다',
+        '첫 화면 두루마리 정돈 및 구글 클라우드 저장에 점수·성장이 포함됩니다'
+      ]
+    },
     {
       id: '2026-12-26-v1',
       date: '2026-12-26',

@@ -33,8 +33,9 @@
     var taken = {}, choices = null;
 
     function offer() {
+      var allOpen = Boolean(root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(bus));
       var list = SKILLS.filter(function (s) {
-        return (s.unlock || 1) <= getLevel() && (taken[s.id] || 0) < s.max && (!s.needJob || hasJob()) && (mods || !s.add);
+        return (allOpen || (s.unlock || 1) <= getLevel()) && (taken[s.id] || 0) < s.max && (!s.needJob || hasJob()) && (mods || !s.add);
       });
       choices = [];
       while (choices.length < 3 && list.length) choices.push(list.splice(Math.floor(rng() * list.length), 1)[0]);

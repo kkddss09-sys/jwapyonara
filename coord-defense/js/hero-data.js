@@ -44,7 +44,8 @@
 
     function pool(tier) {
       var lv = getLevel();
-      return HEROES.filter(function (h) { return h.tier === tier && h.unlock <= lv; });
+      var allOpen = Boolean(root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(o.bus));
+      return HEROES.filter(function (h) { return h.tier === tier && (allOpen || h.unlock <= lv); });
     }
 
     // 뽑기: 확률 → 확정 규칙 순서로 희귀도를 정하고, 그 안에서 고르게 하나
