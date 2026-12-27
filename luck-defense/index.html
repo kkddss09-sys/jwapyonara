@@ -1601,6 +1601,7 @@
       var ratesContent = document.getElementById('ratesContent');
       var btnRatesClose = document.getElementById('btnRatesClose');
       var pausedBeforeRates = false;
+      var pausedBeforeLuck = false;
 
       var startOverlay = document.getElementById('startOverlay');
       var startBestVal = document.getElementById('startBestVal');
@@ -4585,16 +4586,30 @@
             '• 신화 뽑기: ' + fmtPct(mythicR) + '<br>' +
             '• 강화 성공: ' + fmtPct(upgR) + '<br>' +
             '• 올인 성공: ' + fmtPct(allinR) + '</div>';
+          // 설명을 읽는 동안 게임을 멈춘다. 닫으면 열기 전 상태로 돌린다.
+          pausedBeforeLuck = paused;
+          paused = true;
           luckOverlay.classList.add('show');
         });
       }
       if (btnLuckClose && luckOverlay) {
-        btnLuckClose.addEventListener('click', function () { luckOverlay.classList.remove('show'); });
-        luckOverlay.addEventListener('click', function (e) { if (e.target === luckOverlay) luckOverlay.classList.remove('show'); });
+        var closeLuckModal = function () {
+          if (!luckOverlay.classList.contains('show')) return;
+          luckOverlay.classList.remove('show');
+          paused = pausedBeforeLuck;
+          lastTickTime = performance.now();
+          updateUI();
+          drawCanvas();
+        };
+        btnLuckClose.addEventListener('click', closeLuckModal);
+        luckOverlay.addEventListener('click', function (e) { if (e.target === luckOverlay) closeLuckModal(); });
       }
 
       // ── 패치 소식 (고칠 때마다 맨 위에 새 항목을 추가한다) ──
       var PATCH_NOTES = [
+        { id: '2026-12-28-luck-pause', date: '2026-12-28', title: '운 설명창 멈춤', items: [
+          '운 수치 설명을 읽는 동안 게임이 멈춰요. 닫으면 열기 전 상태로 돌아가요.'
+        ] },
         { id: '2026-12-26-cloud-save-fix', date: '2026-12-26', title: '로그인 저장 안전성 강화', items: [
           '다른 계정으로 바꿀 때 이전 계정 기록이 새 계정에 잘못 올라가지 않게 고쳤어요.',
           '두 기기에서 동시에 이어 할 때 옛 기록이 새 기록을 덮어쓰지 않고 어느 기록을 쓸지 먼저 물어봐요.'
