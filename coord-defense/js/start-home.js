@@ -2,8 +2,7 @@
  * [레고 조각] js/start-home.js — 첫 화면(홈) 배치: 제목·캐릭터 3명·두루마리 안내·최고 기록·새 판 시작·이어하기·작은 단추 줄
  * 입력: install({ game, rootEl, startOverlay, startBtn, subMenus, seasonMap })
  * 출력: globalThis.CoordStartHome ({ install, formatBestText })
- *       단추: 새 판 시작 / 이어하기 / 도감 / 도움말 / 패치 소식 / 음향 / 맵 바꾸기 / 다른 게임 보기 / 좌표나라 홈
- *       (온라인 순위 단추는 만들지 않는다)
+ *       단추: 새 판 시작 / 이어하기 / 도감 / 도움말 / 패치 소식 / 음향 / 맵 바꾸기 / 순위(연결 시) / 다른 게임 보기 / 좌표나라 홈
  * 켜고 끄기: 파일을 빼거나 bus.setEnabled('startHome', false) 시 기존 시작 화면 배치로 돌아간다
  */
 (function (root) {
@@ -251,7 +250,16 @@
     row2.appendChild(soundBtn);
     row2.appendChild(mapBtn);
 
-    var row3 = el('div', 'home-sub-row cols-2');
+    var row3 = el('div', 'home-sub-row ' + (subMenus.rank ? 'cols-3' : 'cols-2'));
+    if (subMenus.rank) {
+      var rankBtn = el('button', 'home-sub-btn', '🏆 순위');
+      rankBtn.id = 'btn-home-rank';
+      rankBtn.type = 'button';
+      rankBtn.addEventListener('click', function () {
+        if (subMenus.rank && subMenus.rank.open) subMenus.rank.open();
+      });
+      row3.appendChild(rankBtn);
+    }
     var otherLink = el('a', 'home-sub-btn link', '🎮 다른 게임 보기');
     otherLink.id = 'btn-home-other-games';
     otherLink.href = 'https://jwapyonara.com/games/';

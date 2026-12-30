@@ -71,13 +71,16 @@
     var levelRow = el('div', 'rpg-level'), jobsRow = el('div', 'rpg-jobs'), desc = el('div', 'rpg-desc');
     [levelRow, jobsRow, desc].forEach(function (e) { o.startOverlay.insertBefore(e, o.startBtn); });
 
+    // 전부 해금이 켜져 있으면 '해금' 안내를 하지 않는다
+    function allOpen() { return Boolean(root.CoordUnlockAll && root.CoordUnlockAll.isEnabled(bus)); }
+
     function fillLevel(row, p) {
       row.textContent = '';
       row.appendChild(el('b', '', 'Lv ' + p.level));
       var bar = el('div', 'rpg-bar'), fill = el('i');
       bar.appendChild(fill);
       row.appendChild(bar);
-      row.appendChild(el('span', '', p.next ? 'Lv' + p.next.level + ' 해금: ' + p.next.name : '모두 열었어요!'));
+      row.appendChild(el('span', '', p.next && !allOpen() ? 'Lv' + p.next.level + ' 해금: ' + p.next.name : '모두 열었어요!'));
       var w = p.max ? 100 : Math.round((p.into / p.need) * 100);
       root.setTimeout(function () { fill.style.width = w + '%'; }, 60);
     }
@@ -190,7 +193,7 @@
       endRow.querySelector('b').textContent = 'Lv ' + p.level + (p.gained ? '  +' + p.gained + ' 경험치' : '');
       var up = p.level > p.before;
       news.style.display = up ? '' : 'none';
-      if (up) news.textContent = '레벨 업! ' + p.unlocked.map(function (u) { return '새 ' + u.type + ' ' + u.name; }).join(' · ');
+      if (up) news.textContent = allOpen() ? '레벨 업!' : '레벨 업! ' + p.unlocked.map(function (u) { return '새 ' + u.type + ' ' + u.name; }).join(' · ');
     });
     bus.on('module:toggled', function (e) {
       refreshStart();

@@ -413,6 +413,19 @@
     if (root.CoordGrowthUi && game.growth) {
       subMenus.growth = root.CoordGrowthUi.install({ game: game, rootEl: rootEl, onClose: onSubClose });
     }
+    if (root.CoordRankUi) {
+      try {
+        subMenus.rank = root.CoordRankUi.install({
+          game: game,
+          rootEl: rootEl,
+          endOverlay: endOverlay,
+          restartBtn: restartBtn,
+          onClose: onSubClose
+        });
+      } catch (err) {
+        console.warn('[순위 화면 오류] 순위 없이 진행', err);
+      }
+    }
     if (root.CoordMenuUi) {
       menuUi = root.CoordMenuUi.install({
         game: game,
