@@ -112,7 +112,7 @@
       if (s) return s;
       var base = unitStats[u.tier] || unitStats[1];
       var rate = base.fireRate || 1.5;
-      return { name: base.name, color: base.color, dmg: base.dps / rate * (1 + mods.get('dmg')), fireRate: rate * (1 + mods.get('rate')), range: base.range + mods.get('range'), aim: 'first' };
+      return { name: base.name, color: base.color, dmg: base.dps / rate * Math.max(0.1, 1 + mods.get('dmg')), fireRate: rate * Math.max(0.1, 1 + mods.get('rate')), range: Math.max(0.5, base.range + mods.get('range')), aim: 'first' };
     }
 
     function getSummonCost() {
@@ -448,7 +448,7 @@
     // 피해 한 번: 적 사본의 체력도 바로 줄여서 이미 쓰러진 적을 또 쏘지 않게 한다
     function hitBy(u) {
       return function (en, dmg, via) {
-        var d = Math.max(via === 'aim' ? 0 : 1, Math.round(dmg * (en.boss ? 1 + mods.get('bossDmg') : 1)));
+        var d = Math.max(via === 'aim' ? 0 : 1, Math.round(dmg * (en.boss ? Math.max(0.1, 1 + mods.get('bossDmg')) : 1)));
         en.hp -= d * (en.guard || 1);
         if (bus) bus.emit('defense:enemyDamaged', { enemyId: en.id, damage: d, unitId: u.id, via: via });
       };

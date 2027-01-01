@@ -10,7 +10,7 @@
 
   root.CoordArt.add('skillfx', function (A) {
     var list = [], buffs = {}, frost = -1e9;
-    var MS = { boom: 300, chain: 230, meteor: 620, fire: 380, shell: 260, slash: 360 };
+    var MS = { boom: 300, chain: 230, meteor: 620, fire: 380, shell: 260, slash: 360, snipe: 320 };
 
     function drawOne(ctx, e) {
       var t = (A.now - e.t) / (MS[e.kind] || 300);
@@ -66,6 +66,12 @@
       } else if (e.kind === 'shell') {
         if (t < 0.45) { ctx.globalAlpha = 1; var fy = y - 110 * (1 - t / 0.45); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,220,120,.7)'; ctx.beginPath(); ctx.moveTo(x + 4, fy - 26); ctx.lineTo(x, fy); ctx.stroke(); A.ell(ctx, x, fy, 5, 7, '#3b3558', 2); }
         else { q = (t - 0.45) / 0.55; ctx.globalAlpha = 1 - q; A.star(ctx, x, y - 4, 10 + 14 * q, 0.5, 8, e.t); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#ff6a2b'; ctx.stroke(); }
+      } else if (e.kind === 'snipe') {
+        ctx.globalAlpha = 1 - t;
+        ctx.lineWidth = 4 * (1 - t); ctx.strokeStyle = '#f59e0b';
+        ctx.beginPath(); ctx.moveTo(A.W * 0.5, A.H * 0.5); ctx.lineTo(x, y - 4); ctx.stroke();
+        A.ell(ctx, x, y - 4, 16 * (1 - t * 0.4), 16 * (1 - t * 0.4), 'rgba(245,158,11,.25)', 2.4, '#fef08a');
+        A.shape(ctx, 'M' + (x - 12) + ' ' + (y - 4) + ' L' + (x + 12) + ' ' + (y - 4) + ' M' + x + ' ' + (y - 16) + ' L' + x + ' ' + (y + 8), null, 2, '#fef08a');
       } else if (e.kind === 'slash') {
         var len = e.length || 3;
         var rad = 24 + Math.min(4, len - 3) * 6;

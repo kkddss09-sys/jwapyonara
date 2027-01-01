@@ -188,6 +188,13 @@
       bannerEl.className = 'alert-banner danger';
     }, 'ui');
 
+    bus.on('commander:promoted', function (env) {
+      var p = env.payload || {};
+      var jname = p.job ? p.job.name : '지휘관';
+      put(bannerEl, '🎖️ 직업 승급! ' + jname + ' 능력 +' + (p.bonusPct || 25) + '%');
+      bannerEl.className = 'alert-banner';
+    }, 'ui');
+
     bus.on('game:over', function (env) {
       var p = env.payload;
       endOverlay.style.display = 'flex';

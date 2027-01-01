@@ -60,7 +60,9 @@
     function coinsFor(length, type) {
       if (isMob(type)) return 0;
       if (swordGem && swordGem.isEnabled() && type === swordGem.SWORD_TYPE) return 0;
-      return Math.round(calculateCoins(length, tuning) * (1 + mods.get('puzzleCoin')));
+      var base = calculateCoins(length, tuning);
+      if (base <= 0) return 0;
+      return Math.max(1, Math.round(base * Math.max(0.1, 1 + mods.get('puzzleCoin'))));
     }
 
     function getTileInfo(type) {

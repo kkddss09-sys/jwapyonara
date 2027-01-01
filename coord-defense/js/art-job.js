@@ -1,7 +1,7 @@
 /*
- * [그림 조각 L] js/art-job.js — 지휘관 3명의 얼굴 그림
+ * [그림 조각 L] js/art-job.js — 지휘관 6명의 얼굴 그림
  * 입력: art-core의 A(그리기 도구), 직업 id(commander.js)
- * 출력: A.drawJob(g, id) — 100×100 상자 · 화면(rpg-ui)은 art.draw.job으로 부른다
+ * 출력: A.drawJob(g, id) — 100×100 상자 · 화면(rpg-ui · new-game)은 art.draw.job으로 부른다
  * 켜고 끄기: index.html에서 이 줄을 지우면 직업 카드에 그림 없이 글자만 나온다
  */
 (function (root) {
@@ -46,9 +46,50 @@
         A.shape(g, 'M42 70 Q52 74 60 68', null, 3); A.shape(g, 'M29 49 L45 53 M71 49 L55 53', null, 4, '#2d2a4a');
         A.shape(g, 'M16 42 C10 18 46 6 74 14 C92 18 90 34 82 42 Q50 30 16 42 Z', A.lin(g, 0, 10, 0, 42, ['#7fe09a', '#26845a']), 3.8);
         A.shape(g, 'M16 42 Q50 28 83 42 L82 48 Q50 35 17 48 Z', '#15523c', 3); A.star(g, 34, 24, 8, 0.5, 5); g.fillStyle = '#ffe14d'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = A.INK; g.stroke();
+      },
+      engineer: function (g) {
+        body(g, A.lin(g, 0, 76, 0, 100, ['#5fc4ff', '#1d6fa5']));
+        A.shape(g, 'M34 78 L34 100 M66 78 L66 100', null, 5, '#1e3a5f');
+        A.ell(g, 34, 86, 3.2, 3.2, '#ffd23e'); A.ell(g, 66, 86, 3.2, 3.2, '#ffd23e');
+        face(g, '#4b3621', '#ffe0be');
+        A.shape(g, 'M41 69 Q50 76 59 69', null, 3);
+        // 노란 안전모 + 푸른 전등
+        A.shape(g, 'M17 40 C17 12 83 12 83 40 Z', A.lin(g, 0, 12, 0, 40, ['#ffe96b', '#eab308']), 3.6);
+        A.shape(g, 'M12 40 Q50 32 88 40 L86 45 Q50 37 14 45 Z', '#ca8a04', 3);
+        A.ell(g, 50, 27, 8, 7, '#e2e8f0', 2.8); A.ell(g, 50, 27, 4.5, 4, '#38bdf8', 1.5);
+        // 렌치
+        A.shape(g, 'M88 100 L92 64', null, 6.5, '#94a3b8');
+        A.ell(g, 92, 60, 8, 8, '#cbd5e1', 2.6); A.ell(g, 94, 57, 3.4, 3.4, '#1e293b');
+      },
+      sniper: function (g) {
+        body(g, A.lin(g, 0, 76, 0, 100, ['#fbbf24', '#92400e']));
+        A.shape(g, 'M28 78 L50 96 L72 78', null, 3.5, '#3b2514');
+        face(g, '#1f2937', '#ffd7b3');
+        A.shape(g, 'M43 71 L58 69', null, 2.8);
+        A.shape(g, 'M30 49 L45 51 M55 51 L70 49', null, 3.4, '#1f2937');
+        // 베레모 + 조준경(외눈 안경)
+        A.shape(g, 'M16 40 C18 14 68 8 84 26 C88 32 84 40 80 42 Q50 30 16 40 Z', A.lin(g, 0, 14, 0, 42, ['#78350f', '#451a03']), 3.6);
+        A.ell(g, 62, 59, 8.5, 8.5, 'rgba(56,189,248,.35)', 2.6, '#f59e0b');
+        A.shape(g, 'M62 54 L62 64 M57 59 L67 59', null, 1.4, '#fef08a');
+        // 저격총 총열
+        A.shape(g, 'M86 102 L94 48', null, 6, '#334155');
+        A.shape(g, 'M89 68 L99 66', null, 3.5, '#f59e0b');
+      },
+      merchant: function (g) {
+        body(g, A.lin(g, 0, 76, 0, 100, ['#f472b6', '#9d174d']));
+        A.shape(g, 'M32 80 Q50 94 68 80', null, 4, '#fde047');
+        face(g, '#6d28d9', '#ffe4cc');
+        A.shape(g, 'M41 68 Q50 78 59 68 Z', '#be185d', 2.4);
+        // 상인 깃털 모자
+        A.shape(g, 'M18 40 C22 14 78 14 82 40 Q50 28 18 40 Z', A.lin(g, 0, 14, 0, 40, ['#ec4899', '#831843']), 3.6);
+        A.shape(g, 'M12 41 Q50 29 88 41 Q86 47 80 46 Q50 34 20 46 Q14 47 12 41 Z', '#fde047', 2.8);
+        A.shape(g, 'M72 22 Q86 8 92 16 Q82 26 74 28 Z', '#fef08a', 2.2);
+        // 황금 코인 주머니
+        A.ell(g, 89, 86, 11, 11, '#eab308', 3);
+        A.ell(g, 89, 86, 5.5, 5.5, '#fef08a', 1.8);
       }
     };
-    A.drawJob = function (g, id) { if (DRAW[id]) DRAW[id](g); };
+    A.drawJob = function (g, id) { if (DRAW[id]) { DRAW[id](g); return true; } return false; };
     return {};
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

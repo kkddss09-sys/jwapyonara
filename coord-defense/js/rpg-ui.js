@@ -14,7 +14,7 @@
     '.rpg-bar{flex:1;height:10px;border-radius:6px;background:#120c2e;border:2px solid #2a1a45;overflow:hidden;min-width:40px}',
     '.rpg-bar i{display:block;height:100%;width:0;background:linear-gradient(#b8ffb0,#3fbf5a);transition:width .8s ease-out}',
     '.rpg-level span{flex:none;max-width:62%;white-space:nowrap}',
-    '.rpg-jobs{display:flex;gap:7px;width:100%;margin:0 0 6px}',
+    '.rpg-jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin:0 0 6px}',
     '.rpg-job{flex:1;min-width:0;border:2.5px solid #2a1a45;border-radius:14px;background:#efe3ca;color:#2a1a45;padding:4px 2px 6px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;position:relative;line-height:1.2}',
     '.rpg-job canvas{display:block;width:62px;height:62px;margin:0 auto 1px}',
     '.rpg-job em{display:inline-block;font-style:normal;font-size:10px;color:#fff;border-radius:7px;padding:1px 6px;margin-top:2px}',

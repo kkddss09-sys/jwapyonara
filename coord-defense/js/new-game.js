@@ -19,7 +19,7 @@
     '.ng-label small{font-size:10.5px;font-weight:700;color:#cbd5e1}',
     '.ng-diff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}',
     '.ng-job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
-    '.ng-chip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}',
+    '.ng-chip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}',
     '.ng-card{min-height:36px;padding:5px 3px;border-radius:10px;border:2px solid #2a1a45;background:#efe3ca;color:#2a1a45;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;line-height:1.2;text-align:center;word-break:keep-all}',
     '.ng-card.on{background:#fffdf2;box-shadow:0 0 0 2.5px #ffd23e;transform:translateY(-1px)}',
     '.ng-card.lock{background:#a79fc4;color:#4a3d6e;opacity:.85}',
@@ -34,7 +34,7 @@
     '.ng-footer{flex:0 0 auto;display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:8px;border-top:1.5px solid rgba(255,255,255,.16);margin-top:4px}',
     '.ng-back-btn{border:2px solid #2a1a45;border-radius:14px;background:#e2e8f0;color:#1e293b;font:inherit;font-size:14px;font-weight:900;padding:10px 8px;cursor:pointer;box-shadow:inset 0 -4px 0 #94a3b8}',
     '#btn-ng-confirm{padding:10px 14px 14px;font-size:16px}',
-    '@media (max-width:340px){.ng-diff-grid{grid-template-columns:repeat(3,1fr)}.ng-card{font-size:11px}}'
+    '@media (max-width:340px){.ng-diff-grid{grid-template-columns:repeat(3,1fr)}.ng-card{font-size:10.5px}.ng-chip-grid .ng-card{font-size:9.5px;padding:4px 2px}}'
   ].join('\n');
 
   function el(tag, cls, text) {

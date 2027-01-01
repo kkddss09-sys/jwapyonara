@@ -19,7 +19,7 @@
     var tierStats = options.tierStats || {};
     var lastUnits = [];
 
-    function power(def) { return def.power * (1 + mods.get('ability')); }
+    function power(def) { return def.power * Math.max(0, 1 + mods.get('ability')); }
     function effect(e, kind, amount, sec) {
       bus.emit('enemy:effect', { enemyId: e.id, kind: kind, amount: amount, sec: sec, boss: Boolean(e.boss) });
     }
@@ -109,9 +109,9 @@
         var rate = base.fireRate * def.rate;
         return {
           name: def.name, color: def.color, def: def,
-          dmg: (base.dps * def.dps * (1 + mods.get('dmg'))) / rate,
-          fireRate: rate * (1 + mods.get('rate') + aura(unit, units)),
-          range: base.range + def.range + mods.get('range'),
+          dmg: (base.dps * def.dps * Math.max(0.1, 1 + mods.get('dmg'))) / rate,
+          fireRate: rate * Math.max(0.1, 1 + mods.get('rate') + aura(unit, units)),
+          range: Math.max(0.5, base.range + def.range + mods.get('range')),
           aim: def.ability === 'snipe' ? 'strong' : 'first'
         };
       },

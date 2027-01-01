@@ -50,7 +50,7 @@
 
     // 뽑기: 확률 → 확정 규칙 순서로 희귀도를 정하고, 그 안에서 고르게 하나
     function rollTier(min) {
-      var luck = 1 + mods.get('luck');
+      var luck = Math.max(0.1, 1 + mods.get('luck'));
       var r = rng(), legend = odds.legend * luck, rare = odds.rare * luck;
       var tier = r < legend ? 3 : r < legend + rare ? 2 : 1;
       count++;

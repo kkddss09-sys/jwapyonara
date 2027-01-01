@@ -73,7 +73,10 @@
       difficulty: g.difficulty, slowGauge: g.slowGauge, perkFlaw: g.perkFlaw, growth: g.growth,
       getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
     });
-    g.skills = sd ? sd.createSkillPick(Object.assign({ hasJob: function () { return Boolean(g.commander && g.commander.getJob()); } }, deps)) : null;
+    g.skills = sd ? sd.createSkillPick(Object.assign({
+      hasJob: function () { return Boolean(g.commander && g.commander.getJob()); },
+      getJobId: function () { return g.commander && g.commander.getJob() ? g.commander.getJob().id : ''; }
+    }, deps)) : null;
     g.audio = root.CoordAudioFx ? root.CoordAudioFx.createAudioFx({ bus: bus }) : null;
 
     g.exportRun = function () {
@@ -101,6 +104,7 @@
         running: Boolean(ws.running),
         gameOver: Boolean(ws.gameOver),
         jobId: g.commander && g.commander.getJob() ? g.commander.getJob().id : '',
+        commanderState: g.commander && g.commander.exportState ? g.commander.exportState() : null,
         diffId: g.difficulty ? g.difficulty.get().id : 'normal',
         skills: g.skills ? g.skills.getTaken() : {},
         pendingSkillChoices: g.skills && g.skills.getChoices ? g.skills.getChoices().map(function (c) { return c.id; }) : [],
@@ -174,6 +178,9 @@
         var list = g.jobs().filter(function (j) { return j.open; });
         var ok = list.filter(function (j) { return j.id === snap.jobId; })[0] || list[0];
         g.commander.select(ok ? ok.id : null);
+        if (g.commander.restoreState) {
+          g.commander.restoreState(snap.commanderState, snap.wave, snap.waveCleared);
+        }
       }
       if (g.perkFlaw) {
         g.perkFlaw.selectPerk(snap.perkId || null);

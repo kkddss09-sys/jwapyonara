@@ -33,7 +33,8 @@
         var val = g.mods.get(k);
         if (!val) return;
         var meta = MOD_LABELS[k];
-        var text = meta.pct ? ('+' + Math.round(val * 100) + '%') : (meta.suffix === '번마다' ? (val + '번마다') : ('+' + val + (meta.suffix || '')));
+        var sign = val > 0 ? '+' : '';
+        var text = meta.pct ? (sign + Math.round(val * 100) + '%') : (meta.suffix === '번마다' ? (val + '번마다') : (sign + val + (meta.suffix || '')));
         bonuses.push({ key: k, label: meta.label, text: text, value: val });
       });
     }
