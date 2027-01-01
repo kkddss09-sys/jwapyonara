@@ -1,7 +1,7 @@
 /*
  * [레고 조각] js/ext-open.js — 앱 안 브라우저에서 열렸을 때 크롬·사파리로 열기 안내
  * 입력: isInApp(userAgent), init()
- * 출력: ?ext=1 자동 외부 열기 또는 하단 안내 배너 표시
+ * 출력: ?ext=1 자동 외부 열기 또는 메뉴 단추 아래 안내 띠 표시(게임 단추를 누르면 사라짐)
  * 켜고 끄기: 파일을 빼면 앱 안 브라우저 안내 없이 기본으로 돈다
  */
 (function (root) {
@@ -42,7 +42,7 @@
       if (document.getElementById('cdExtBanner') || !document.body) return;
       var bar = document.createElement('div');
       bar.id = 'cdExtBanner';
-      bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,0.95);color:#f8fafc;border:1.5px solid #38bdf8;font:700 12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45)';
+      bar.style.cssText = 'position:fixed;left:8px;right:8px;top:62px;z-index:9999;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,0.95);color:#f8fafc;border:1.5px solid #38bdf8;font:700 12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.45)';
       var msg = document.createElement('span');
       msg.style.flex = '1';
       msg.textContent = '이 화면에서는 저장이 안 될 수 있어요. 크롬·사파리로 열면 잘 돼요';
@@ -64,6 +64,15 @@
       close.addEventListener('click', function () { bar.remove(); });
       bar.appendChild(msg); bar.appendChild(btn); bar.appendChild(close);
       document.body.appendChild(bar);
+
+      // 게임 단추를 하나라도 누르면 띠를 치운다(다른 창의 단추를 가리지 않게). 띠 자신의 단추는 제외
+      function onGameClick(e) {
+        var el = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!el || bar.contains(el)) return;
+        bar.remove();
+        document.removeEventListener('click', onGameClick, true);
+      }
+      document.addEventListener('click', onGameClick, true);
     }
 
     if (document.body) addBanner();

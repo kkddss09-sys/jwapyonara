@@ -136,6 +136,9 @@
         } else if (!bus.isEnabled('wave')) {
           put(bannerEl, '🧪 연습 모드 (웨이브 꺼짐)');
           bannerEl.className = 'alert-banner';
+        } else if (ws.wave <= 1) {
+          put(bannerEl, '웨이브 ' + ws.wave + ' — 3칸 이상 이어 코인 → 🎲 뽑기!');
+          bannerEl.className = 'alert-banner';
         } else {
           put(bannerEl, '웨이브 ' + ws.wave + ' — ' + (game.commander && game.commander.getJob() ? game.commander.getJob().tip : '유닛을 배치하세요'));
           bannerEl.className = 'alert-banner';

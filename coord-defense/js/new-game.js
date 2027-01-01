@@ -298,6 +298,11 @@
       errEl.style.display = 'none';
       if (opts.getDiff) diffId = opts.getDiff() || diffId;
       if (opts.getJob) jobId = opts.getJob() || jobId;
+      if (game.perkFlaw && (!bus || bus.isEnabled('perkFlaw'))) {
+        var pfSel = game.perkFlaw.getSelection();
+        if (!pfSel.perkId) game.perkFlaw.selectPerk('rich');
+        if (!pfSel.flawId) game.perkFlaw.selectFlaw('fragile');
+      }
       render();
       modal.style.display = 'flex';
       return true;
