@@ -92,6 +92,7 @@
     var spawnTimer = 0;
     var spawnInterval = 1;
     var waveGapTimer = 0;
+    var waveCleared = false; // 이 웨이브를 이미 끝냄(저장해서 이어할 때 두 번 끝내지 않게)
     var running = false;
     var gameOver = false;
     var victory = false;
@@ -126,6 +127,7 @@
     }
 
     function startWave(waveNum) {
+      waveCleared = false;
       wave = waveNum;
       spawnedInWave = 0;
       totalInWave = waveBaseCount + (wave - 1) * waveCountGrowth;
@@ -214,7 +216,8 @@
         waveHp = typeof s.waveHp === 'number' ? s.waveHp : Math.round(baseHp() * Math.pow(activeGrowth, wave - 1) * hpMult);
         spawnInterval = typeof s.spawnInterval === 'number' ? s.spawnInterval : (waveDurationSec * 0.72) / Math.max(1, totalInWave);
         spawnTimer = typeof s.spawnTimer === 'number' ? s.spawnTimer : 0.2;
-        waveGapTimer = Math.max(0, Number(s.waveGapTimer) || 0);
+        waveCleared = Boolean(s.waveCleared);
+        waveGapTimer = waveCleared ? 0.6 : Math.max(0, Number(s.waveGapTimer) || 0);
         bossSpec = (s.bossPending && bossPart) ? bossPart.forWave(wave) : null;
 
         var maxId = 0;
@@ -284,6 +287,7 @@
         spawnTimer: spawnTimer,
         spawnInterval: spawnInterval,
         waveGapTimer: waveGapTimer,
+        waveCleared: waveCleared,
         bossPending: Boolean(bossSpec),
         nextEnemyId: nextEnemyId,
         autoCoinAcc: autoCoinAcc,
@@ -449,6 +453,8 @@
 
       // 웨이브 클리어 확인
       if (spawnedInWave >= totalInWave && !bossSpec && enemies.length === 0) {
+        waveCleared = true;
+        if (endlessMode || wave < totalWaves) waveGapTimer = 0.6; // 알리기 전에 정해야 저장에 남는다
         if (bus) {
           bus.emit('wave:cleared', { wave: wave, totalWaves: totalWaves, lives: lives, endless: endlessMode });
         }

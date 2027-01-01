@@ -155,9 +155,9 @@
         return Promise.resolve({ ok: false, error: '네트워크를 사용할 수 없어요.' });
       }
       var gameKey = getGameKey(diffId);
-      var url = apiBase + '/api/rank?game=' + encodeURIComponent(gameKey);
+      var url = apiBase + '/api/rank?game=' + encodeURIComponent(gameKey) + '&t=' + Date.now();
 
-      return fetchJsonWithTimeout(fetchFn, url, { method: 'GET' }, timeoutMs)
+      return fetchJsonWithTimeout(fetchFn, url, { method: 'GET', cache: 'no-store' }, timeoutMs)
         .then(function (out) {
           var res = out.res;
           var data = out.data;

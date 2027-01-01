@@ -78,10 +78,15 @@
       }, 'runSave');
 
       ['wave:cleared', 'puzzle:cleared', 'defense:coinsChanged', 'defense:stateChanged', 'defense:enemyDamaged',
-        'enemy:killed', 'enemy:leaked', 'wave:heal', 'boss:appeared', 'boss:defeated', 'skill:picked']
+        'enemy:killed', 'enemy:leaked', 'wave:heal', 'boss:appeared', 'boss:defeated', 'skill:offered', 'skill:picked']
         .forEach(function (evt) {
           bus.on(evt, saveNow, 'runSave');
         });
+
+      // 웨이브 보상을 주는 다른 조각까지 끝난 뒤 한 번 더 저장한다
+      bus.on('skill:offered', function () {
+        if (typeof setTimeout === 'function') setTimeout(saveNow, 0);
+      }, 'runSave');
 
       bus.on('module:toggled', function () {
         saveNow();

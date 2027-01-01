@@ -14,6 +14,7 @@
     var heroMod = d.heroes || root.CoordHeroData || null;
     var cmdMod = d.commander || root.CoordCommander || null;
     var skillMod = d.skills || root.CoordSkillPick || null;
+    var comboMod = d.heroCombo || root.CoordHeroCombo || null;
 
     var coinTable = t.puzzleCoinTable || { 3: 5, 4: 9, 5: 14 };
     var summonCost = t.summonCost || 30;
@@ -50,6 +51,9 @@
       '점수: 판 중에는 처치·보스·웨이브(×' + waveWeight + ') 원점수를 쌓고, 끝날 때 난이도 배수(×' + (scMult.easy || 0.5) + '~×' + (scMult.apocalypse || 2.0) + ')를 한 번 곱해 난이도별 최고 점수를 기록합니다(조각 끈 판·연습 판 제외).',
       '성장: 최대 Lv' + maxLevel + '까지 레벨당 ' + ptsPerLv + '포인트로 공격력(+' + atkPct + '%×' + atkMax + ')·시작 코인(+' + coinPerPt + '×' + coinMax + ')·성 체력(+' + hpPerPt + '×' + hpMax + ')을 강화합니다.'
     ];
+    if (comboMod && Array.isArray(comboMod.COMBOS) && comboMod.COMBOS.length) {
+      howto.push('캐릭터 조합(' + comboMod.COMBOS.length + '종): ' + comboMod.COMBOS.map(function (c) { return c.name + '(' + c.desc + ')'; }).join(' / '));
+    }
 
     var reqNames = { normal: '보통', hard: '어려움', hell: '지옥', nightmare: '악몽', calamity: '재앙' };
     var diffs = (diffMod && diffMod.DIFFS ? diffMod.DIFFS : []).map(function (df) {

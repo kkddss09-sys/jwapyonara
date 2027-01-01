@@ -92,6 +92,7 @@
         spawnTimer: ws.spawnTimer,
         spawnInterval: ws.spawnInterval,
         waveGapTimer: ws.waveGapTimer,
+        waveCleared: Boolean(ws.waveCleared),
         bossPending: Boolean(ws.bossPending),
         nextEnemyId: ws.nextEnemyId,
         autoCoinAcc: ws.autoCoinAcc || 0,
@@ -102,6 +103,7 @@
         jobId: g.commander && g.commander.getJob() ? g.commander.getJob().id : '',
         diffId: g.difficulty ? g.difficulty.get().id : 'normal',
         skills: g.skills ? g.skills.getTaken() : {},
+        pendingSkillChoices: g.skills && g.skills.getChoices ? g.skills.getChoices().map(function (c) { return c.id; }) : [],
         perkId: pfSel.perkId,
         flawId: pfSel.flawId,
         endless: Boolean(ws.endless),
@@ -180,7 +182,12 @@
       }
       if (g.growth) g.growth.applyMods();
       if (g.heroCombo) g.heroCombo.reset();
-      if (g.skills) g.skills.restoreTaken(snap.skills);
+      if (g.skills) {
+        g.skills.restoreTaken(snap.skills);
+        if (g.skills.restoreChoices && Array.isArray(snap.pendingSkillChoices) && snap.pendingSkillChoices.length) {
+          g.skills.restoreChoices(snap.pendingSkillChoices);
+        }
+      }
       if (g.status) g.status.reset();
       if (g.heroes) g.heroes.reset();
       if (g.slowGauge) {

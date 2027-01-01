@@ -80,6 +80,18 @@
           }
         }
       },
+      restoreChoices: function (savedIds) {
+        if (!Array.isArray(savedIds) || !savedIds.length) { choices = null; return false; }
+        var restored = [];
+        for (var i = 0; i < savedIds.length; i++) {
+          var s = SKILLS.filter(function (x) { return x.id === savedIds[i]; })[0];
+          if (s) restored.push(s);
+        }
+        if (!restored.length) { choices = null; return false; }
+        choices = restored;
+        bus.emit('skill:offered', { choices: choices.slice(), resumed: true });
+        return true;
+      },
       reset: function () { taken = {}; choices = null; if (mods) mods.clear('skill'); }
     };
   }

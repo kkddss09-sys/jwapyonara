@@ -88,9 +88,11 @@
     diffGrid.id = 'ng-diff-grid';
     var diffInfo = el('div', 'ng-info');
     diffInfo.id = 'ng-diff-info';
+    var diffTip = el('div', 'ng-info', "처음이면 '보통'부터 해 보세요");
     diffSec.appendChild(diffLabel);
     diffSec.appendChild(diffGrid);
     diffSec.appendChild(diffInfo);
+    diffSec.appendChild(diffTip);
     scroll.appendChild(diffSec);
 
     // 2. 직업
