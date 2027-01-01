@@ -32,8 +32,9 @@
       try {
         if (!sessionStorage.getItem('cd-ext-tried')) {
           sessionStorage.setItem('cd-ext-tried', '1');
-          openOutside();
-          return true;
+          // 화면(뒤에 오는 스크립트)이 다 만들어진 뒤에 넘긴다. 도중에 넘기면 돌아왔을 때 첫 화면이 덜 만들어진다
+          var later = function () { setTimeout(openOutside, 300); };
+          if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
         }
       } catch (_) {}
     }
