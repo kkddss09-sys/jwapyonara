@@ -1,9 +1,9 @@
 /*
- * [레고 조각] js/score.js — 원점수 쌓기·끝 배수·난이도별 최고 점수 저장 및 결과 표시
+ * [레고 조각] js/score.js — 원점수 쌓기·끝 배수·난이도별 최고 점수 및 최고 웨이브 저장·결과 표시
  * 입력: createScore({ bus, storage, tuning, getDiffId, isTainted }) · install({ game, endOverlay, restartBtn })
  *       이벤트 wave:started · enemy:killed · boss:defeated · wave:cleared · game:over
- * 출력: getRawScore() · restore(rawScore) · getBest(diffId) · getBestByDiff() · getBestOverall() · score:final · score:updated
- * 저장 칸: coord_defense_score_v1 ({ v: 1, best: { diffId: score } })
+ * 출력: getRawScore() · restore(rawScore) · getBest(diffId) · getBestByDiff() · getBestOverall() · getBestWave(diffId) · getBestWaveByDiff() · score:final · score:updated
+ * 저장 칸: coord_defense_score_v1 ({ v: 1, best: { diffId: score }, bestWave: { diffId: wave } })
  * 켜고 끄기: bus.setEnabled('score', false) 또는 파일 삭제 → 점수 저장/표시 없이 돈다
  */
 (function (root) {
@@ -50,7 +50,15 @@
           clean[k] = Math.floor(best[k]);
         }
       }
-      return { v: 1, best: clean };
+      var bestWaveRaw = (d.bestWave && typeof d.bestWave === 'object' && !Array.isArray(d.bestWave)) ? d.bestWave : {};
+      var cleanWave = {};
+      for (var wk in bestWaveRaw) {
+        var wv = Number(bestWaveRaw[wk]);
+        if (typeof wv === 'number' && isFinite(wv) && wv >= 1 && wv <= 99999) {
+          cleanWave[wk] = Math.floor(wv);
+        }
+      }
+      return { v: 1, best: clean, bestWave: cleanWave };
     }
 
     function store() {
@@ -109,6 +117,16 @@
       return max;
     }
 
+    function getBestWave(diffId) {
+      var id = diffId || 'normal';
+      var w = data.bestWave && data.bestWave[id];
+      return typeof w === 'number' && isFinite(w) && w >= 1 ? Math.floor(w) : 0;
+    }
+
+    function getBestWaveByDiff() {
+      return Object.assign({}, data.bestWave);
+    }
+
     if (bus) {
       bus.on('wave:started', function (e) {
         if (e.payload && e.payload.wave === 1 && !e.payload.resumed) {
@@ -138,11 +156,19 @@
         var mult = getMult(diffId);
         var finalScore = Math.round(rawScore * mult);
         var excluded = Boolean(p.practiceMode) || Boolean(isTaintedFn && isTaintedFn()) || Boolean(p.tainted);
+        var waveNum = Number(p.wave);
+        var wave = (p.wave !== undefined && p.wave !== null && isFinite(waveNum) && waveNum >= 0) ? Math.floor(waveNum) : null;
         var prevBest = getBest(diffId);
         var isNewBest = false;
 
         if (!excluded && finalScore > prevBest) {
           data.best[diffId] = finalScore;
+          if (!data.bestWave || typeof data.bestWave !== 'object') data.bestWave = {};
+          if (wave !== null && wave >= 1 && wave <= 99999) {
+            data.bestWave[diffId] = wave;
+          } else {
+            delete data.bestWave[diffId];
+          }
           isNewBest = true;
           store();
         }
@@ -152,7 +178,9 @@
           mult: mult,
           finalScore: finalScore,
           diffId: diffId,
+          wave: wave,
           bestScore: getBest(diffId),
+          bestWave: getBestWave(diffId) || null,
           bestOverall: getBestOverall(),
           isNewBest: isNewBest,
           excluded: excluded
@@ -162,8 +190,10 @@
           bus.emit('score:updated', {
             diffId: diffId,
             bestScore: getBest(diffId),
+            bestWave: getBestWave(diffId) || null,
             bestOverall: getBestOverall(),
-            bestByDiff: getBestByDiff()
+            bestByDiff: getBestByDiff(),
+            bestWaveByDiff: getBestWaveByDiff()
           });
         }
       }, 'score');
@@ -178,7 +208,9 @@
       getWaveWeight: getWaveWeight,
       getBest: getBest,
       getBestByDiff: getBestByDiff,
-      getBestOverall: getBestOverall
+      getBestOverall: getBestOverall,
+      getBestWave: getBestWave,
+      getBestWaveByDiff: getBestWaveByDiff
     };
   }
 

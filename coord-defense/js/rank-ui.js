@@ -1,8 +1,8 @@
 /*
- * [레고 조각] js/rank-ui.js — 난이도별 온라인 순위 창(7탭·1~10등·내 최고 점수 올리기) 및 결과창 순위 올리기
+ * [레고 조각] js/rank-ui.js — 통합(7난이도 합치기·전체/오늘/어제 3탭·5칸) 온라인 순위 창 및 결과창 순위 올리기
  * 입력: install({ game, rootEl, endOverlay, restartBtn, onlineRank, onClose })
  *       이벤트 score:final · wave:started · game:over · module:toggled
- * 출력: globalThis.CoordRankUi ({ install }) -> { open, close, selectTab, getActiveDiffId, refreshEndBox }
+ * 출력: globalThis.CoordRankUi ({ install }) -> { open, close, selectTab, getActivePeriod, getActiveDiffId, refreshEndBox }
  * 켜고 끄기: 파일을 빼거나 online-rank.js가 없거나 bus.setEnabled('rankUi', false) 시 순위 UI만 빠지고 게임은 돈다
  */
 (function (root) {
@@ -18,6 +18,14 @@
     { id: 'apocalypse', name: '종말' }
   ];
 
+  var PERIOD_TABS = [
+    { id: 'all', name: '전체' },
+    { id: 'today', name: '오늘' },
+    { id: 'yesterday', name: '어제' }
+  ];
+
+  var NOTICE_TEXT = '오늘·어제는 매일 오후 3시에 바뀌어요. 오늘 순위에는 게임이 끝난 뒤 올린 점수만 올라가요.';
+
   var CSS = [
     '#rank-ui-modal{position:absolute;inset:0;z-index:28;background:rgba(2,6,23,.86);display:none;align-items:center;justify-content:center;padding:calc(10px + var(--sat,0px)) 10px calc(10px + var(--sab,0px));overflow:hidden}',
     '.art-on #rank-ui-modal{background:rgba(18,12,46,.82)}',
@@ -28,22 +36,32 @@
     '.rank-title{margin:0;font-size:17px;font-weight:900}',
     '.rank-close-btn{min-width:54px;min-height:32px;padding:4px 10px;border-radius:9px;border:1.5px solid #475569;background:#1e293b;color:#f8fafc;font:inherit;font-size:12px;font-weight:800;cursor:pointer}',
     '.art-on .rank-close-btn{background:#fffdf6;color:#2a1a45;border:2px solid #2a1a45;box-shadow:inset 0 -2px 0 #e2cb9f}',
-    '.rank-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px 6px;flex-shrink:0}',
-    '.rank-tab{min-width:0;padding:5px 6px;border-radius:8px;border:1.5px solid #334155;background:#1e293b;color:#cbd5e1;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;text-align:center;white-space:nowrap}',
+    '.rank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px 4px;flex-shrink:0}',
+    '.rank-tab{min-width:0;padding:6px 6px;border-radius:8px;border:1.5px solid #334155;background:#1e293b;color:#cbd5e1;font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:center;white-space:nowrap}',
     '.rank-tab.active{background:#38bdf8;color:#0f172a;border-color:#38bdf8}',
     '.art-on .rank-tab{background:#fffdf6;color:#5b4630;border:2px solid #2a1a45;box-shadow:inset 0 -2px 0 #e2cb9f}',
     '.art-on .rank-tab.active{background:linear-gradient(#fff3a8,#ffd23e);color:#2a1a45;box-shadow:inset 0 -2px 0 #d9820c}',
-    '.rank-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 12px 12px;display:flex;flex-direction:column;gap:8px}',
+    '.rank-notice{padding:4px 12px 4px;font-size:11px;line-height:1.35;color:#94a3b8;text-align:center;flex-shrink:0}',
+    '.art-on .rank-notice{color:#6b4a22}',
+    '.rank-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 10px 12px;display:flex;flex-direction:column;gap:6px}',
     '.rank-status{padding:18px 8px;text-align:center;font-size:13px;font-weight:700;color:#94a3b8}',
     '.art-on .rank-status{color:#6b4a22}',
     '.rank-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}',
-    '.rank-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:#1e293b;font-size:13px;font-weight:700}',
+    '.rank-row{display:grid;grid-template-columns:28px minmax(0,1fr) 36px 84px 38px;align-items:center;gap:4px;padding:6px 8px;border-radius:9px;background:#1e293b;font-size:12px;font-weight:700}',
+    '.rank-row.rank-list-head{background:transparent;border:none;color:#94a3b8;font-size:11px;font-weight:800;padding:2px 8px}',
     '.art-on .rank-row{background:#fffdf6;border:1.5px solid rgba(42,26,69,.22)}',
+    '.art-on .rank-row.rank-list-head{background:transparent;border:none;color:#6b4a22}',
     '.rank-row.top1{background:#172554;border:1px solid #38bdf8}',
     '.art-on .rank-row.top1{background:#fef3c7;border:2px solid #d9820c}',
-    '.rank-pos{width:28px;flex-shrink:0;text-align:center;font-weight:900}',
-    '.rank-name{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}',
-    '.rank-score{flex-shrink:0;font-variant-numeric:tabular-nums;font-weight:900}',
+    '.rank-pos{text-align:center;font-weight:900;white-space:nowrap}',
+    '.rank-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}',
+    '.rank-diff{text-align:center;white-space:nowrap;font-size:11px;color:#93c5fd}',
+    '.art-on .rank-diff{color:#7c2d12}',
+    '.rank-row.rank-list-head .rank-diff{color:inherit}',
+    '.rank-score{text-align:right;font-variant-numeric:tabular-nums;font-weight:900;white-space:nowrap}',
+    '.rank-wave{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#cbd5e1}',
+    '.art-on .rank-wave{color:#5b4630}',
+    '.rank-row.rank-list-head .rank-wave{color:inherit}',
     '.rank-submit-box{padding:8px;border-radius:10px;background:#1e293b;border:1px solid #334155;display:flex;flex-direction:column;gap:6px}',
     '.art-on .rank-submit-box{background:rgba(120,82,36,.08);border:1.5px solid rgba(107,74,34,.35)}',
     '.rank-input-row{display:flex;gap:6px;width:100%;align-items:center}',
@@ -51,11 +69,12 @@
     '.art-on .rank-nick-input{background:#fff;color:#2a1a45;border:2px solid #2a1a45}',
     '.rank-send-btn{flex-shrink:0;min-height:34px;padding:6px 10px;border-radius:9px;border:none;background:#38bdf8;color:#0f172a;font:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}',
     '.rank-send-btn:disabled{opacity:.6;cursor:default}',
+    '#rank-best-box .rank-input-row{flex-wrap:wrap}#rank-best-box .rank-nick-input{flex:1 1 130px}#rank-best-box .rank-send-btn{flex:1 0 auto}',
     '.art-on .rank-send-btn{border:2px solid #2a1a45;background:linear-gradient(#fff3a8,#ffd23e);color:#2a1a45;box-shadow:inset 0 -3px 0 #d9820c}',
     '.rank-msg{font-size:12px;font-weight:800;text-align:center;min-height:16px}',
     '.rank-end-box{width:100%;margin:0 0 6px;padding:8px;border-radius:10px;background:#1e293b;border:1px solid #334155;display:none;flex-direction:column;gap:6px}',
     '.art-on .rank-end-box{background:#fff8e6;color:#2a1a45;border:2.5px solid #2a1a45;box-shadow:inset 0 -4px 0 #ecd6ad}',
-    '@media (max-width:340px){.rank-tab{font-size:10.5px;padding:4px 4px}.rank-row{font-size:12px;padding:6px 7px}.rank-send-btn{font-size:11px;padding:5px 8px}}'
+    '@media (max-width:360px){.rank-body{padding:6px 8px 10px}.rank-row{grid-template-columns:24px minmax(0,1fr) 30px 68px 32px;gap:3px;padding:5px 6px;font-size:11px}.rank-row.rank-list-head{padding:2px 6px;font-size:10px}.rank-diff{font-size:10.5px}.rank-tab{font-size:11px;padding:5px 4px}.rank-send-btn{font-size:11px;padding:5px 8px}}'
   ].join('\n');
 
   function el(tag, cls, text) {
@@ -84,9 +103,25 @@
     });
   }
 
-  function formatRankResultMsg(res) {
+  function getDiffName(diffs, diffId) {
+    for (var i = 0; i < diffs.length; i++) {
+      if (diffs[i].id === diffId) return diffs[i].name;
+    }
+    return String(diffId || '');
+  }
+
+  function isPeriodId(id) {
+    return id === 'all' || id === 'today' || id === 'yesterday';
+  }
+
+  function formatRankResultMsg(res, diffName) {
     if (!res || !res.ok) return (res && res.error) || '점수를 올리지 못했어요.';
-    return res.rank != null ? ('올렸어요! ' + res.rank + '등') : '올렸어요!';
+    if (res.rank != null) {
+      return diffName
+        ? ('올렸어요! ' + diffName + ' 난이도 ' + res.rank + '등')
+        : ('올렸어요! ' + res.rank + '등');
+    }
+    return '올렸어요!';
   }
 
   function install(o) {
@@ -110,10 +145,11 @@
 
     var diffs = getDiffList(game);
     var activeDiffId = (game.difficulty && game.difficulty.get && game.difficulty.get().id) || 'normal';
+    var activePeriod = 'all';
     var requestSeq = 0;
     var modalSubmitGen = 0;
     var modalSubmitting = false;
-    var modalSent = {}; // 성공한 난이도|점수|이름: 같은 것은 다시 안 올림
+    var modalSent = {}; // 성공한 'daily(0|1)|난이도|점수|이름': 같은 것은 다시 안 올림
 
     // ---------- 순위 창 DOM ----------
     var modal = el('div');
@@ -133,21 +169,35 @@
     var tabBar = el('div', 'rank-tabs');
     tabBar.id = 'rank-tabs';
     var tabBtns = {};
-    diffs.forEach(function (d) {
-      var btn = el('button', 'rank-tab', d.name);
+    PERIOD_TABS.forEach(function (t) {
+      var btn = el('button', 'rank-tab', t.name);
       btn.type = 'button';
-      btn.setAttribute('data-diff', d.id);
+      btn.setAttribute('data-period', t.id);
       btn.addEventListener('click', function () {
-        selectTab(d.id);
+        selectTab(t.id);
       });
-      tabBtns[d.id] = btn;
+      tabBtns[t.id] = btn;
       tabBar.appendChild(btn);
     });
     card.appendChild(tabBar);
 
+    var noticeEl = el('div', 'rank-notice', NOTICE_TEXT);
+    noticeEl.id = 'rank-notice';
+    card.appendChild(noticeEl);
+
     var body = el('div', 'rank-body');
     var statusEl = el('div', 'rank-status', '불러오는 중...');
     statusEl.id = 'rank-list-status';
+
+    var headRow = el('div', 'rank-row rank-list-head');
+    headRow.id = 'rank-list-head';
+    headRow.style.display = 'none';
+    headRow.appendChild(el('span', 'rank-pos', '순위'));
+    headRow.appendChild(el('span', 'rank-name', '닉네임'));
+    headRow.appendChild(el('span', 'rank-diff', '난이도'));
+    headRow.appendChild(el('span', 'rank-score', '점수'));
+    headRow.appendChild(el('span', 'rank-wave', '웨이브'));
+
     var listEl = el('ul', 'rank-list');
     listEl.id = 'rank-list';
 
@@ -175,86 +225,141 @@
     bestBox.appendChild(modalMsg);
 
     body.appendChild(statusEl);
+    body.appendChild(headRow);
     body.appendChild(listEl);
     body.appendChild(bestBox);
     card.appendChild(body);
     modal.appendChild(card);
     rootEl.appendChild(modal);
 
-    function getBestForTab(diffId) {
-      if (bus && !bus.isEnabled('score')) return 0;
-      if (game.score && typeof game.score.getBest === 'function') {
-        return game.score.getBest(diffId);
+    function getOverallBestInfo() {
+      if (bus && !bus.isEnabled('score')) return { score: 0, diffId: 'normal', wave: 0 };
+      if (!game.score) return { score: 0, diffId: 'normal', wave: 0 };
+
+      var bestByDiff = typeof game.score.getBestByDiff === 'function' ? game.score.getBestByDiff() : null;
+      var bestScore = 0;
+      var bestDiffId = 'normal';
+
+      if (bestByDiff) {
+        diffs.forEach(function (d) {
+          var s = Math.floor(Number(bestByDiff[d.id]) || 0);
+          if (s > bestScore) {
+            bestScore = s;
+            bestDiffId = d.id;
+          }
+        });
+      } else if (typeof game.score.getBest === 'function') {
+        diffs.forEach(function (d) {
+          var s = Math.floor(Number(game.score.getBest(d.id)) || 0);
+          if (s > bestScore) {
+            bestScore = s;
+            bestDiffId = d.id;
+          }
+        });
       }
-      return 0;
+
+      var bestWave = typeof game.score.getBestWave === 'function'
+        ? Math.floor(Number(game.score.getBestWave(bestDiffId)) || 0)
+        : 0;
+      return { score: bestScore, diffId: bestDiffId, wave: bestWave };
     }
 
     function syncBestBox() {
-      var best = getBestForTab(activeDiffId);
-      if (best > 0) {
+      var info = getOverallBestInfo();
+      if (info.score > 0) {
         bestBox.style.display = 'flex';
-        modalSubmitBtn.textContent = '내 최고 점수 ' + best.toLocaleString() + '점 올리기';
+        var diffName = getDiffName(diffs, info.diffId);
+        modalSubmitBtn.textContent = '내 최고 점수 ' + info.score.toLocaleString() + '점(' + diffName + ') 올리기';
       } else {
         bestBox.style.display = 'none';
       }
     }
 
     function syncTabs() {
-      diffs.forEach(function (d) {
-        var btn = tabBtns[d.id];
+      PERIOD_TABS.forEach(function (t) {
+        var btn = tabBtns[t.id];
         if (!btn) return;
-        if (d.id === activeDiffId) btn.classList.add('active');
+        if (t.id === activePeriod) btn.classList.add('active');
         else btn.classList.remove('active');
       });
     }
 
-    function renderRows(top) {
+    function renderRows(top, isPending) {
       listEl.textContent = '';
+      if (isPending) {
+        headRow.style.display = 'none';
+        statusEl.textContent = '오늘·어제 순위는 준비 중이에요';
+        statusEl.style.display = '';
+        listEl.style.display = 'none';
+        return;
+      }
       if (!top || top.length === 0) {
+        headRow.style.display = 'none';
         statusEl.textContent = '아직 등록된 기록이 없어요.';
         statusEl.style.display = '';
         listEl.style.display = 'none';
         return;
       }
       statusEl.style.display = 'none';
+      headRow.style.display = '';
       listEl.style.display = 'flex';
       top.slice(0, 10).forEach(function (entry, idx) {
         var li = el('li', 'rank-row' + (idx === 0 ? ' top1' : ''));
         var pos = el('span', 'rank-pos', (idx + 1) + '등');
         var name = el('span', 'rank-name', entry && entry.name != null ? String(entry.name) : '');
-        var score = el('span', 'rank-score', (Math.floor(Number(entry && entry.score) || 0)).toLocaleString() + '점');
+        var diff = el('span', 'rank-diff', getDiffName(diffs, entry && entry.diffId));
+        var score = el('span', 'rank-score', (Math.floor(Number(entry && entry.score) || 0)).toLocaleString());
+        var waveTxt = (entry && entry.wave != null && Number(entry.wave) >= 1)
+          ? (Math.floor(Number(entry.wave)) + 'W')
+          : '-';
+        var wave = el('span', 'rank-wave', waveTxt);
         li.appendChild(pos);
         li.appendChild(name);
+        li.appendChild(diff);
         li.appendChild(score);
+        li.appendChild(wave);
         listEl.appendChild(li);
       });
     }
 
-    function selectTab(diffId, tabOpts) {
+    function selectTab(tabOrDiff, tabOpts) {
       var keepMsg = tabOpts && tabOpts.keepMsg;
-      activeDiffId = diffId || 'normal';
+      if (isPeriodId(tabOrDiff)) {
+        activePeriod = tabOrDiff;
+      } else if (tabOrDiff) {
+        activeDiffId = tabOrDiff;
+        activePeriod = 'all';
+      } else {
+        activePeriod = 'all';
+      }
       syncTabs();
       syncBestBox();
       if (!keepMsg) {
         modalMsg.textContent = '';
         modalSubmitGen++;
       }
+      headRow.style.display = 'none';
       listEl.textContent = '';
       listEl.style.display = 'none';
       statusEl.textContent = '불러오는 중...';
       statusEl.style.display = '';
 
       var mySeq = ++requestSeq;
-      var targetDiff = activeDiffId;
-      return onlineRank.fetchRank(targetDiff).then(function (res) {
-        if (mySeq !== requestSeq || activeDiffId !== targetDiff) return null;
+      var targetPeriod = activePeriod;
+      var fetchPromise = typeof onlineRank.fetchMerged === 'function'
+        ? onlineRank.fetchMerged(targetPeriod)
+        : onlineRank.fetchRank(activeDiffId);
+
+      return fetchPromise.then(function (res) {
+        if (mySeq !== requestSeq || activePeriod !== targetPeriod) return null;
         if (!res || !res.ok) {
+          headRow.style.display = 'none';
           listEl.style.display = 'none';
           statusEl.textContent = (res && res.error) || '순위를 불러오지 못했어요.';
           statusEl.style.display = '';
           return res;
         }
-        renderRows(res.top);
+        renderRows(res.top, Boolean(res.pending));
         return res;
       });
     }
@@ -271,9 +376,9 @@
 
     modalSubmitBtn.addEventListener('click', function () {
       if (modalSubmitting) return;
-      var best = getBestForTab(activeDiffId);
-      if (best <= 0) return;
-      var sentKey = activeDiffId + '|' + best + '|' + modalNickInput.value.trim();
+      var info = getOverallBestInfo();
+      if (info.score <= 0) return;
+      var sentKey = '0|' + info.diffId + '|' + info.score + '|' + modalNickInput.value.trim();
       if (modalSent[sentKey]) {
         modalMsg.textContent = '이미 올린 점수예요.';
         return;
@@ -281,37 +386,46 @@
       modalSubmitting = true;
       modalSubmitBtn.disabled = true;
       modalMsg.textContent = '올리는 중...';
-      var targetDiff = activeDiffId;
+      var targetPeriod = activePeriod;
+      var targetDiff = info.diffId;
       var mySubmitGen = ++modalSubmitGen;
-      onlineRank.submitScore({
+      var payload = {
         diffId: targetDiff,
         name: modalNickInput.value,
-        score: best
-      }).then(function (res) {
+        score: info.score
+      };
+      if (info.wave > 0) payload.wave = info.wave;
+
+      onlineRank.submitScore(payload).then(function (res) {
         modalSubmitting = false;
         modalSubmitBtn.disabled = false;
         if (res && res.ok) modalSent[sentKey] = true;
-        if (mySubmitGen !== modalSubmitGen || activeDiffId !== targetDiff || modal.style.display === 'none') {
+        if (mySubmitGen !== modalSubmitGen || activePeriod !== targetPeriod || modal.style.display === 'none') {
           return;
         }
-        modalMsg.textContent = formatRankResultMsg(res);
+        modalMsg.textContent = formatRankResultMsg(res, getDiffName(diffs, targetDiff));
         if (res && res.ok) {
           if (endNickInput) endNickInput.value = onlineRank.getSavedNick();
-          selectTab(targetDiff, { keepMsg: true });
+          selectTab(targetPeriod, { keepMsg: true });
         }
       });
     });
 
-    function open(diffId) {
+    function open(diffOrPeriod) {
       if (bus && !bus.isEnabled('rankUi')) return;
-      var initialDiff = diffId ||
-        (game.difficulty && game.difficulty.get && game.difficulty.get().id) ||
-        'normal';
+      var targetTab = 'all';
+      if (isPeriodId(diffOrPeriod)) {
+        targetTab = diffOrPeriod;
+      } else if (diffOrPeriod) {
+        activeDiffId = diffOrPeriod;
+      } else if (game.difficulty && game.difficulty.get) {
+        activeDiffId = game.difficulty.get().id || 'normal';
+      }
       modalNickInput.value = onlineRank.getSavedNick();
       modalMsg.textContent = '';
       modalSubmitGen++;
       modal.style.display = 'flex';
-      return selectTab(initialDiff);
+      return selectTab(targetTab);
     }
 
     function close() {
@@ -336,7 +450,6 @@
     function resetEndState() {
       endGen++;
       lastFinal = null;
-      endGen++;
       endSubmitting = false;
       endSubmitted = false;
       if (endStatus) endStatus.textContent = '';
@@ -386,7 +499,8 @@
 
       endSubmitBtn.addEventListener('click', function () {
         if (endSubmitting || endSubmitted || !lastFinal) return;
-        var endKey = lastFinal.diffId + '|' + lastFinal.finalScore + '|' + endNickInput.value.trim();
+        var dayKey = new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10);   // 순위 날짜는 한국 시간 오후 3시(UTC 06:00)에 바뀐다
+        var endKey = '1|' + dayKey + '|' + lastFinal.diffId + '|' + lastFinal.finalScore + '|' + endNickInput.value.trim();
         if (modalSent[endKey]) {
           endStatus.textContent = '이미 올린 점수예요.';
           return;
@@ -395,21 +509,28 @@
         endSubmitBtn.disabled = true;
         endStatus.textContent = '올리는 중...';
         var myGen = endGen;
-        onlineRank.submitScore({
-          diffId: lastFinal.diffId,
+        var submitDiff = lastFinal.diffId;
+        var payload = {
+          diffId: submitDiff,
           name: endNickInput.value,
-          score: lastFinal.finalScore
-        }).then(function (res) {
+          score: lastFinal.finalScore,
+          daily: true
+        };
+        if (lastFinal.wave !== null && lastFinal.wave >= 1) {
+          payload.wave = lastFinal.wave;
+        }
+        onlineRank.submitScore(payload).then(function (res) {
           if (res && res.ok) modalSent[endKey] = true;
           if (myGen !== endGen) return;
           endSubmitting = false;
+          var diffName = getDiffName(diffs, submitDiff);
           if (res && res.ok) {
             endSubmitted = true;
-            endStatus.textContent = formatRankResultMsg(res);
+            endStatus.textContent = formatRankResultMsg(res, diffName);
             modalNickInput.value = onlineRank.getSavedNick();
           } else {
             endSubmitBtn.disabled = false;
-            endStatus.textContent = formatRankResultMsg(res);
+            endStatus.textContent = formatRankResultMsg(res, diffName);
           }
         });
       });
@@ -427,9 +548,11 @@
       endGen++;
       endSubmitting = false;
       endSubmitted = false;
+      var wNum = Number(p.wave);
       lastFinal = {
         diffId: p.diffId || 'normal',
-        finalScore: Math.floor(Number(p.finalScore))
+        finalScore: Math.floor(Number(p.finalScore)),
+        wave: (p.wave !== undefined && p.wave !== null && isFinite(wNum) && wNum >= 1) ? Math.floor(wNum) : null
       };
       if (endNickInput) endNickInput.value = onlineRank.getSavedNick();
       if (endSubmitBtn) {
@@ -472,6 +595,7 @@
       open: open,
       close: close,
       selectTab: selectTab,
+      getActivePeriod: function () { return activePeriod; },
       getActiveDiffId: function () { return activeDiffId; },
       refreshEndBox: refreshEndBox,
       modal: modal,

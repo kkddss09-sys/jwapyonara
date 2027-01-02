@@ -171,7 +171,14 @@
       });
     }
     if (!Object.keys(best).length) return null;
-    return { v: 1, best: best };
+    var bestWave = {};
+    if (isPlainObject(o.bestWave)) {
+      Object.keys(o.bestWave).forEach(function (d) {
+        var w = nonNegInt(o.bestWave[d], 99999);
+        if (w >= 1) bestWave[String(d).slice(0, 24)] = w;
+      });
+    }
+    return Object.keys(bestWave).length ? { v: 1, best: best, bestWave: bestWave } : { v: 1, best: best };
   }
 
   function normGrowth(o) {
@@ -337,10 +344,23 @@
     if (srvScore) {
       var curScore = normScore(parse(lsGet(K.score))) || { v: 1, best: {} };
       var mergedScoreBest = Object.assign({}, curScore.best);
+      var mergedBestWave = Object.assign({}, curScore.bestWave || {});
       Object.keys(srvScore.best).forEach(function (d) {
-        mergedScoreBest[d] = Math.max(mergedScoreBest[d] || 0, srvScore.best[d]);
+        var curVal = mergedScoreBest[d] || 0;
+        var srvVal = srvScore.best[d];
+        var srvW = srvScore.bestWave && srvScore.bestWave[d];
+        if (srvVal > curVal) {
+          mergedScoreBest[d] = srvVal;
+          if (srvW) mergedBestWave[d] = srvW;
+          else delete mergedBestWave[d];
+        } else if (srvVal === curVal && !mergedBestWave[d] && srvW) {
+          mergedBestWave[d] = srvW;
+        }
       });
-      pinSet(K.score, JSON.stringify({ v: 1, best: mergedScoreBest }));
+      var outScore = Object.keys(mergedBestWave).length
+        ? { v: 1, best: mergedScoreBest, bestWave: mergedBestWave }
+        : { v: 1, best: mergedScoreBest };
+      pinSet(K.score, JSON.stringify(outScore));
     }
 
     var srvGrowth = normGrowth(m.growth);
